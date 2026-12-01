@@ -3,11 +3,13 @@
 _Draft for review by a lawyer / regulatory adviser before launch._
 
 ## Short version (shown in the app)
-Asili connects you with independent makers. We don't make or sell these products and don't claim they cure or treat anything. Descriptions are the makers' own. Use by your own choice, check ingredients, and see a doctor for anything serious.
+Asili connects you with independent makers. We don't own, make, sell or distribute these products, and don't claim they cure or treat anything. Descriptions are the makers' own. Use by your own choice, check ingredients, and see a doctor for anything serious.
 
 ## Full version (Disclaimer page)
 
-**Asili is a meeting place, not a shop.** Asili helps you find independent makers of natural and traditional products in Kenya. The makers make, describe, price and sell their own products. Asili does not make, test, store or sell them.
+**Asili is a meeting place, not a shop.** Asili helps you find independent makers of natural and traditional products in Kenya. Asili does not own, make, test, store, sell or distribute any product listed. Like a food delivery app connects you with restaurants, Asili's role is to connect you with makers efficiently. The makers make, describe, price and sell their own products and are responsible for them.
+
+**Get it for me.** When you use Get it for me, Asili arranges the pickup and an independent courier partner delivers. The products belong to the makers until you buy them.
 
 **No medical claims.** Asili does not claim that any product listed here cures, treats or prevents any illness or condition. When we say a product "helps with" something, we are repeating how the maker describes it and how others commonly use it, not a promise of results.
 

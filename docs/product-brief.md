@@ -3,7 +3,7 @@
 _Last updated: 26 Nov 2026 (evening)_
 
 ## Guiding principle
-**Asili is an aggregator.** It helps buyers find artisans and their products. It never holds stock, never takes goods on consignment, never runs premises, and never holds money for maker sales. Every feature is checked against this.
+**Asili is an aggregator.** It helps buyers find artisans and their products. It never holds stock, never takes goods on consignment, never runs premises, and never holds money for maker sales. It doesn't own or distribute any product; like Glovo or Uber Eats, its responsibility is the efficiency of the connection. Every feature is checked against this.
 
 ## Vision
 A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, teas, snacks). Buyers search for a product and find the nearest makers who have it. Each maker has their own page with priced products and links to WhatsApp, Instagram and Facebook. Start in Nairobi. The same software could later serve local makers in UK/EU/US cities (local marketplaces there, **not** cross-border export).
