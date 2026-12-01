@@ -52,7 +52,7 @@ export function ResultRow({ r, showMaker = true }: { r: SearchResult; showMaker?
         )}
         {r.matchedConcern && (
           <span className="small" style={{ color: "var(--forest)" }}>
-            Listed for {r.matchedConcern.name.toLowerCase()} · {r.product.ingredients}
+            Listed for {r.matchedConcern.name.toLowerCase()}{r.product.ingredients ? ` · ${r.product.ingredients}` : ""}
           </span>
         )}
         <span><Pill a={r.product.availability} /></span>
