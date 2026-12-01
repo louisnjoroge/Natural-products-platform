@@ -44,7 +44,9 @@ All makers, prices and ratings in the prototype are **sample data**.
 
 ## The real app (in progress)
 
-**Status:** buyer side works on built-in sample data. No accounts or hosting needed yet.
+**Status:** buyer side works on built-in sample data.
+
+**Try it:** https://natural-products-platform.vercel.app (test hosting, free plan; updates automatically on every push to `main`).
 
 What works now:
 - Welcome page (shopping or making), shop home with area picker
