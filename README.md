@@ -19,7 +19,7 @@ Brand & first impression: `index.html` (welcome: shopping or making), `for-buyer
 4. `maker.html` — Maker page with WhatsApp / Instagram / Facebook and Circle partners
 5. `product.html` — Sold out → a Circle partner covers the order
 6. `checkout.html` — Delivery choice; buyer pays the maker directly and confirms with the M-Pesa code
-6b. `basket.html` — "Get it for me" (premium): multi-maker basket; buyer pays makers directly, a courier partner delivers
+6b. `basket.html` — "Get it for me" (premium): multi-maker basket; buyer pays makers directly, a courier partner delivers. **Built but switched off**: no links to it in the live prototype until launch (see `FEATURES` in the build).
 
 Maker app (Pro tier):
 

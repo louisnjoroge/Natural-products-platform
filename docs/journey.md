@@ -29,6 +29,7 @@ _Updated 1 Dec 2026, 22:05_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 1 Dec | Keep "Get it for me" fully there but hidden until platform confidence | **Done** — all entry points switched off in the live prototype; screen kept as a preview in the screens list; will be an on/off setting in the real app |
 | 1 Dec | Move to real code. Must work on the budget Android phones common in Kenya; cost vs a regular web host? | **Proposed:** installable web app (works in the browser, add to home screen, no app store), light on data. Managed hosting: free while building, about $45/month (database $25 + hosting $20) at launch, plus SMS login codes at roughly KES 0.5–1.2 each. Regular shared hosting is cheaper per month but needs a developer to run the server; not recommended for a non-coder. Awaiting go-ahead |
 | 1 Dec | Don't name other brands anywhere; brands in conversation are only for ideas and context | **Standing rule** — removed from screens, canvas notes and docs |
 | 1 Dec | Asili doesn't own or distribute products; responsibility ends at the efficiency of the aggregation | **Adopted** — added to guiding principle, disclaimer page and buyer footer |
