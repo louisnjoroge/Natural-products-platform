@@ -28,6 +28,8 @@ Maker app (Pro tier):
 9. `maker-invoice.html` — KRA eTIMS invoice with M-Pesa request
 10. `maker-circle.html` — Circle partners, invites and cover settings
 
+Maker onboarding & storefront: `join.html`, `join-add-products.html`, `join-website.html`, `join-review.html`, `add-product.html`, `shop.html` (personal storefront), `share-shop.html` (link + QR).
+
 `screens.html` lists every screen in one place.
 
 All makers, prices and ratings in the prototype are **sample data**.
