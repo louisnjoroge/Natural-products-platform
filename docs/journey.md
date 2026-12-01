@@ -6,14 +6,14 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money.
 
 ## Where we left off
-_Updated 1 Dec 2026, 21:50_
+_Updated 1 Dec 2026, 21:55_
 
 - **Done:** buyer app (9 screens incl. "Get it for me"), maker app (4 screens), brand (logo: leaf in a drop, animated welcome, buyer + artisan landing pages), live prototype on GitHub Pages, product brief with decisions log.
 - **Just done:** maker onboarding (sign-up, 3 ways to add products, connect website with permission, review imports, add product) + personal storefront + share link/QR.
 - **Design gaps, by priority:**
   1. Maker onboarding: sign up / claim page, **3 ways to add products** (connect website with permission, Instagram, by hand), review imports, add a product (photos, price, ingredients). **Done**
   2. Personal storefront + shareable link / QR (new idea). **Done**
-  3. Buyer: product page when in stock, order status, rate & review, follow a maker, filters (paraben-free etc.), no-results state.
+  3. Buyer: product page when in stock, order status, rate & review, filters (paraben-free etc.). (Follow + no-results: done)
   4. Maker: orders list, "Not received" dispute path, subscription payment.
   5. Phone-number login with SMS code (both sides).
   6. Admin back office: verify makers, handle reports (internal, later).
@@ -25,6 +25,7 @@ _Updated 1 Dec 2026, 21:50_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 1 Dec | Buyer-side confidence that Asili connects them to artisans; buyers recommend makers who aren't listed | **Done** — "We connect. You buy direct." section on buyer page, "Recommend a maker" screen, no-results screen leading to it. Growth loop: buyers bring their favourite makers |
 | 1 Dec | Seller-side reassurance: no cut beyond platform fees; makers fully control their page; replaces need for own website/ERP | **Done** — "You're in control" section on artisan page (money, page, no website needed, know your numbers, free to leave), new FAQs, notes in onboarding and share screen |
 | 1 Dec | Include makers who have their own websites; list their links and, with permission, read product details from their site | **Adopted** — aggregator fit; replaces scraping with consent. Maker approves imported items; site keeps stock in sync; buyer can order on Asili or "Buy on their website" |
 | 1 Dec | Each artisan gets a personalised storefront / link buyers can return to | **Done** — storefront with Follow, shop link asili.co.ke/<name>, QR packaging sticker; custom look is Pro |
