@@ -31,6 +31,7 @@ create type where_found       as enum ('instagram', 'whatsapp', 'website', 'mark
 create type connection_status as enum ('pending', 'active', 'failed', 'disconnected');
 create type etims_status      as enum ('not_sent', 'pending', 'accepted', 'rejected');
 create type report_status     as enum ('open', 'reviewing', 'actioned', 'dismissed');
+create type location_kind     as enum ('pickup', 'shop');
 
 -- ---------------------------------------------------------------------------
 -- Helpers
@@ -130,6 +131,34 @@ create table makers (
 create index makers_area_idx on makers (area_id);
 create index makers_name_trgm on makers using gin (norm(business_name) gin_trgm_ops);
 create trigger makers_updated before update on makers for each row execute function set_updated_at();
+
+-- Pickup points and physical shops. These are public business places, so unlike a
+-- maker's home they are shown at their real location.
+create table maker_locations (
+  id         uuid primary key default gen_random_uuid(),
+  maker_id   uuid not null references makers (id) on delete cascade,
+  kind       location_kind not null,
+  name       text not null,                 -- e.g. 'Kilimani pickup point'
+  address    text,                          -- street / building / landmark
+  area_id    int references areas (id),
+  lat        double precision not null,
+  lng        double precision not null,
+  hours      text,                          -- e.g. 'Mon–Sat 9am–6pm'
+  created_at timestamptz not null default now()
+);
+create index maker_locations_maker_idx on maker_locations (maker_id);
+
+-- Distance from a buyer to a maker: the nearest of the maker's approximate area point,
+-- pickup points and shops.
+create or replace function maker_distance_km(p_maker uuid, p_lat double precision, p_lng double precision)
+returns double precision
+language sql stable as $$
+  select min(d) from (
+    select distance_km(p_lat, p_lng, m.approx_lat, m.approx_lng) as d from makers m where m.id = p_maker
+    union all
+    select distance_km(p_lat, p_lng, l.lat, l.lng) from maker_locations l where l.maker_id = p_maker
+  ) x
+$$;
 
 -- Unique, URL-safe shop link from a business name: "Vera's Botanicals" -> "veras-botanicals",
 -- adding -2, -3 ... if taken. Fixes the earlier draft where two makers with the same
@@ -272,7 +301,7 @@ language sql stable as $$
                              and them.status = 'active' and them.offers_cover
   )
   select pp.id, pp.maker_id, pp.maker_name, pp.name, pp.price_kes, pp.availability,
-         distance_km(p_lat, p_lng, pp.approx_lat, pp.approx_lng)
+         maker_distance_km(pp.maker_id, p_lat, p_lng)
   from public_products pp
   join partners on partners.maker_id = pp.maker_id
   join src on src.category_id is not distinct from pp.category_id
@@ -516,16 +545,16 @@ language sql stable as $$
     where pp.availability <> 'out'
   )
   select id, name, maker_slug, maker_name, price_kes, availability,
-         distance_km(p_lat, p_lng, approx_lat, approx_lng) as distance_km,
+         maker_distance_km(maker_id, p_lat, p_lng) as distance_km,
          concern_name,
          (case when concern_name is not null then 1.0 else 0 end
           + case when text_match then text_rank else 0 end + name_sim)::real as score,
          delivers_countrywide
   from cand
   where (concern_name is not null or text_match or name_sim > 0.3)
-    and (distance_km(p_lat, p_lng, approx_lat, approx_lng) <= p_radius_km or delivers_countrywide)
+    and (maker_distance_km(maker_id, p_lat, p_lng) <= p_radius_km or delivers_countrywide)
   -- Nearby makers first; makers further away who deliver countrywide follow.
-  order by (distance_km(p_lat, p_lng, approx_lat, approx_lng) <= p_radius_km) desc,
+  order by (maker_distance_km(maker_id, p_lat, p_lng) <= p_radius_km) desc,
            (concern_name is not null) desc,
            (case when text_match then text_rank else 0 end + name_sim) desc, 7 asc
   limit p_limit
@@ -552,6 +581,7 @@ alter table invoice_items       enable row level security;
 alter table reports             enable row level security;
 alter table feature_flags       enable row level security;
 alter table areas               enable row level security;
+alter table maker_locations     enable row level security;
 alter table categories          enable row level security;
 alter table concerns            enable row level security;
 
@@ -559,6 +589,11 @@ create policy "read reference data" on areas      for select using (true);
 create policy "read reference data" on categories for select using (true);
 create policy "read reference data" on concerns   for select using (true);
 create policy "read flags"          on feature_flags for select using (true);
+create policy "public locations" on maker_locations for select
+  using (maker_id in (select id from makers where status = 'active') or maker_id in (select id from makers where owner_id = auth.uid()));
+create policy "owner manages locations" on maker_locations for all
+  using (maker_id in (select id from makers where owner_id = auth.uid()))
+  with check (maker_id in (select id from makers where owner_id = auth.uid()));
 
 create policy "own profile" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
 

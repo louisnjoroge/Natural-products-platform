@@ -13,8 +13,9 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
   const concerns = getConcerns().filter((c) => FEATURED_CONCERNS.includes(c.slug));
   const makers = getMakers()
     .map((m) => ({ m, d: distanceKm(area.lat, area.lng, m.lat, m.lng) }))
-    .sort((a, b) => a.d - b.d)
-    .slice(0, 6);
+    .sort((a, b) => a.d - b.d);
+  const nearMakers = makers.filter(({ d }) => d <= 15).slice(0, 6);
+  const countrywide = makers.filter(({ m, d }) => d > 15 && m.deliversCountrywide).map(({ m }) => m);
 
   return (
     <main className="page">
@@ -59,7 +60,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
           <h2 className="h2">Makers near {area.name}</h2>
           <Link href={`/search?view=map&near=${encodeURIComponent(area.name)}`} className="small" style={{ color: "var(--forest)", fontWeight: 600 }}>See on map</Link>
         </div>
-        {makers.map(({ m, d }) => (
+        {nearMakers.map(({ m, d }) => (
           <Link key={m.slug} href={`/m/${m.slug}`} className="card row">
             <span style={{ width: 40, height: 40, borderRadius: 12, background: m.brandColor, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700 }}>{m.businessName[0]}</span>
             <span className="stack" style={{ gap: 2 }}>
@@ -69,6 +70,21 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
           </Link>
         ))}
       </div>
+
+      {countrywide.length > 0 && (
+        <div className="stack">
+          <h2 className="h2">Delivering countrywide</h2>
+          {countrywide.map((m) => (
+            <Link key={m.slug} href={`/m/${m.slug}`} className="card row">
+              <span style={{ width: 40, height: 40, borderRadius: 12, background: m.brandColor, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700 }}>{m.businessName[0]}</span>
+              <span className="stack" style={{ gap: 2 }}>
+                <strong className="small">{m.businessName}{m.testListing ? " · Test listing" : ""}</strong>
+                <span className="tiny">{m.area} · Delivers countrywide</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <Link href="/recommend" className="note sand"><strong>Your favourite maker not here?</strong> Recommend them and we&apos;ll invite them, free.</Link>
       <DisclaimerFooter />

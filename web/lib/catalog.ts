@@ -1,0 +1,72 @@
+// Server-side product catalogue: built-in sample products plus products synced from
+// connected makers' websites (refreshed at most once an hour per server).
+// Pages on the server get products from here; nothing in this file runs in the browser.
+import { CONNECTED_MAKERS } from "./connected-makers";
+import { getMakers } from "./data";
+import { importFromWebsite } from "./importers/fetch";
+import { CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
+import { circleCover, effectiveAvailability, searchProducts } from "./search";
+import type { Area, Product } from "./types";
+
+const TTL_MS = 60 * 60 * 1000;
+const cache = new Map<string, { at: number; products: Product[] }>();
+
+async function syncMaker(slug: string, site: string): Promise<Product[]> {
+  const hit = cache.get(slug);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.products;
+  try {
+    const res = await importFromWebsite(site);
+    if (!res.ok) return hit?.products ?? [];
+    const now = new Date().toISOString();
+    const products: Product[] = res.products.map((p) => ({
+      id: `${slug}-${p.externalId}`,
+      makerSlug: slug,
+      category: p.category,
+      name: p.name,
+      description: p.description, // the maker's own words
+      howToUse: "",
+      ingredients: p.ingredients ?? "",
+      freeFrom: [],
+      priceKes: p.priceKes,
+      priceMaxKes: p.priceMaxKes,
+      sizes: p.sizes,
+      imageUrl: p.imageUrl,
+      sourceUrl: p.url,
+      availability: p.inStock ? "available" : "out",
+      availabilityConfirmedAt: now,
+      concerns: p.concerns,
+    }));
+    cache.set(slug, { at: Date.now(), products });
+    return products;
+  } catch {
+    return hit?.products ?? [];
+  }
+}
+
+export async function getAllProducts(): Promise<Product[]> {
+  const synced = await Promise.all(CONNECTED_MAKERS.filter((m) => m.syncedFrom).map((m) => syncMaker(m.slug, m.syncedFrom!)));
+  return [...PRODUCTS, ...synced.flat()];
+}
+
+const live = (p: Product): Product => ({ ...p, availability: effectiveAvailability(p) });
+
+export async function getProduct(id: string) {
+  const p = (await getAllProducts()).find((x) => x.id === id);
+  return p && live(p);
+}
+export async function getMakerProducts(slug: string) {
+  return (await getAllProducts()).filter((p) => p.makerSlug === slug).map(live);
+}
+export async function getCategoryProducts(category: string) {
+  return (await getAllProducts()).filter((p) => p.category === category).map(live);
+}
+export async function search(q: string, area: Area) {
+  return searchProducts(q, await getAllProducts(), getMakers(), CONCERNS, { lat: area.lat, lng: area.lng });
+}
+export async function searchInMaker(q: string, makerSlug: string, area: Area) {
+  const products = (await getAllProducts()).filter((p) => p.makerSlug === makerSlug);
+  return searchProducts(q, products, getMakers(), CONCERNS, { lat: area.lat, lng: area.lng, radiusKm: 100_000 });
+}
+export async function getCircleCover(product: Product, area: Area) {
+  return circleCover(product, await getAllProducts(), getMakers(), CIRCLES, area);
+}

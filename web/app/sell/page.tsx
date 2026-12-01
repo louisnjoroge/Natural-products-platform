@@ -44,6 +44,11 @@ export default function MyShop() {
         <Link href="/sell/shop" className="small" style={{ color: "var(--forest)", fontWeight: 600 }}>See my shop as a buyer →</Link>
       </div>
 
+      <Link href="/sell/locations" className="card row between">
+        <span className="stack" style={{ gap: 2 }}><strong className="small">Pickup points &amp; shops</strong><span className="tiny">{shop.locations?.length ? `${shop.locations.length} listed` : "Add where buyers can collect or visit"}</span></span>
+        <span aria-hidden="true">→</span>
+      </Link>
+
       <Link href="/sell/import" className="card row" style={{ background: "var(--forest-tint)", border: "none" }}>
         <span className="stack" style={{ gap: 2 }}><strong className="small">Have a website or online shop?</strong><span className="tiny">Bring all your products in at once.</span></span>
       </Link>

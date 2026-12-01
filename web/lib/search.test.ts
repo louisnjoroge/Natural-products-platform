@@ -58,3 +58,11 @@ test("new concerns are understood (Swahili too)", () => {
   assert.ok(detectConcerns("michirizi tumboni", CONCERNS).some((c) => c.slug === "stretch-marks"));
   assert.ok(detectConcerns("my lips are cracked", CONCERNS).some((c) => c.slug === "chapped-lips"));
 });
+
+test("distance uses the nearest pickup point or shop", () => {
+  const westlands = { lat: -1.2665, lng: 36.804 };
+  const { results } = searchProducts("baobab oil", PRODUCTS, MAKERS, CONCERNS, westlands);
+  const r = results.find((x) => x.maker.slug === "mama-wanjiku-naturals");
+  assert.ok(r?.via?.kind === "shop", "Westlands shop should be the nearest place");
+  assert.ok(r!.distanceKm < 0.5);
+});

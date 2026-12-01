@@ -23,6 +23,17 @@ export interface Concern {
   seeDoctorNote: boolean;
 }
 
+/** A pickup point or physical shop: a public place, shown at its real location. */
+export interface MakerLocation {
+  kind: "pickup" | "shop";
+  name: string;
+  address: string;
+  area: string;
+  lat: number;
+  lng: number;
+  hours?: string;
+}
+
 export interface Maker {
   slug: string;
   businessName: string;
@@ -40,6 +51,11 @@ export interface Maker {
   plan: "listing" | "pro";
   /** Shown to buyers outside the maker's area too. */
   deliversCountrywide: boolean;
+  locations?: MakerLocation[];
+  /** Products come from the maker's own website (synced). */
+  syncedFrom?: string;
+  /** Listed for testing with the maker's OK; labelled in the app. */
+  testListing?: boolean;
 }
 
 export interface Product {
@@ -55,6 +71,9 @@ export interface Product {
   /** Highest size price, when sizes differ ("from KES X"). */
   priceMaxKes?: number;
   sizes?: string[];
+  imageUrl?: string;
+  /** Product page on the maker's own website. */
+  sourceUrl?: string;
   availability: Availability;
   /** ISO date the maker last confirmed availability. */
   availabilityConfirmedAt: string;
@@ -67,6 +86,8 @@ export interface SearchResult {
   distanceKm: number;
   /** True when the maker is beyond the search radius but delivers countrywide. */
   farButDelivers?: boolean;
+  /** The pickup point / shop that is nearest, when closer than the maker's area. */
+  via?: MakerLocation;
   matchedConcern?: Concern;
   score: number;
 }

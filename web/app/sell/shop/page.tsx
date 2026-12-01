@@ -37,6 +37,12 @@ export default function MyShopPreview() {
           {wa && <a className="chip" href={wa} rel="noopener" target="_blank">WhatsApp</a>}
           {shop.website && <a className="chip" href={shop.website.startsWith("http") ? shop.website : `https://${shop.website}`} rel="noopener" target="_blank">Website</a>}
         </div>
+        {(shop.locations ?? []).map((l) => (
+          <div key={l.name} className="card stack" style={{ gap: 2 }}>
+            <strong className="small">{l.kind === "shop" ? "Shop" : "Pickup point"}: {l.name}</strong>
+            <span className="tiny">{l.address} · {l.area}{l.hours ? ` · ${l.hours}` : ""}</span>
+          </div>
+        ))}
         <div className="note green small">This is how buyers will see your shop. (Preview: in demo mode only you can see it.)</div>
         <div className="stack" style={{ gap: 10 }}>
           {products.length === 0 && <p className="small muted">Your products will appear here.</p>}

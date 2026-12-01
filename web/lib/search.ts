@@ -1,6 +1,6 @@
 // Search and matching rules. These mirror the SQL in supabase/migrations so the app
 // behaves the same with sample data and with the real database.
-import type { Availability, Concern, Maker, Product, SearchResult } from "./types";
+import type { Availability, Concern, Maker, MakerLocation, Product, SearchResult } from "./types";
 
 const STALE_DAYS = 5;
 const FILLER = new Set(["and", "the", "for", "with", "my", "is", "are", "ni", "na", "ya", "wa", "kwa", "sana", "very", "have", "has"]);
@@ -12,6 +12,16 @@ export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: numbe
   const r = (d: number) => (d * Math.PI) / 180;
   const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lng2 - lng1) / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.sqrt(a));
+}
+
+/** Distance to a maker: the nearest of their area point, pickup points and shops. */
+export function makerDistance(m: Maker, lat: number, lng: number): { km: number; via?: MakerLocation } {
+  let best: { km: number; via?: MakerLocation } = { km: distanceKm(lat, lng, m.lat, m.lng) };
+  for (const l of m.locations ?? []) {
+    const d = distanceKm(lat, lng, l.lat, l.lng);
+    if (d < best.km) best = { km: d, via: l };
+  }
+  return best;
 }
 
 /** What buyers see: "available"/"low" not confirmed for 5 days becomes "ask". */
@@ -98,10 +108,10 @@ export function searchProducts(
     const text = textScore(p, words);
     const sim = similarity(p.name, q);
     if (!matchedConcern && text === 0 && sim <= 0.3) continue;
-    const d = distanceKm(opts.lat, opts.lng, maker.lat, maker.lng);
+    const { km: d, via } = makerDistance(maker, opts.lat, opts.lng);
     const far = d > radius;
     if (far && !maker.deliversCountrywide) continue;
-    results.push({ product: { ...p, availability }, maker, distanceKm: d, farButDelivers: far, matchedConcern, score: (matchedConcern ? 1 : 0) + text + sim });
+    results.push({ product: { ...p, availability }, maker, distanceKm: d, via, farButDelivers: far, matchedConcern, score: (matchedConcern ? 1 : 0) + text + sim });
   }
   // Nearby makers first; makers further away who deliver countrywide follow.
   results.sort(
@@ -136,7 +146,8 @@ export function circleCover(
     .filter(({ availability }) => availability === "available" || availability === "low")
     .map(({ p, availability }) => {
       const maker = bySlug.get(p.makerSlug)!;
-      return { product: { ...p, availability }, maker, distanceKm: distanceKm(at.lat, at.lng, maker.lat, maker.lng), score: 0 };
+      const { km: d, via } = makerDistance(maker, at.lat, at.lng);
+      return { product: { ...p, availability }, maker, distanceKm: d, via, score: 0 };
     })
     .sort((a, b) => a.distanceKm - b.distanceKm)
     .slice(0, 3);

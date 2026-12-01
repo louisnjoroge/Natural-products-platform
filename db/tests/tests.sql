@@ -187,4 +187,17 @@ begin
   end if;
 end $$;
 
+-- 16. Distance uses the nearest of a maker's area point, pickup points and shops.
+do $$
+declare d_area double precision; d_near double precision; mid uuid;
+begin
+  select id into mid from makers where slug = 'mama-wanjiku-naturals';
+  -- Buyer in Westlands: Mama Wanjiku's area (Lavington) is further than her Westlands shop.
+  select distance_km(-1.2665, 36.8040, approx_lat, approx_lng) into d_area from makers where id = mid;
+  d_near := maker_distance_km(mid, -1.2665, 36.8040);
+  if d_near >= d_area or d_near > 0.5 then
+    raise exception 'nearest location should be the Westlands shop (got % km vs area % km)', d_near, d_area;
+  end if;
+end $$;
+
 \echo 'All database tests passed.'

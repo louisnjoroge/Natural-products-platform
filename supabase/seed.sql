@@ -112,3 +112,13 @@ with c as (
 insert into circle_members (circle_id, maker_id, status, responded_at)
 select c.id, m.id, 'active', now() from c, makers m
 where m.slug in ('veras-botanicals', 'wendys-naturals', 'amani-soapworks');
+
+-- Pickup points and shops (public places, exact location)
+insert into maker_locations (maker_id, kind, name, address, area_id, lat, lng, hours)
+select m.id, v.kind::location_kind, v.name, v.address, a.id, v.lat, v.lng, v.hours
+from (values
+  ('veras-botanicals', 'pickup', 'Kilimani pickup point', 'Argwings Kodhek Road, near the roundabout', 'Kilimani', -1.2921, 36.7861, 'Mon–Sat 10am–6pm'),
+  ('mama-wanjiku-naturals', 'shop', 'Mama Wanjiku shop', 'Westlands, Ring Road (ground floor)', 'Westlands', -1.2660, 36.8031, 'Mon–Sun 9am–7pm')
+) as v(maker, kind, name, address, area, lat, lng, hours)
+join makers m on m.slug = v.maker
+join areas a on a.name = v.area;

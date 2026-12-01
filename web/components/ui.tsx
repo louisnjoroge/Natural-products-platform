@@ -32,7 +32,9 @@ export function Thumb({ size = 64, color = "var(--sand)" }: { size?: number; col
 export function ResultRow({ r, showMaker = true }: { r: SearchResult; showMaker?: boolean }) {
   return (
     <Link href={`/p/${r.product.id}`} className="card result">
-      <Thumb color={`${r.maker.brandColor}22`} />
+      {r.product.imageUrl
+        ? <img src={r.product.imageUrl} alt="" loading="lazy" width={64} height={64} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 12, flex: "0 0 64px" }} />
+        : <Thumb color={`${r.maker.brandColor}22`} />}
       <div className="stack" style={{ gap: 3, flex: 1, minWidth: 0 }}>
         <div className="row between" style={{ alignItems: "flex-start" }}>
           <strong style={{ fontSize: 14 }}>{r.product.name}</strong>
@@ -40,7 +42,12 @@ export function ResultRow({ r, showMaker = true }: { r: SearchResult; showMaker?
         </div>
         {showMaker && (
           <span className="tiny">
-            {r.maker.businessName} · {r.farButDelivers ? `${r.maker.area} · Delivers countrywide` : km(r.distanceKm)}
+            {r.maker.businessName} ·{" "}
+            {r.farButDelivers
+              ? `${r.maker.area} · Delivers countrywide`
+              : r.via
+                ? `${r.via.kind === "shop" ? "Shop" : "Pickup"}: ${r.via.name} · ${km(r.distanceKm)}`
+                : km(r.distanceKm)}
           </span>
         )}
         {r.matchedConcern && (

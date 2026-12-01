@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
   appleWebApp: { capable: true, title: "Asili", statusBarStyle: "default" },
+  // Test site: not indexed by search engines until launch.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

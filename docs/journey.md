@@ -13,7 +13,7 @@ _Updated 1 Dec 2026, 23:59_
 
 - **App online (test):** https://natural-products-platform.vercel.app
 - **Done (code):** buyer side (search by product or concern, storefronts, product pages); maker side in demo mode (phone login, sign-up, add product, stock, **website import**); towns outside Nairobi + "delivers countrywide"; suggest-only wording.
-- **Try next:** import Mugzie's Naturals on the live link (/sell/import) and walk the maker through it.
+- **Try next:** see Mugzie's live at /m/mugzies-naturals (synced from their site); add their pickup station/shop once they share it.
 - **Next (code):** connect the real database (free account) so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
 - **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
@@ -22,6 +22,7 @@ _Updated 1 Dec 2026, 23:59_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 2 Dec | Many makers have pickup stations; some have physical shops. Are Mugzie's items live? | **Done** — makers list pickup points & shops (public, exact on map; home stays private), distance uses the nearest place; Mugzie's connected as a labelled **test listing**: products sync from their website hourly, with photos, in search, map and their shop page; test site kept out of search engines |
 | 2 Dec | Map feature missing on the buyer side | **Done** — List \| Map switch on search results (price pins on an OpenStreetMap map, pins show the maker's area only), "See on map" for all makers near you; countrywide makers listed under the map |
 | 1 Dec | Maker OK for testing. Sentiments are owned by the seller: suggest better wording, don't force; seller responsible for their page; calm tone (they already sell at markets). Then build the rest | **Done** — suggest-only wording everywhere (app, database, disclaimer, canvas); responsibility accepted once at sign-up; website importer live (WooCommerce + Shopify, review screen); towns outside Nairobi + "delivers countrywide"; new categories and concerns |
 | 1 Dec | Test website import with a real maker (Mugzie's Naturals) | **Works** — WooCommerce public product list read in one go (~47 products, prices, sizes, stock, ingredients). Findings: most descriptions use health claims → flag-and-suggest step is essential; new concerns (stretch marks, chapped lips, razor bumps); maker is in Nakuru → need towns outside Nairobi + "delivers countrywide". Report: docs/import-tests/mugzies-naturals.md |

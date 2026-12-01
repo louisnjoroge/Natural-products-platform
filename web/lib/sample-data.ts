@@ -59,11 +59,13 @@ function near(area: string, dlat: number, dlng: number) {
 }
 
 export const MAKERS: Maker[] = [
-  { slug: "veras-botanicals", businessName: "Vera's Botanicals", tagline: "Small-batch soaps and butters, made in Kilimani.", ...near("Kilimani", 0.002, -0.001), whatsapp: "254700000001", instagram: "verasbotanicals", websiteUrl: "https://verasbotanicals.example", brandColor: "#5B2654", tillNumber: "000001", verified: true, plan: "pro", deliversCountrywide: false },
+  { slug: "veras-botanicals", businessName: "Vera's Botanicals", tagline: "Small-batch soaps and butters, made in Kilimani.", ...near("Kilimani", 0.002, -0.001), whatsapp: "254700000001", instagram: "verasbotanicals", websiteUrl: "https://verasbotanicals.example", brandColor: "#5B2654", tillNumber: "000001", verified: true, plan: "pro", deliversCountrywide: false,
+    locations: [{ kind: "pickup", name: "Kilimani pickup point", address: "Argwings Kodhek Road, near the roundabout", area: "Kilimani", lat: -1.2921, lng: 36.7861, hours: "Mon–Sat 10am–6pm" }] },
   { slug: "wendys-naturals", businessName: "Wendy's Naturals", tagline: "Gentle soaps for sensitive skin.", ...near("Ngong Road", -0.001, 0.002), whatsapp: "254700000002", instagram: "wendysnaturals", brandColor: "#C9772B", tillNumber: "000002", verified: true, plan: "listing", deliversCountrywide: false },
   { slug: "amani-soapworks", businessName: "Amani Soapworks", tagline: "Charcoal and clay soaps.", ...near("Kileleshwa", 0.001, 0.001), whatsapp: "254700000003", instagram: "amanisoapworks", brandColor: "#6B2E63", tillNumber: "000003", verified: true, plan: "listing", deliversCountrywide: false },
   { slug: "kito-organics", businessName: "Kito Organics", tagline: "Herbal teas and hair oils.", ...near("Westlands", -0.002, 0.001), whatsapp: "254700000004", instagram: "kitoorganics", brandColor: "#4F4A1E", tillNumber: "000004", verified: true, plan: "pro", deliversCountrywide: false },
-  { slug: "mama-wanjiku-naturals", businessName: "Mama Wanjiku Naturals", tagline: "Traditional hair and scalp oils.", ...near("Lavington", 0.001, -0.002), whatsapp: "254700000005", instagram: "mamawanjikunaturals", brandColor: "#1E5B3F", tillNumber: "000005", verified: true, plan: "listing", deliversCountrywide: false },
+  { slug: "mama-wanjiku-naturals", businessName: "Mama Wanjiku Naturals", tagline: "Traditional hair and scalp oils.", ...near("Lavington", 0.001, -0.002), whatsapp: "254700000005", instagram: "mamawanjikunaturals", brandColor: "#1E5B3F", tillNumber: "000005", verified: true, plan: "listing", deliversCountrywide: false,
+    locations: [{ kind: "shop", name: "Mama Wanjiku shop", address: "Westlands, Ring Road (ground floor)", area: "Westlands", lat: -1.266, lng: 36.8031, hours: "Mon–Sun 9am–7pm" }] },
   { slug: "rift-valley-botanicals", businessName: "Rift Valley Botanicals", tagline: "Whipped butters and balms from Nakuru. Delivers countrywide.", ...near("Nakuru", 0.002, 0.001), whatsapp: "254700000006", instagram: "riftvalleybotanicals", brandColor: "#8A5A2B", tillNumber: "000006", verified: true, plan: "pro", deliversCountrywide: true },
 ];
 

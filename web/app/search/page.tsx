@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ResultsMap, type MapPin } from "@/components/results-map";
 import { ResultRow, SearchBox } from "@/components/ui";
-import { getArea, getCategories, getCategoryProducts, getMakers, search } from "@/lib/data";
+import { getCategoryProducts, search } from "@/lib/catalog";
+import { getArea, getCategories, getMakers } from "@/lib/data";
 import { km, priceLabel } from "@/lib/format";
-import { distanceKm } from "@/lib/search";
+import { makerDistance } from "@/lib/search";
 import type { SearchResult } from "@/lib/types";
 
 export const metadata = { title: "Search" };
@@ -18,15 +19,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   let concerns: { name: string; seeDoctorNote: boolean }[] = [];
   if (cat && !q) {
     const makers = new Map(getMakers().map((m) => [m.slug, m]));
-    results = getCategoryProducts(cat.slug)
+    results = (await getCategoryProducts(cat.slug))
       .filter((p) => p.availability !== "out")
       .map((p) => {
         const maker = makers.get(p.makerSlug)!;
-        return { product: p, maker, distanceKm: distanceKm(area.lat, area.lng, maker.lat, maker.lng), score: 0 };
+        const { km: d, via } = makerDistance(maker, area.lat, area.lng);
+        return { product: p, maker, distanceKm: d, via, farButDelivers: d > 15, score: 0 };
       })
-      .sort((a, b) => a.distanceKm - b.distanceKm);
+      .filter((r) => !r.farButDelivers || r.maker.deliversCountrywide)
+      .sort((a, b) => Number(!!a.farButDelivers) - Number(!!b.farButDelivers) || a.distanceKm - b.distanceKm);
   } else if (q.trim()) {
-    const out = search(q, area);
+    const out = await search(q, area);
     results = out.results;
     concerns = out.concerns;
   }
@@ -47,13 +50,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const farAway = results.filter((r) => r.farButDelivers);
   const makersNearby = !heading
     ? getMakers()
-        .map((m) => ({ m, d: distanceKm(area.lat, area.lng, m.lat, m.lng) }))
+        .map((m) => ({ m, d: makerDistance(m, area.lat, area.lng).km }))
         .filter(({ d }) => d <= 15)
         .sort((a, b) => a.d - b.d)
     : [];
   const pins: MapPin[] = heading
-    ? nearby.map((r) => ({ id: r.product.id, lat: r.maker.lat, lng: r.maker.lng, label: priceLabel(r.product).replace("from ", ""), title: `${r.product.name} · ${r.maker.businessName}`, href: `/p/${r.product.id}` }))
-    : makersNearby.map(({ m }) => ({ id: m.slug, lat: m.lat, lng: m.lng, label: m.businessName, title: `${m.businessName} · ${m.area}`, href: `/m/${m.slug}` }));
+    ? nearby.map((r) => ({ id: r.product.id, lat: r.via?.lat ?? r.maker.lat, lng: r.via?.lng ?? r.maker.lng, label: priceLabel(r.product).replace("from ", ""), title: `${r.product.name} · ${r.maker.businessName}`, href: `/p/${r.product.id}` }))
+    : makersNearby.flatMap(({ m }) => [
+        { id: m.slug, lat: m.lat, lng: m.lng, label: m.businessName, title: `${m.businessName} · ${m.area}`, href: `/m/${m.slug}` },
+        ...(m.locations ?? []).map((l, i) => ({ id: `${m.slug}-loc-${i}`, lat: l.lat, lng: l.lng, label: `${l.kind === "shop" ? "Shop" : "Pickup"} · ${m.businessName}`, title: `${l.name} · ${l.address}`, href: `/m/${m.slug}` })),
+      ]);
   const doctor = concerns.some((c) => c.seeDoctorNote);
 
   return (

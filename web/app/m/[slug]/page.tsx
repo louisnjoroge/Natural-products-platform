@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DisclaimerFooter, LogoMark, Pill, ResultRow } from "@/components/ui";
-import { DEFAULT_AREA, getCirclePartners, getMaker, getMakerProducts, searchInMaker } from "@/lib/data";
+import { getMakerProducts, searchInMaker } from "@/lib/catalog";
+import { DEFAULT_AREA, getCirclePartners, getMaker } from "@/lib/data";
+import { ResultsMap } from "@/components/results-map";
 import { priceLabel, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -15,9 +17,9 @@ export default async function Storefront({ params, searchParams }: { params: Pro
   const { q = "" } = await searchParams;
   const m = getMaker(slug);
   if (!m) notFound();
-  const products = getMakerProducts(m.slug);
+  const products = await getMakerProducts(m.slug);
   const partners = getCirclePartners(m.slug);
-  const found = q.trim() ? searchInMaker(q, m.slug, DEFAULT_AREA).results : null;
+  const found = q.trim() ? (await searchInMaker(q, m.slug, DEFAULT_AREA)).results : null;
   const wa = whatsappLink(m.whatsapp, `Hi ${m.businessName}, I found you on Asili.`);
 
   return (
@@ -38,12 +40,29 @@ export default async function Storefront({ params, searchParams }: { params: Pro
         <div className="stack" style={{ gap: 4 }}>
           <h1 className="h1" style={{ fontSize: 24 }}>{m.businessName}</h1>
           <p className="small muted">{m.tagline}</p>
+          {m.testListing && <span className="pill ask" style={{ alignSelf: "flex-start" }}>Test listing</span>}
           <p className="tiny">asili.co.ke/{m.slug} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}{m.verified ? " · Verified maker" : " · Not yet verified"}</p>
         </div>
         <div className="row wrap">
           {wa && <a className="chip" href={wa} rel="noopener" target="_blank">WhatsApp</a>}
           {m.instagram && <a className="chip" href={`https://instagram.com/${m.instagram}`} rel="noopener" target="_blank">Instagram</a>}
         </div>
+
+        {m.syncedFrom && <div className="note green small">Products synced from {m.syncedFrom}. Prices and stock follow the maker&apos;s website.</div>}
+
+        {m.locations && m.locations.length > 0 && (
+          <section className="stack" style={{ gap: 8 }}>
+            <h2 className="h2">Pickup &amp; shops</h2>
+            <ResultsMap center={{ lat: m.locations[0].lat, lng: m.locations[0].lng }} height={180}
+              pins={m.locations.map((l, i) => ({ id: `loc-${i}`, lat: l.lat, lng: l.lng, label: l.kind === "shop" ? "Shop" : "Pickup", title: `${l.name} · ${l.address}`, href: `/m/${m.slug}` }))} />
+            {m.locations.map((l) => (
+              <div key={l.name} className="card stack" style={{ gap: 2 }}>
+                <strong className="small">{l.kind === "shop" ? "Shop" : "Pickup point"}: {l.name}</strong>
+                <span className="tiny">{l.address} · {l.area}{l.hours ? ` · ${l.hours}` : ""}</span>
+              </div>
+            ))}
+          </section>
+        )}
 
         <form action={`/m/${m.slug}`} className="search" role="search" style={{ borderColor: m.brandColor }}>
           <input name="q" defaultValue={q} placeholder={`Search ${m.businessName}: "very dry skin"…`} aria-label={`Search ${m.businessName}`} />
@@ -63,7 +82,9 @@ export default async function Storefront({ params, searchParams }: { params: Pro
           <div className="grid2">
             {products.map((p) => (
               <Link key={p.id} href={`/p/${p.id}`} className="card stack" style={{ gap: 4 }}>
-                <div className="thumb" style={{ height: 90, background: `${m.brandColor}22` }} />
+                {p.imageUrl
+                  ? <img src={p.imageUrl} alt="" loading="lazy" style={{ height: 110, width: "100%", objectFit: "cover", borderRadius: 10 }} />
+                  : <div className="thumb" style={{ height: 90, background: `${m.brandColor}22` }} />}
                 <strong className="small">{p.name}</strong>
                 <span><Pill a={p.availability} /></span>
                 <strong className="small">{priceLabel(p)}</strong>

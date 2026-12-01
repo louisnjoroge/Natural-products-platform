@@ -1,29 +1,32 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pill, ResultRow } from "@/components/ui";
-import { DEFAULT_AREA, getCircleCover, getConcerns, getMaker, getProduct } from "@/lib/data";
+import { getCircleCover, getProduct } from "@/lib/catalog";
+import { DEFAULT_AREA, getConcerns, getMaker } from "@/lib/data";
 import { kes, priceLabel, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const p = getProduct(id);
+  const p = await getProduct(id);
   return { title: p ? p.name : "Product not found" };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const p = getProduct(id);
+  const p = await getProduct(id);
   if (!p) notFound();
   const m = getMaker(p.makerSlug)!;
   const out = p.availability === "out";
-  const cover = out ? getCircleCover(p, DEFAULT_AREA) : [];
+  const cover = out ? await getCircleCover(p, DEFAULT_AREA) : [];
   const concerns = getConcerns().filter((c) => p.concerns.includes(c.slug));
   const wa = whatsappLink(m.whatsapp, `Hi ${m.businessName}, I'd like to order "${p.name}" (${kes(p.priceKes)}) that I found on Asili.`);
 
   return (
     <main className="page">
       <Link href={`/m/${m.slug}`} className="tiny">← {m.businessName} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}</Link>
-      <div className="thumb" style={{ height: 200, width: "100%", background: `${m.brandColor}22` }} aria-hidden="true" />
+      {p.imageUrl
+        ? <img src={p.imageUrl} alt={p.name} style={{ width: "100%", height: 260, objectFit: "cover", borderRadius: 16 }} />
+        : <div className="thumb" style={{ height: 200, width: "100%", background: `${m.brandColor}22` }} aria-hidden="true" />}
       <div className="stack" style={{ gap: 6 }}>
         <h1 className="h1" style={{ fontSize: 24 }}>{p.name}</h1>
         <div className="row">
@@ -46,6 +49,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <p className="small muted">You buy directly from {m.businessName}. Asili never holds your money.</p>
           {m.tillNumber && <p className="small">M-Pesa Buy Goods Till: <strong>{m.tillNumber}</strong></p>}
           {wa && <a className="btn primary block" href={wa} rel="noopener" target="_blank">Order on WhatsApp</a>}
+          {p.sourceUrl && <a className="btn secondary block" href={p.sourceUrl} rel="noopener" target="_blank">Buy on their website</a>}
+          {(m.locations ?? []).map((l) => (
+            <p key={l.name} className="small"><strong>{l.kind === "shop" ? "Shop" : "Pickup"}:</strong> {l.name}, {l.address}{l.hours ? ` (${l.hours})` : ""}</p>
+          ))}
+          {m.deliversCountrywide && <p className="small">Delivers countrywide by courier.</p>}
           <p className="tiny">In-app ordering with M-Pesa code confirmation is coming next.</p>
         </section>
       )}
