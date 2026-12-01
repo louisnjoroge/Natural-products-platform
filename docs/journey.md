@@ -6,7 +6,7 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money.
 
 ## Where we left off
-_Updated 1 Dec 2026, 22:00_
+_Updated 1 Dec 2026, 22:05_
 
 - **Done:** buyer app (9 screens incl. "Get it for me"), maker app (4 screens), brand (logo: leaf in a drop, animated welcome, buyer + artisan landing pages), live prototype on GitHub Pages, product brief with decisions log.
 - **Just done:** maker onboarding (sign-up, 3 ways to add products, connect website with permission, review imports, add product) + personal storefront + share link/QR.
@@ -17,7 +17,7 @@ _Updated 1 Dec 2026, 22:00_
   4. Maker: orders list, "Not received" dispute path, subscription payment.
   5. Phone-number login with SMS code (both sides).
   6. Admin back office: verify makers, handle reports (internal, later).
-- **Open:** health-claim wording rules (regulatory adviser); seed list of ~30 concerns.
+- **Open:** lawyer review of disclaimer + health-claim wording (KEBS, Pharmacy and Poisons Board); seed list of ~30 concerns.
 - **Then:** interview 5–10 makers; set "Get it for me" fees + courier partner; real database schema.
 - **Parked / waiting on you:** subscription prices, Circle reward, courier partner, final app name (check "Asili" trademark/business name).
 - **Later:** swap illustrations for real product photos from the first makers.
@@ -26,6 +26,7 @@ _Updated 1 Dec 2026, 22:00_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 1 Dec | Wording "helps with" + disclaimer: platform claims no cures; taps into traditional remedies people choose to use | **Done** — disclaimer page, short version on buyer page and concern search, maker tick-box when listing; draft in docs/disclaimer.md for lawyer review |
 | 1 Dec | Problem-first search: buyers search by concern (dry scalp, dark spots), intelligence learns what Kenyans search for; concern search on each maker's page; AI helps less-digital makers write accurate listings | **Done** — concern chips on home, concern results screen, concern search inside storefront, listing helper for makers, artisan pitch updated. Guardrail: cosmetic wording only ("helps with"), no cure/treat claims; buyers told to see a doctor for serious problems. Data: Asili's own searches + public search trends + makers' listings (with consent) |
 | 1 Dec | Buyer-side confidence that Asili connects them to artisans; buyers recommend makers who aren't listed | **Done** — "We connect. You buy direct." section on buyer page, "Recommend a maker" screen, no-results screen leading to it. Growth loop: buyers bring their favourite makers |
 | 1 Dec | Seller-side reassurance: no cut beyond platform fees; makers fully control their page; replaces need for own website/ERP | **Done** — "You're in control" section on artisan page (money, page, no website needed, know your numbers, free to leave), new FAQs, notes in onboarding and share screen |
