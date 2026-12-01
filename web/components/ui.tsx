@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AVAILABILITY_LABEL, kes, km } from "@/lib/format";
+import { AVAILABILITY_LABEL, km, priceLabel } from "@/lib/format";
 import type { Availability, SearchResult } from "@/lib/types";
 
 export function LogoMark({ size = 28, drop = "#E8A33D", leaf = "#1E5B3F", vein = "#F7F6F1" }: { size?: number; drop?: string; leaf?: string; vein?: string }) {
@@ -36,9 +36,13 @@ export function ResultRow({ r, showMaker = true }: { r: SearchResult; showMaker?
       <div className="stack" style={{ gap: 3, flex: 1, minWidth: 0 }}>
         <div className="row between" style={{ alignItems: "flex-start" }}>
           <strong style={{ fontSize: 14 }}>{r.product.name}</strong>
-          <strong style={{ fontSize: 14, whiteSpace: "nowrap" }}>{kes(r.product.priceKes)}</strong>
+          <strong style={{ fontSize: 14, whiteSpace: "nowrap" }}>{priceLabel(r.product)}</strong>
         </div>
-        {showMaker && <span className="tiny">{r.maker.businessName} · {km(r.distanceKm)}</span>}
+        {showMaker && (
+          <span className="tiny">
+            {r.maker.businessName} · {r.farButDelivers ? `${r.maker.area} · Delivers countrywide` : km(r.distanceKm)}
+          </span>
+        )}
         {r.matchedConcern && (
           <span className="small" style={{ color: "var(--forest)" }}>
             Listed for {r.matchedConcern.name.toLowerCase()} · {r.product.ingredients}

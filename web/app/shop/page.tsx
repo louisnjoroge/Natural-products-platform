@@ -23,7 +23,11 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
         <form action="/shop" className="row">
           <label className="tiny" htmlFor="near">Near</label>
           <select id="near" name="near" defaultValue={area.name} className="select">
-            {getAreas().map((a) => <option key={a.name}>{a.name}</option>)}
+            {[...new Set(getAreas().map((a) => a.city))].map((city) => (
+              <optgroup key={city} label={city}>
+                {getAreas().filter((a) => a.city === city).map((a) => <option key={a.name}>{a.name}</option>)}
+              </optgroup>
+            ))}
           </select>
           <button className="btn secondary" style={{ minHeight: 40, padding: "0 10px" }} type="submit">Go</button>
         </form>
@@ -57,7 +61,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
             <span style={{ width: 40, height: 40, borderRadius: 12, background: m.brandColor, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700 }}>{m.businessName[0]}</span>
             <span className="stack" style={{ gap: 2 }}>
               <strong className="small">{m.businessName}</strong>
-              <span className="tiny">{m.area} · {km(d)}</span>
+              <span className="tiny">{m.area} · {km(d)}{m.deliversCountrywide ? " · Delivers countrywide" : ""}</span>
             </span>
           </Link>
         ))}

@@ -5,6 +5,7 @@ export type Availability = "available" | "low" | "out" | "ask";
 
 export interface Area {
   name: string;
+  city: string;
   lat: number;
   lng: number;
 }
@@ -37,6 +38,8 @@ export interface Maker {
   tillNumber?: string;
   verified: boolean;
   plan: "listing" | "pro";
+  /** Shown to buyers outside the maker's area too. */
+  deliversCountrywide: boolean;
 }
 
 export interface Product {
@@ -49,6 +52,9 @@ export interface Product {
   ingredients: string;
   freeFrom: string[];
   priceKes: number;
+  /** Highest size price, when sizes differ ("from KES X"). */
+  priceMaxKes?: number;
+  sizes?: string[];
   availability: Availability;
   /** ISO date the maker last confirmed availability. */
   availabilityConfirmedAt: string;
@@ -59,6 +65,8 @@ export interface SearchResult {
   product: Product;
   maker: Maker;
   distanceKm: number;
+  /** True when the maker is beyond the search radius but delivers countrywide. */
+  farButDelivers?: boolean;
   matchedConcern?: Concern;
   score: number;
 }

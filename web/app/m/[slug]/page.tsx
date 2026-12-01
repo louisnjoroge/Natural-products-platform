@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DisclaimerFooter, LogoMark, Pill, ResultRow } from "@/components/ui";
 import { DEFAULT_AREA, getCirclePartners, getMaker, getMakerProducts, searchInMaker } from "@/lib/data";
-import { kes, whatsappLink } from "@/lib/format";
+import { priceLabel, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -38,7 +38,7 @@ export default async function Storefront({ params, searchParams }: { params: Pro
         <div className="stack" style={{ gap: 4 }}>
           <h1 className="h1" style={{ fontSize: 24 }}>{m.businessName}</h1>
           <p className="small muted">{m.tagline}</p>
-          <p className="tiny">asili.co.ke/{m.slug} · {m.area}{m.verified ? " · Verified maker" : " · Not yet verified"}</p>
+          <p className="tiny">asili.co.ke/{m.slug} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}{m.verified ? " · Verified maker" : " · Not yet verified"}</p>
         </div>
         <div className="row wrap">
           {wa && <a className="chip" href={wa} rel="noopener" target="_blank">WhatsApp</a>}
@@ -66,7 +66,7 @@ export default async function Storefront({ params, searchParams }: { params: Pro
                 <div className="thumb" style={{ height: 90, background: `${m.brandColor}22` }} />
                 <strong className="small">{p.name}</strong>
                 <span><Pill a={p.availability} /></span>
-                <strong className="small">{kes(p.priceKes)}</strong>
+                <strong className="small">{priceLabel(p)}</strong>
               </Link>
             ))}
           </div>

@@ -10,8 +10,8 @@
 --   * Orders are confirmed by the MAKER matching the buyer's M-Pesa code.
 --   * Reviews only from buyers with a confirmed order.
 --   * Circles need both sides to approve.
---   * Wording guardrail: products can be linked to concerns ("helps with"),
---     never marked as curing or treating anything.
+--   * Wording: the app SUGGESTS "helps with" wording but never forces it. Each maker
+--     owns their words and accepts responsibility for their page once, at sign-up.
 
 create extension if not exists pg_trgm;
 
@@ -118,6 +118,9 @@ create table makers (
   website_url   text,
   brand_color   text check (brand_color is null or brand_color ~ '^#[0-9A-Fa-f]{6}$'),
   till_number   text,                -- M-Pesa Buy Goods Till; buyers pay this directly
+  delivers_countrywide boolean not null default false,  -- shown to buyers outside their area too
+  -- Maker accepted: "I'm responsible for my products and what my page says."
+  terms_accepted_at timestamptz,
   status        maker_status not null default 'unclaimed',
   plan          maker_plan not null default 'listing',
   verified_at   timestamptz,
@@ -160,29 +163,42 @@ create table products (
   how_to_use    text,
   ingredients   text,
   free_from     text[] not null default '{}',   -- e.g. {paraben-free, sulphate-free}
-  price_kes     numeric(10, 2) not null check (price_kes >= 0),
+  price_kes     numeric(10, 2) not null check (price_kes >= 0),  -- lowest price ("from")
+  price_max_kes numeric(10, 2) check (price_max_kes is null or price_max_kes >= price_kes),
+  sizes         text[] not null default '{}',                       -- e.g. {212ml, 330ml}
+  image_url     text,
   availability  availability not null default 'ask',
   availability_confirmed_at timestamptz not null default now(),
   stock_count   int check (stock_count is null or stock_count >= 0), -- optional, maker's own use
   is_published  boolean not null default false,
   source        product_source not null default 'manual',
   source_url    text,
-  -- Maker ticked: "My description doesn't claim this cures or treats any illness,
-  -- and the ingredients are listed honestly."
-  no_cure_claim_agreed_at timestamptz,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
   search_doc    tsvector generated always as (
     setweight(to_tsvector('simple', norm(name)), 'A') ||
     setweight(to_tsvector('simple', norm(coalesce(ingredients, ''))), 'B') ||
     setweight(to_tsvector('simple', norm(coalesce(description, ''))), 'C')
-  ) stored,
-  constraint publish_needs_agreement check (not is_published or no_cure_claim_agreed_at is not null)
+  ) stored
 );
 create index products_maker_idx on products (maker_id);
 create index products_search_idx on products using gin (search_doc);
 create index products_name_trgm on products using gin (norm(name) gin_trgm_ops);
 create trigger products_updated before update on products for each row execute function set_updated_at();
+
+-- A product can only go live once its maker has accepted responsibility for their page.
+create or replace function products_need_maker_terms() returns trigger
+language plpgsql as $$
+begin
+  if new.is_published and not exists (
+    select 1 from makers where id = new.maker_id and terms_accepted_at is not null
+  ) then
+    raise exception 'The maker must accept responsibility for their page before publishing';
+  end if;
+  return new;
+end $$;
+create trigger products_terms before insert or update of is_published on products
+  for each row execute function products_need_maker_terms();
 
 -- When a maker changes availability, record that they confirmed it now.
 create or replace function touch_availability() returns trigger
@@ -207,14 +223,15 @@ create table product_concerns (
 create or replace view public_products as
 select
   p.id, p.maker_id, p.category_id, p.name, p.description, p.how_to_use,
-  p.ingredients, p.free_from, p.price_kes, p.source, p.source_url, p.created_at,
+  p.ingredients, p.free_from, p.price_kes, p.price_max_kes, p.sizes, p.image_url,
+  p.source, p.source_url, p.created_at,
   case
     when p.availability in ('available', 'low')
          and p.availability_confirmed_at < now() - interval '5 days' then 'ask'::availability
     else p.availability
   end as availability,
   m.slug as maker_slug, m.business_name as maker_name, m.area_id,
-  m.approx_lat, m.approx_lng, (m.verified_at is not null) as maker_verified
+  m.approx_lat, m.approx_lng, m.delivers_countrywide, (m.verified_at is not null) as maker_verified
 from products p
 join makers m on m.id = p.maker_id
 where p.is_published and m.status = 'active';
@@ -482,7 +499,7 @@ create or replace function search_products(
 returns table (
   product_id uuid, name text, maker_slug text, maker_name text, price_kes numeric,
   availability availability, distance_km double precision,
-  matched_concern text, score real)
+  matched_concern text, score real, delivers_countrywide boolean)
 language sql stable as $$
   with found as (select id, name from detect_concerns(q)),
   wq as (select words_query(q) as tsq),
@@ -502,11 +519,14 @@ language sql stable as $$
          distance_km(p_lat, p_lng, approx_lat, approx_lng) as distance_km,
          concern_name,
          (case when concern_name is not null then 1.0 else 0 end
-          + case when text_match then text_rank else 0 end + name_sim)::real as score
+          + case when text_match then text_rank else 0 end + name_sim)::real as score,
+         delivers_countrywide
   from cand
   where (concern_name is not null or text_match or name_sim > 0.3)
-    and distance_km(p_lat, p_lng, approx_lat, approx_lng) <= p_radius_km
-  order by (concern_name is not null) desc,
+    and (distance_km(p_lat, p_lng, approx_lat, approx_lng) <= p_radius_km or delivers_countrywide)
+  -- Nearby makers first; makers further away who deliver countrywide follow.
+  order by (distance_km(p_lat, p_lng, approx_lat, approx_lng) <= p_radius_km) desc,
+           (concern_name is not null) desc,
            (case when text_match then text_rank else 0 end + name_sim) desc, 7 asc
   limit p_limit
 $$;

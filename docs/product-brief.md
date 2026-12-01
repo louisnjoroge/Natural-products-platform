@@ -20,6 +20,7 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 9. **Recommend a maker.** Buyers who can't find a maker can recommend them (name, where to find them, what they make). Asili invites the maker; joining is their choice. The buyer is told when the maker joins so they can follow them.
 10. **Problem-first search ("intelligence").** Buyers can search by concern ("dry, itchy scalp", "thinning edges") as well as by product, across Asili and inside a maker's own shop. Asili matches concerns to makers' listings, ingredients and tags. It learns from Asili's own searches, public search trends in Kenya/East Africa, and makers' listings (with consent).
 11. **Listing helper for makers.** A maker describes a product in a few words (English, Swahili or Sheng); Asili suggests name, description, how to use, concerns it helps with and free-from tags. The maker edits and approves.
+12. **Website import.** Makers with a website or online shop bring in all products at once, with permission. Works with WooCommerce and Shopify shops today; others add by hand or with the listing helper.
 
 ## Business model
 **Buyer promise (shown on the buyer page):** Asili isn't a shop; you buy from the maker, who sets the price and gets paid directly; follow your favourites; every maker is checked and reviews come only from real buyers.
@@ -43,6 +44,8 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 | 26 Nov 2026 | Pricing: flat listing fee + paid micro-ERP (eTIMS) tier | Simple to explain; eTIMS is a legal need |
 | 26 Nov 2026 | Add "Get it for me" multi-maker service at a premium | Convenience sells even when buyers could go direct; second revenue stream |
 | 1 Dec 2026 | "Get it for me" fully built but hidden behind an on/off switch | Launch only once buyers and makers trust the platform |
+| 1 Dec 2026 | Wording is **suggested, never forced**; each seller accepts responsibility for their page once at sign-up; calm tone | Sellers own their words (they already sell at markets); Asili stays an aggregator |
+| 1 Dec 2026 | Towns outside Nairobi + "delivers countrywide"; new categories (essential oils, face, lips, beard, bath, gift sets) and concerns (stretch marks, chapped lips, razor bumps, body odour) | Learned from the first real maker (Nakuru, countrywide courier) |
 | 1 Dec 2026 | Platform disclaimer: Asili claims no cures; products draw on traditional remedies people choose to use; makers agree not to claim cures | Honest positioning and legal protection; shown on buyer page, concern search, disclaimer page, and when makers list |
 | 1 Dec 2026 | Problem-first search + AI listing helper, with cosmetic-wording guardrail | Buyers know their problem, not the product; many makers struggle to write listings |
 | 1 Dec 2026 | Makers with websites join by connecting their site, with permission; personal storefront + link + QR for every maker | Asili is the one place to find every natural-products maker; the shop link is the maker's link-in-bio and brings their customers onto Asili |
@@ -50,6 +53,7 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 | 26 Nov 2026 | **Aggregator only:** no hub, no consignment, no stock. "Get it for me" is partner-run: buyers pay makers directly, a courier partner delivers | Avoid overheads and stock risk; keep the business asset-light |
 
 ## Open questions
+- **Wording rule:** suggest-only (decided 1 Dec). Lawyer can still review the disclaimer and the seller-responsibility line.
 - **Disclaimer:** draft in `docs/disclaimer.md` (short + full + maker agreement); have a lawyer review before launch.
 - **Health-claim rules:** confirm with a regulatory adviser (KEBS, Pharmacy and Poisons Board) what cosmetic wording is allowed. Design rule for now: "helps with", never "cures/treats"; serious symptoms → see a doctor.
 - Concern list (taxonomy) to seed problem-first search: start with ~30 common concerns, grow from real searches.

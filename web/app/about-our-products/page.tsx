@@ -37,8 +37,8 @@ export default function About() {
         </section>
       )}
       <section className="stack" id="report">
-        <h2 className="h2">Makers&apos; promise</h2>
-        <p className="small muted">Makers agree not to claim cures and to list ingredients honestly. See a listing that breaks this? Report it and we&apos;ll review it.</p>
+        <h2 className="h2">Each maker runs their own page</h2>
+        <p className="small muted">Makers write their own descriptions and are responsible for their products and what their page says. Asili may suggest clearer wording, but the words are theirs. See something that worries you? Report it and we&apos;ll take a look.</p>
       </section>
     </main>
   );

@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { extractIngredients, stripHtml, suggestCategory, toReviewItems } from "./core";
+import { mapShopifyProducts } from "./shopify";
+import { mapWooProducts } from "./woocommerce";
+import { checkPublicUrl } from "./fetch";
+
+// Made-up sample shaped like a WooCommerce Store API response.
+const WOO = [
+  {
+    id: 101,
+    name: "Scalp &amp; Edges Oil",
+    permalink: "https://example-shop.co.ke/product/scalp-oil/",
+    prices: { price: "160000", currency_minor_unit: 2, price_range: { min_amount: "160000", max_amount: "300000" } },
+    is_in_stock: true,
+    categories: [{ name: "Hair" }],
+    description: "<p>A light oil for itchy scalp and thinning edges.</p><p>Heals damaged follicles fast.</p><p><strong>Ingredients:</strong> rosemary oil, castor oil, peppermint.</p>",
+    images: [{ src: "https://example-shop.co.ke/img/scalp.jpg" }],
+    attributes: [{ name: "Size", terms: [{ name: "50ml" }, { name: "100ml" }] }],
+  },
+  { id: 102, name: "Black Soap", prices: { price: "25000", currency_minor_unit: 2 }, is_in_stock: false, categories: [{ name: "Bath" }], description: "<p>Gentle soap.</p>" },
+];
+
+test("WooCommerce products map to Asili fields", () => {
+  const [oil, soap] = mapWooProducts(WOO);
+  assert.equal(oil.name, "Scalp & Edges Oil");
+  assert.equal(oil.priceKes, 1600);
+  assert.equal(oil.priceMaxKes, 3000);
+  assert.deepEqual(oil.sizes, ["50ml", "100ml"]);
+  assert.equal(oil.ingredients, "rosemary oil, castor oil, peppermint");
+  assert.equal(oil.imageUrl, "https://example-shop.co.ke/img/scalp.jpg");
+  assert.equal(soap.inStock, false);
+  assert.equal(soap.priceKes, 250);
+  assert.equal(soap.priceMaxKes, undefined);
+});
+
+test("review items get category, concerns and an optional wording tip", () => {
+  const [oil, soap] = toReviewItems(mapWooProducts(WOO));
+  assert.equal(oil.category, "hair-care");
+  assert.ok(oil.concerns.includes("dry-itchy-scalp"));
+  assert.ok(oil.concerns.includes("thinning-edges"));
+  assert.deepEqual(oil.claims, ["heal"]);
+  assert.ok(oil.suggestedDescription && !/heal/i.test(oil.suggestedDescription));
+  assert.equal(soap.category, "bath");
+  assert.equal(soap.suggestedDescription, undefined);
+});
+
+test("Shopify products map to Asili fields", () => {
+  const [p] = mapShopifyProducts({
+    products: [{ id: 9, title: "Lip Balm", handle: "lip-balm", body_html: "<p>Soft balm for dry lips.</p>", product_type: "Lips", tags: "balm, beeswax",
+      variants: [{ title: "Tub", price: "400.00", available: true }, { title: "Stick", price: "350.00", available: false }] }],
+  }, "https://shop.example.com");
+  assert.equal(p.priceKes, 350);
+  assert.equal(p.priceMaxKes, 400);
+  assert.deepEqual(p.sizes, ["Tub", "Stick"]);
+  assert.equal(p.inStock, true);
+  assert.equal(p.url, "https://shop.example.com/products/lip-balm");
+});
+
+test("categories: product name wins, gift sets recognised", () => {
+  assert.equal(suggestCategory("Beard Bloom Butter", ["Beard"]), "beard");
+  assert.equal(suggestCategory("Essential Oils Discovery Set", []), "gift-sets");
+  assert.equal(suggestCategory("Bentonite clay", ["Face", "Face masks"]), "face");
+});
+
+test("HTML is turned into clean text", () => {
+  assert.equal(stripHtml("<p>Shea &amp; cocoa</p><p>Rich&nbsp;butter</p>"), "Shea & cocoa\nRich butter");
+  assert.equal(extractIngredients("No list here"), undefined);
+});
+
+test("only public website addresses can be read", () => {
+  assert.equal(checkPublicUrl("mugzies.example.co.ke")?.origin, "https://mugzies.example.co.ke");
+  assert.equal(checkPublicUrl("http://localhost:3000"), null);
+  assert.equal(checkPublicUrl("https://192.168.1.10"), null);
+  assert.equal(checkPublicUrl("https://[::1]"), null);
+  assert.equal(checkPublicUrl("ftp://example.com"), null);
+  assert.equal(checkPublicUrl("https://intranet"), null);
+});

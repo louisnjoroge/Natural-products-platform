@@ -37,4 +37,19 @@ export function findHealthClaims(text: string): string[] {
   return CLAIM_WORDS.filter(([re]) => re.test(text)).map(([, w]) => w);
 }
 
+/**
+ * A gentler rewording to OFFER the maker (never forced): keeps their sentences that
+ * don't make health claims, and adds "Helps with …" from the concerns they chose.
+ */
+export function suggestWording(text: string, concernNames: string[] = []): string {
+  const sentences = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  const kept = sentences.filter((s) => findHealthClaims(s).length === 0);
+  if (concernNames.length) {
+    const list = concernNames.map((c) => c.toLowerCase());
+    const last = list.pop();
+    kept.push(`Helps with ${list.length ? `${list.join(", ")} and ${last}` : last}.`);
+  }
+  return kept.join(" ");
+}
+
 export const DEMO_CODE = "123456";

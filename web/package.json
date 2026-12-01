@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/*.test.ts"
+    "test": "tsx --test lib/*.test.ts lib/importers/*.test.ts"
   },
   "dependencies": {
     "next": "^15.5.0",
@@ -21,5 +21,7 @@
     "tsx": "^4.19.0",
     "typescript": "^5.9.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

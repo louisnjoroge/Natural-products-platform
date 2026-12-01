@@ -17,6 +17,10 @@ export interface DemoShop {
   area: string;
   whatsapp: string;
   makes: string[];
+  website?: string;
+  deliversCountrywide: boolean;
+  /** "I'm responsible for my products and what my page says." */
+  termsAcceptedAt: string;
   createdAt: string;
 }
 
@@ -25,13 +29,17 @@ export interface DemoProduct {
   name: string;
   category: string;
   priceKes: number;
+  priceMaxKes?: number;
+  sizes?: string[];
   description: string;
   ingredients: string;
   freeFrom: string[];
   concerns: string[];
   availability: Availability;
   availabilityConfirmedAt: string;
-  noCureClaimAgreedAt: string;
+  source: "manual" | "website";
+  sourceUrl?: string;
+  imageUrl?: string;
 }
 
 const KEYS = { session: "asili.demo.session", shop: "asili.demo.shop", products: "asili.demo.products" };
@@ -68,6 +76,7 @@ export const demo = {
   getProducts: () => read<DemoProduct[]>(KEYS.products, []),
   saveProducts: (products: DemoProduct[]) => write(KEYS.products, products),
   addProduct: (p: DemoProduct) => write(KEYS.products, [...read<DemoProduct[]>(KEYS.products, []), p]),
+  addProducts: (ps: DemoProduct[]) => write(KEYS.products, [...read<DemoProduct[]>(KEYS.products, []), ...ps]),
   setAvailability: (id: string, availability: Availability) =>
     write(
       KEYS.products,

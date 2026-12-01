@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pill, ResultRow } from "@/components/ui";
 import { DEFAULT_AREA, getCircleCover, getConcerns, getMaker, getProduct } from "@/lib/data";
-import { kes, whatsappLink } from "@/lib/format";
+import { kes, priceLabel, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,12 +22,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="page">
-      <Link href={`/m/${m.slug}`} className="tiny">← {m.businessName} · {m.area}</Link>
+      <Link href={`/m/${m.slug}`} className="tiny">← {m.businessName} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}</Link>
       <div className="thumb" style={{ height: 200, width: "100%", background: `${m.brandColor}22` }} aria-hidden="true" />
       <div className="stack" style={{ gap: 6 }}>
         <h1 className="h1" style={{ fontSize: 24 }}>{p.name}</h1>
         <div className="row">
-          <strong style={{ fontSize: 18, textDecoration: out ? "line-through" : undefined, color: out ? "var(--faint)" : undefined }}>{kes(p.priceKes)}</strong>
+          <strong style={{ fontSize: 18, textDecoration: out ? "line-through" : undefined, color: out ? "var(--faint)" : undefined }}>{priceLabel(p)}</strong>
           <Pill a={p.availability} />
         </div>
       </div>
@@ -55,6 +55,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <p className="small">{p.description}</p>
         <p className="small"><strong>Ingredients:</strong> {p.ingredients}</p>
         {p.freeFrom.length > 0 && <div className="row wrap">{p.freeFrom.map((f) => <span key={f} className="chip">{f}</span>)}</div>}
+        {p.sizes && p.sizes.length > 0 && <p className="small"><strong>Sizes:</strong> {p.sizes.join(", ")}</p>}
         <p className="small"><strong>How to use:</strong> {p.howToUse}</p>
         {concerns.length > 0 && <p className="small"><strong>The maker lists it for:</strong> {concerns.map((c) => c.name.toLowerCase()).join(", ")}.</p>}
       </section>

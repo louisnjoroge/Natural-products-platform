@@ -21,7 +21,10 @@ Asili connects you with independent makers. We don't own, make, sell or distribu
 - Talk to a doctor or pharmacist before use if you are pregnant, breastfeeding, taking medicine, or buying for a child.
 - If a problem is painful, spreading, severe or doesn't improve, see a doctor. Don't use these products in place of medical care.
 
-**Makers' responsibility.** Makers agree not to claim that their products cure or treat illness, and to list ingredients honestly. If you see a listing that breaks these rules, report it and we'll review it.
+**Each maker runs their own page.** Makers write their own descriptions and are responsible for their products and what their page says. Asili may suggest clearer wording, but the words are theirs. If something worries you, report it and we'll take a look.
 
-## Maker agreement (ticked when listing a product)
-"My description doesn't claim this product cures or treats any illness, and the ingredients are listed honestly."
+## Maker agreement (ticked once, at sign-up)
+"My shop page is mine: I'm responsible for my products and what my page says."
+
+## Wording approach
+The app **suggests** "helps with" wording when a description uses words like cure, treat or heal (English and Swahili), and offers a one-tap rewrite. It never forces a change: sellers own their words. The tone stays calm and friendly, not alarming. Many makers already sell these products at markets with their own descriptions.

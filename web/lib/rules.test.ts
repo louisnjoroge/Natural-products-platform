@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findHealthClaims, makeSlug, normalizeKenyanPhone } from "./rules";
+import { findHealthClaims, makeSlug, normalizeKenyanPhone, suggestWording } from "./rules";
 
 test("Kenyan phone numbers are normalised", () => {
   assert.equal(normalizeKenyanPhone("0712 345 678"), "+254712345678");
@@ -22,4 +22,10 @@ test("health-claim guardrail catches cure/treat wording, allows 'helps with'", (
   assert.ok(findHealthClaims("A natural treatment for acne").includes("treat"));
   assert.ok(findHealthClaims("Mafuta haya yanaponya chunusi").length > 0);
   assert.ok(findHealthClaims("Inatibu ngozi").length > 0);
+});
+
+test("suggested wording drops claim sentences and adds 'helps with'", () => {
+  const out = suggestWording("Whipped shea butter. Heals eczema and psoriasis fast. Smells of peppermint.", ["Very dry skin", "Sensitive skin"]);
+  assert.equal(out, "Whipped shea butter. Smells of peppermint. Helps with very dry skin and sensitive skin.");
+  assert.equal(suggestWording("Gentle soap.", []), "Gentle soap.");
 });

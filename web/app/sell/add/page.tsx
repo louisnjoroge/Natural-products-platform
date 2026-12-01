@@ -6,7 +6,7 @@ import { DemoBanner, useDemo } from "@/components/demo";
 import { getCategories, getConcerns } from "@/lib/data";
 import { demo, newId } from "@/lib/demo-store";
 import { AVAILABILITY_LABEL } from "@/lib/format";
-import { findHealthClaims } from "@/lib/rules";
+import { findHealthClaims, suggestWording } from "@/lib/rules";
 import type { Availability } from "@/lib/types";
 
 const FREE_FROM = ["paraben-free", "sulphate-free", "fragrance-free", "vegan", "palm-oil free"];
@@ -24,7 +24,6 @@ export default function AddProduct() {
   const [freeFrom, setFreeFrom] = useState<string[]>([]);
   const [concerns, setConcerns] = useState<string[]>([]);
   const [availability, setAvailability] = useState<Availability>("available");
-  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -36,7 +35,9 @@ export default function AddProduct() {
 
   if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
 
-  const claims = findHealthClaims(`${name} ${description}`);
+  const claims = findHealthClaims(description);
+  const concernNames = getConcerns().filter((c) => concerns.includes(c.slug)).map((c) => c.name);
+  const suggestion = claims.length ? suggestWording(description, concernNames) : "";
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   return (
@@ -52,10 +53,8 @@ export default function AddProduct() {
           const kes = Number(price.replace(/[^\d.]/g, ""));
           if (name.trim().length < 2) return setError("Add the product name.");
           if (!kes || kes < 0) return setError("Add a price in KES.");
-          if (claims.length) return setError("Please reword: Asili listings say \"helps with\", never \"cures\" or \"treats\".");
-          if (!agreed) return setError("Tick the box to confirm your description makes no cure claims.");
           const now = new Date().toISOString();
-          demo.addProduct({ id: newId(), name: name.trim(), category, priceKes: kes, description: description.trim(), ingredients: ingredients.trim(), freeFrom, concerns, availability, availabilityConfirmedAt: now, noCureClaimAgreedAt: now });
+          demo.addProduct({ id: newId(), name: name.trim(), category, priceKes: kes, description: description.trim(), ingredients: ingredients.trim(), freeFrom, concerns, availability, availabilityConfirmedAt: now, source: "manual" });
           router.push("/sell");
         }}
       >
@@ -74,8 +73,10 @@ export default function AddProduct() {
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} style={{ height: "auto", padding: 12 }} placeholder="What it is and how to use it" />
         </label>
         {claims.length > 0 && (
-          <div className="note sand small" role="alert">
-            Please avoid &ldquo;{claims.join("”, “")}&rdquo;. Say what it <strong>helps with</strong> instead, e.g. &ldquo;helps with a dry, itchy scalp&rdquo;. Health claims can get listings removed.
+          <div className="note green small stack" style={{ gap: 6 }}>
+            <span>Tip: buyers often trust &ldquo;helps with&rdquo; more than words like &ldquo;{claims[0]}&rdquo;. Want to use this instead? It&apos;s your call.</span>
+            {suggestion && <em>&ldquo;{suggestion}&rdquo;</em>}
+            {suggestion && <button type="button" className="btn secondary" style={{ minHeight: 36, alignSelf: "flex-start" }} onClick={() => setDescription(suggestion)}>Use this wording</button>}
           </div>
         )}
         <label className="field">Ingredients<input value={ingredients} onChange={(e) => setIngredients(e.target.value)} placeholder="Rosemary, clove, castor oil" /></label>
@@ -91,10 +92,6 @@ export default function AddProduct() {
           <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Availability</legend>
           <div className="row">{STATES.map((s) => <button key={s} type="button" className="chip" aria-pressed={availability === s} onClick={() => setAvailability(s)} style={availability === s ? on : undefined}>{AVAILABILITY_LABEL[s]}</button>)}</div>
         </fieldset>
-        <label className="row small" style={{ alignItems: "flex-start" }}>
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 3 }} />
-          <span>My description doesn&apos;t claim this cures or treats any illness, and the ingredients are listed honestly.</span>
-        </label>
         {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
         <button className="btn primary block" type="submit">Save product</button>
       </form>

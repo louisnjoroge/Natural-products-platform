@@ -1,13 +1,21 @@
 -- Sample data for development and demos. All makers, products and prices are made up.
 
-insert into areas (name, lat, lng) values
-  ('Kilimani',    -1.2895, 36.7850),
-  ('Ngong Road',  -1.3005, 36.7725),
-  ('Lavington',   -1.2780, 36.7690),
-  ('Kileleshwa',  -1.2810, 36.7830),
-  ('Westlands',   -1.2665, 36.8040),
-  ('Karen',       -1.3190, 36.7090),
-  ('Ruaka',       -1.2075, 36.7780);
+insert into areas (name, city, lat, lng) values
+  ('Kilimani',    'Nairobi', -1.2895, 36.7850),
+  ('Ngong Road',  'Nairobi', -1.3005, 36.7725),
+  ('Lavington',   'Nairobi', -1.2780, 36.7690),
+  ('Kileleshwa',  'Nairobi', -1.2810, 36.7830),
+  ('Westlands',   'Nairobi', -1.2665, 36.8040),
+  ('Karen',       'Nairobi', -1.3190, 36.7090),
+  ('Ruaka',       'Kiambu',  -1.2075, 36.7780),
+  ('Thika',       'Kiambu',  -1.0333, 37.0693),
+  ('Nakuru',      'Nakuru',  -0.3031, 36.0800),
+  ('Naivasha',    'Nakuru',  -0.7167, 36.4333),
+  ('Nyeri',       'Nyeri',   -0.4201, 36.9476),
+  ('Eldoret',     'Uasin Gishu', 0.5143, 35.2698),
+  ('Kisumu',      'Kisumu',  -0.0917, 34.7680),
+  ('Mombasa',     'Mombasa', -4.0435, 39.6682),
+  ('Machakos',    'Machakos', -1.5177, 37.2634);
 
 insert into categories (slug, name) values
   ('soaps', 'Soaps'),
@@ -15,6 +23,12 @@ insert into categories (slug, name) values
   ('butters-creams', 'Butters & creams'),
   ('herbal-teas', 'Herbal teas'),
   ('oils', 'Oils'),
+  ('essential-oils', 'Essential oils'),
+  ('face', 'Face care'),
+  ('lips', 'Lips'),
+  ('beard', 'Beard care'),
+  ('bath', 'Bath & body'),
+  ('gift-sets', 'Gift sets'),
   ('snacks', 'Snacks');
 
 insert into concerns (slug, name, synonyms, see_doctor_note) values
@@ -29,26 +43,31 @@ insert into concerns (slug, name, synonyms, see_doctor_note) values
   ('eczema-prone-skin', 'Eczema-prone skin', '{eczema,rash,itchy skin}', true),
   ('sensitive-skin', 'Sensitive skin', '{sensitive skin,irritation,reacts easily}', false),
   ('cracked-heels', 'Cracked heels', '{cracked heels,dry feet,miguu kupasuka}', false),
-  ('stress-sleep', 'Stress & sleep', '{stress,sleep,relax,calm,can''t sleep}', false);
+  ('stress-sleep', 'Stress & sleep', '{stress,sleep,relax,calm,can''t sleep}', false),
+  ('stretch-marks', 'Stretch marks', '{stretch marks,stretchmarks,pregnancy belly,tummy butter,michirizi}', false),
+  ('chapped-lips', 'Chapped lips', '{chapped lips,dry lips,cracked lips,lips kupasuka}', false),
+  ('razor-bumps', 'Razor bumps', '{razor bumps,shaving bumps,ingrown hairs,razor burn,beard itch}', false),
+  ('body-odour', 'Body odour', '{body odour,body odor,sweat smell,deodorant,underarm smell}', false);
 
 -- Makers (approximate points near their area centres)
 insert into makers (slug, business_name, tagline, area_id, approx_lat, approx_lng, whatsapp, instagram, website_url,
-                    brand_color, till_number, status, plan, verified_at)
+                    brand_color, till_number, status, plan, verified_at, delivers_countrywide, terms_accepted_at)
 select v.slug, v.name, v.tagline, a.id, a.lat + v.dlat, a.lng + v.dlng, v.wa, v.ig, v.web, v.color, v.till,
-       'active', v.plan::maker_plan, now()
+       'active', v.plan::maker_plan, now(), v.countrywide, now()
 from (values
-  ('veras-botanicals', 'Vera''s Botanicals', 'Small-batch soaps and butters, made in Kilimani.', 'Kilimani', 0.002, -0.001, '254700000001', 'verasbotanicals', 'https://verasbotanicals.example', '#5B2654', '000001', 'pro'),
-  ('wendys-naturals', 'Wendy''s Naturals', 'Gentle soaps for sensitive skin.', 'Ngong Road', -0.001, 0.002, '254700000002', 'wendysnaturals', null, '#C9772B', '000002', 'listing'),
-  ('amani-soapworks', 'Amani Soapworks', 'Charcoal and clay soaps.', 'Kileleshwa', 0.001, 0.001, '254700000003', 'amanisoapworks', null, '#6B2E63', '000003', 'listing'),
-  ('kito-organics', 'Kito Organics', 'Herbal teas and hair oils.', 'Westlands', -0.002, 0.001, '254700000004', 'kitoorganics', null, '#4F4A1E', '000004', 'pro'),
-  ('mama-wanjiku-naturals', 'Mama Wanjiku Naturals', 'Traditional hair and scalp oils.', 'Lavington', 0.001, -0.002, '254700000005', 'mamawanjikunaturals', null, '#1E5B3F', '000005', 'listing')
-) as v(slug, name, tagline, area, dlat, dlng, wa, ig, web, color, till, plan)
+  ('veras-botanicals', 'Vera''s Botanicals', 'Small-batch soaps and butters, made in Kilimani.', 'Kilimani', 0.002, -0.001, '254700000001', 'verasbotanicals', 'https://verasbotanicals.example', '#5B2654', '000001', 'pro', false),
+  ('wendys-naturals', 'Wendy''s Naturals', 'Gentle soaps for sensitive skin.', 'Ngong Road', -0.001, 0.002, '254700000002', 'wendysnaturals', null, '#C9772B', '000002', 'listing', false),
+  ('amani-soapworks', 'Amani Soapworks', 'Charcoal and clay soaps.', 'Kileleshwa', 0.001, 0.001, '254700000003', 'amanisoapworks', null, '#6B2E63', '000003', 'listing', false),
+  ('kito-organics', 'Kito Organics', 'Herbal teas and hair oils.', 'Westlands', -0.002, 0.001, '254700000004', 'kitoorganics', null, '#4F4A1E', '000004', 'pro', false),
+  ('mama-wanjiku-naturals', 'Mama Wanjiku Naturals', 'Traditional hair and scalp oils.', 'Lavington', 0.001, -0.002, '254700000005', 'mamawanjikunaturals', null, '#1E5B3F', '000005', 'listing', false),
+  ('rift-valley-botanicals', 'Rift Valley Botanicals', 'Whipped butters and balms from Nakuru. Delivers countrywide.', 'Nakuru', 0.002, 0.001, '254700000006', 'riftvalleybotanicals', null, '#8A5A2B', '000006', 'pro', true)
+) as v(slug, name, tagline, area, dlat, dlng, wa, ig, web, color, till, plan, countrywide)
 join areas a on a.name = v.area;
 
 -- Products
 insert into products (maker_id, category_id, name, description, how_to_use, ingredients, free_from, price_kes,
-                      availability, is_published, no_cure_claim_agreed_at)
-select m.id, c.id, v.name, v.descr, v.how, v.ingr, v.free::text[], v.price, v.avail::availability, true, now()
+                      availability, is_published)
+select m.id, c.id, v.name, v.descr, v.how, v.ingr, v.free::text[], v.price, v.avail::availability, true
 from (values
   ('veras-botanicals', 'soaps', 'Goat Milk & Honey Bar', 'Cold-process bar with fresh goat milk and raw honey.', 'Lather and rinse.', 'Goat milk, raw honey, shea butter, coconut oil', '{paraben-free,sulphate-free}', 550, 'out'),
   ('veras-botanicals', 'butters-creams', 'Lavender Body Butter', 'Whipped shea butter with lavender.', 'Apply to damp skin.', 'Shea butter, lavender oil, coconut oil', '{paraben-free}', 900, 'available'),
@@ -58,7 +77,9 @@ from (values
   ('kito-organics', 'herbal-teas', 'Hibiscus Tea, 100 g', 'Tart, caffeine-free hibiscus.', 'Steep 5 minutes.', 'Dried hibiscus', '{}', 450, 'available'),
   ('kito-organics', 'hair-care', 'Aloe & Peppermint Scalp Mist', 'Cooling spray for itchy scalps.', 'Spray on scalp daily.', 'Aloe vera, peppermint oil, water', '{paraben-free}', 650, 'available'),
   ('mama-wanjiku-naturals', 'oils', 'Rosemary & Clove Scalp Oil', 'A light oil for scalp and edges.', 'Massage a few drops into the scalp 2-3 times a week.', 'Rosemary, clove, peppermint, cold-pressed castor oil', '{}', 850, 'available'),
-  ('mama-wanjiku-naturals', 'oils', 'Baobab Body Oil', 'Rich oil for very dry skin.', 'Apply after bathing.', 'Baobab oil, vitamin E', '{fragrance-free}', 950, 'available')
+  ('mama-wanjiku-naturals', 'oils', 'Baobab Body Oil', 'Rich oil for very dry skin.', 'Apply after bathing.', 'Baobab oil, vitamin E', '{fragrance-free}', 950, 'available'),
+  ('rift-valley-botanicals', 'butters-creams', 'Whipped Tummy Butter', 'Rich shea and cocoa butter for skin during and after pregnancy.', 'Massage into tummy and hips daily.', 'Shea butter, cocoa butter, coconut oil, vitamin E', '{paraben-free}', 1500, 'available'),
+  ('rift-valley-botanicals', 'lips', 'Beeswax Lip Balm', 'Soft balm for dry lips.', 'Apply as needed.', 'Beeswax, shea butter, coconut oil', '{paraben-free}', 350, 'available')
 ) as v(maker, cat, name, descr, how, ingr, free, price, avail)
 join makers m on m.slug = v.maker
 join categories c on c.slug = v.cat;
@@ -76,7 +97,9 @@ from (values
   ('Baobab Body Oil', 'very-dry-skin'),
   ('Whipped Goat Milk & Shea Soap', 'sensitive-skin'),
   ('Goat Milk & Honey Bar', 'very-dry-skin'),
-  ('Hibiscus Tea, 100 g', 'stress-sleep')
+  ('Hibiscus Tea, 100 g', 'stress-sleep'),
+  ('Whipped Tummy Butter', 'stretch-marks'),
+  ('Beeswax Lip Balm', 'chapped-lips')
 ) as v(product, concern)
 join products p on p.name = v.product
 join concerns c on c.slug = v.concern;

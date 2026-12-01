@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useDemo } from "@/components/demo";
 import { LogoMark, Pill } from "@/components/ui";
 import { getConcerns } from "@/lib/data";
-import { kes, whatsappLink } from "@/lib/format";
+import { priceLabel, whatsappLink } from "@/lib/format";
 import { effectiveAvailability } from "@/lib/search";
 
 export default function MyShopPreview() {
@@ -31,15 +31,18 @@ export default function MyShopPreview() {
         <div className="stack" style={{ gap: 4 }}>
           <h1 className="h1" style={{ fontSize: 24 }}>{shop.businessName}</h1>
           {shop.tagline && <p className="small muted">{shop.tagline}</p>}
-          <p className="tiny">asili.co.ke/{shop.slug} · {shop.area} · Not yet verified</p>
+          <p className="tiny">asili.co.ke/{shop.slug} · {shop.area}{shop.deliversCountrywide ? " · Delivers countrywide" : ""} · Not yet verified</p>
         </div>
-        {wa && <a className="chip" href={wa} rel="noopener" target="_blank" style={{ alignSelf: "flex-start" }}>WhatsApp</a>}
+        <div className="row wrap">
+          {wa && <a className="chip" href={wa} rel="noopener" target="_blank">WhatsApp</a>}
+          {shop.website && <a className="chip" href={shop.website.startsWith("http") ? shop.website : `https://${shop.website}`} rel="noopener" target="_blank">Website</a>}
+        </div>
         <div className="note green small">This is how buyers will see your shop. (Preview: in demo mode only you can see it.)</div>
         <div className="stack" style={{ gap: 10 }}>
           {products.length === 0 && <p className="small muted">Your products will appear here.</p>}
           {products.map((p) => (
             <div key={p.id} className="card stack" style={{ gap: 4 }}>
-              <div className="row between"><strong className="small">{p.name}</strong><strong className="small">{kes(p.priceKes)}</strong></div>
+              <div className="row between"><strong className="small">{p.name}</strong><strong className="small">{priceLabel(p)}</strong></div>
               <span><Pill a={effectiveAvailability(p)} /></span>
               {p.concerns.length > 0 && <span className="tiny">Helps with: {p.concerns.map((c) => concernName.get(c)?.toLowerCase()).join(", ")}</span>}
               {p.freeFrom.length > 0 && <span className="tiny">{p.freeFrom.join(" · ")}</span>}

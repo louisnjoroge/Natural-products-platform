@@ -124,15 +124,22 @@ begin
   end;
 end $$;
 
--- 11. Products can't go live without the maker's no-cure-claim agreement.
+-- 11. Products go live only after the maker accepts responsibility for their page.
+--     Wording is the maker's own: claims are suggested-against in the app, never blocked here.
 do $$
+declare mid uuid;
 begin
+  insert into makers (slug, business_name, area_id, approx_lat, approx_lng, status)
+  select 'new-maker', 'New Maker', id, lat, lng, 'active' from areas where name = 'Kilimani' returning id into mid;
   begin
-    insert into products (maker_id, name, price_kes, is_published)
-    select id, 'Miracle oil', 100, true from makers where slug = 'kito-organics';
-    raise exception 'publishing without the agreement should be blocked';
-  exception when check_violation then null;
+    insert into products (maker_id, name, price_kes, is_published) values (mid, 'Hair oil', 500, true);
+    raise exception 'publishing before accepting responsibility should be blocked';
+  exception when raise_exception then
+    if sqlerrm not like 'The maker must accept%' then raise; end if;
   end;
+  update makers set terms_accepted_at = now() where id = mid;
+  insert into products (maker_id, name, description, price_kes, is_published)
+  values (mid, 'Hair oil', 'My grandmother''s remedy for dandruff', 500, true);  -- maker's own words are allowed
 end $$;
 
 -- 12. Invoice numbers count up per maker.
@@ -151,6 +158,32 @@ do $$
 begin
   if (select enabled from feature_flags where key = 'get_it_for_me') then
     raise exception 'get_it_for_me should start switched off';
+  end if;
+end $$;
+
+-- 14. Makers far away who deliver countrywide still show up, after nearby makers.
+do $$
+declare r record; n int;
+begin
+  select count(*) into n from search_products('stretch marks', -1.2895, 36.7850) where maker_name = 'Rift Valley Botanicals';
+  if n <> 1 then raise exception 'countrywide maker in Nakuru should appear for a Nairobi buyer'; end if;
+  select * into r from search_products('lip balm', -1.2895, 36.7850) limit 1;
+  if not r.delivers_countrywide then raise exception 'expected the countrywide flag on the result'; end if;
+  -- A far maker who does NOT deliver countrywide stays hidden.
+  update makers set delivers_countrywide = false where slug = 'rift-valley-botanicals';
+  select count(*) into n from search_products('stretch marks', -1.2895, 36.7850) where maker_name = 'Rift Valley Botanicals';
+  if n <> 0 then raise exception 'far maker without countrywide delivery should be hidden'; end if;
+  update makers set delivers_countrywide = true where slug = 'rift-valley-botanicals';
+end $$;
+
+-- 15. New concerns work (stretch marks, chapped lips) incl. Swahili.
+do $$
+begin
+  if not exists (select 1 from detect_concerns('michirizi tumboni') where slug = 'stretch-marks') then
+    raise exception 'michirizi should map to stretch marks';
+  end if;
+  if not exists (select 1 from detect_concerns('my lips are cracked') where slug = 'chapped-lips') then
+    raise exception 'cracked lips should map to chapped lips';
   end if;
 end $$;
 

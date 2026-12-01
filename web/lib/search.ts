@@ -99,11 +99,14 @@ export function searchProducts(
     const sim = similarity(p.name, q);
     if (!matchedConcern && text === 0 && sim <= 0.3) continue;
     const d = distanceKm(opts.lat, opts.lng, maker.lat, maker.lng);
-    if (d > radius) continue;
-    results.push({ product: { ...p, availability }, maker, distanceKm: d, matchedConcern, score: (matchedConcern ? 1 : 0) + text + sim });
+    const far = d > radius;
+    if (far && !maker.deliversCountrywide) continue;
+    results.push({ product: { ...p, availability }, maker, distanceKm: d, farButDelivers: far, matchedConcern, score: (matchedConcern ? 1 : 0) + text + sim });
   }
+  // Nearby makers first; makers further away who deliver countrywide follow.
   results.sort(
     (a, b) =>
+      Number(!!a.farButDelivers) - Number(!!b.farButDelivers) ||
       Number(!!b.matchedConcern) - Number(!!a.matchedConcern) ||
       b.score - a.score ||
       a.distanceKm - b.distanceKm,

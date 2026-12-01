@@ -45,3 +45,16 @@ test("Circle cover offers a partner's product, nearest first", () => {
   assert.ok(cover.every((c) => ["wendys-naturals", "amani-soapworks"].includes(c.maker.slug)));
   assert.ok(cover[0].distanceKm <= cover[cover.length - 1].distanceKm);
 });
+
+test("makers far away who deliver countrywide appear after nearby makers", () => {
+  const { results } = run("stretch marks");
+  const far = results.find((r) => r.maker.slug === "rift-valley-botanicals");
+  assert.ok(far?.farButDelivers, "Nakuru maker should show for a Kilimani buyer");
+  const firstFar = results.findIndex((r) => r.farButDelivers);
+  assert.ok(results.slice(firstFar).every((r) => r.farButDelivers), "nearby results come first");
+});
+
+test("new concerns are understood (Swahili too)", () => {
+  assert.ok(detectConcerns("michirizi tumboni", CONCERNS).some((c) => c.slug === "stretch-marks"));
+  assert.ok(detectConcerns("my lips are cracked", CONCERNS).some((c) => c.slug === "chapped-lips"));
+});

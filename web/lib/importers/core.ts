@@ -1,0 +1,102 @@
+// Turns products read from a maker's own website into Asili products.
+// Nothing here changes the maker's website; the maker reviews everything before it goes live.
+import { CATEGORIES, CONCERNS } from "../sample-data";
+import { detectConcerns } from "../search";
+import { findHealthClaims, suggestWording } from "../rules";
+
+export interface ImportedProduct {
+  externalId: string;
+  name: string;
+  priceKes: number;
+  priceMaxKes?: number;
+  sizes: string[];
+  inStock: boolean;
+  siteCategories: string[];
+  description: string;
+  ingredients?: string;
+  url?: string;
+  imageUrl?: string;
+}
+
+export interface ImportReviewItem extends ImportedProduct {
+  /** Suggested Asili category slug (maker can change it). */
+  category: string;
+  /** Suggested "helps with" concern slugs (maker can change them). */
+  concerns: string[];
+  /** Words like cure/treat found in the description (shown as a gentle tip, never blocking). */
+  claims: string[];
+  /** Optional gentler wording the maker can choose to use. */
+  suggestedDescription?: string;
+}
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", hellip: "…" };
+
+/** Plain text from HTML: block tags become line breaks, tags removed, entities decoded. */
+export function stripHtml(html: string): string {
+  return (html || "")
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+\d*);/gi, (m, e: string) => {
+      if (e[0] === "#") {
+        const code = e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+      }
+      return ENTITIES[e.toLowerCase()] ?? m;
+    })
+    .replace(/[ \t]+/g, " ")
+    .replace(/\s*\n\s*/g, "\n")
+    .trim();
+}
+
+/** "Ingredients: shea butter, cocoa butter." -> "shea butter, cocoa butter" */
+export function extractIngredients(text: string): string | undefined {
+  const m = text.match(/ingredients?\s*[:\-–]\s*([^\n]+)/i);
+  if (!m) return undefined;
+  return m[1].replace(/\.\s*$/, "").trim().slice(0, 400) || undefined;
+}
+
+const CATEGORY_RULES: [RegExp, string][] = [
+  [/hamper|gift|bundle|\bset\b/i, "gift-sets"],
+  [/essential oil/i, "essential-oils"],
+  [/lip/i, "lips"],
+  [/beard/i, "beard"],
+  [/soap|bath|salt|deodorant/i, "bath"],
+  [/face|facial|mask|toner|rose water|serum/i, "face"],
+  [/hair|scalp|edges|curl|afro/i, "hair-care"],
+  [/butter|cream|lotion|balm/i, "butters-creams"],
+  [/oil/i, "oils"],
+  [/tea|infusion/i, "herbal-teas"],
+  [/snack|honey|granola|nut/i, "snacks"],
+];
+
+/** Best Asili category from the site's categories and the product name. */
+export function suggestCategory(name: string, siteCategories: string[]): string {
+  // Product name first (more specific), then the site's own categories.
+  for (const text of [name, siteCategories.join(" ")]) {
+    for (const [re, slug] of CATEGORY_RULES) if (re.test(text)) return slug;
+  }
+  return CATEGORIES[0].slug;
+}
+
+/** Turn imported products into review items with suggestions. */
+export function toReviewItems(products: ImportedProduct[]): ImportReviewItem[] {
+  return products.map((p) => {
+    const concerns = detectConcerns(`${p.name}. ${p.description}`, CONCERNS).map((c) => c.slug);
+    const claims = findHealthClaims(p.description);
+    const names = CONCERNS.filter((c) => concerns.includes(c.slug)).map((c) => c.name);
+    return {
+      ...p,
+      category: suggestCategory(p.name, p.siteCategories),
+      concerns,
+      claims,
+      suggestedDescription: claims.length ? suggestWording(p.description, names) : undefined,
+    };
+  });
+}
+
+/** Short description for Asili: first ~3 lines / 500 chars of the site's description. */
+export function shorten(text: string, max = 500): string {
+  const t = text.split("\n").filter(Boolean).slice(0, 4).join(" ");
+  return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, "")}…` : t;
+}

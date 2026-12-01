@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
 import { Logo } from "@/components/ui";
 import { demo } from "@/lib/demo-store";
-import { AVAILABILITY_LABEL, kes } from "@/lib/format";
+import { AVAILABILITY_LABEL, priceLabel } from "@/lib/format";
 import { effectiveAvailability } from "@/lib/search";
 import type { Availability } from "@/lib/types";
 
@@ -44,6 +44,10 @@ export default function MyShop() {
         <Link href="/sell/shop" className="small" style={{ color: "var(--forest)", fontWeight: 600 }}>See my shop as a buyer →</Link>
       </div>
 
+      <Link href="/sell/import" className="card row" style={{ background: "var(--forest-tint)", border: "none" }}>
+        <span className="stack" style={{ gap: 2 }}><strong className="small">Have a website or online shop?</strong><span className="tiny">Bring all your products in at once.</span></span>
+      </Link>
+
       <div className="grid2">
         <Link href="/sell/add" className="btn primary">Add a product</Link>
         <button className="btn secondary" onClick={() => { demo.confirmAll(); refresh(); }} disabled={!products.length}>Nothing changed</button>
@@ -62,7 +66,7 @@ export default function MyShop() {
           <div key={p.id} className="card stack" style={{ gap: 10 }}>
             <div className="row between">
               <strong className="small">{p.name}</strong>
-              <span className="small">{kes(p.priceKes)}</span>
+              <span className="small">{priceLabel(p)}</span>
             </div>
             <div role="group" aria-label={`Availability of ${p.name}`} className="row" style={{ background: "#f1f0eb", borderRadius: 10, padding: 3, gap: 2 }}>
               {STATES.map((s) => {

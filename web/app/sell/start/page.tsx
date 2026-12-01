@@ -14,6 +14,9 @@ export default function StartShop() {
   const [area, setArea] = useState(getAreas()[0].name);
   const [whatsapp, setWhatsapp] = useState("");
   const [makes, setMakes] = useState<string[]>([]);
+  const [website, setWebsite] = useState("");
+  const [countrywide, setCountrywide] = useState(false);
+  const [terms, setTerms] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -40,8 +43,10 @@ export default function StartShop() {
           if (name.trim().length < 2) return setError("Add your business name.");
           if (!wa) return setError("Add a Kenyan WhatsApp number, e.g. 0712 345 678.");
           if (!makes.length) return setError("Choose at least one thing you make.");
+          if (!terms) return setError("Please tick the last box to continue.");
           const slug = makeSlug(name, getMakers().map((m) => m.slug));
-          demo.saveShop({ slug, businessName: name.trim(), tagline: tagline.trim(), area, whatsapp: wa, makes, createdAt: new Date().toISOString() });
+          const now = new Date().toISOString();
+          demo.saveShop({ slug, businessName: name.trim(), tagline: tagline.trim(), area, whatsapp: wa, makes, website: website.trim() || undefined, deliversCountrywide: countrywide, termsAcceptedAt: now, createdAt: now });
           router.push("/sell");
         }}
       >
@@ -50,7 +55,11 @@ export default function StartShop() {
         <label className="field">
           Where are you based?
           <select className="select" style={{ height: 46 }} value={area} onChange={(e) => setArea(e.target.value)}>
-            {getAreas().map((a) => <option key={a.name}>{a.name}</option>)}
+            {[...new Set(getAreas().map((a) => a.city))].map((city) => (
+              <optgroup key={city} label={city}>
+                {getAreas().filter((a) => a.city === city).map((a) => <option key={a.name}>{a.name}</option>)}
+              </optgroup>
+            ))}
           </select>
           <span className="tiny" style={{ fontWeight: 400 }}>Buyers see your area, never your exact address.</span>
         </label>
@@ -64,6 +73,12 @@ export default function StartShop() {
             ))}
           </div>
         </fieldset>
+        <label className="row small"><input type="checkbox" checked={countrywide} onChange={(e) => setCountrywide(e.target.checked)} /> I deliver countrywide (by courier)</label>
+        <label className="field">Your website (optional)<input inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="www.yourshop.co.ke" /></label>
+        <label className="row small" style={{ alignItems: "flex-start" }}>
+          <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>My shop page is mine: I&apos;m responsible for my products and what my page says.</span>
+        </label>
         {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
         <button className="btn primary block" type="submit">Create my shop</button>
         <p className="tiny">You stay in control: only you can change your page, and buyers pay you directly.</p>

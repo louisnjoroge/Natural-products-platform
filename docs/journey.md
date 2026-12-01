@@ -9,20 +9,20 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; its responsibility is the efficiency of the connection.
 
 ## Where we left off
-_Updated 1 Dec 2026, 23:10_
+_Updated 1 Dec 2026, 23:59_
 
-- **Done (design):** 30+ screens on the canvas and live prototype; brand; disclaimer; "Get it for me" built but hidden.
-- **Done (code, first push):** database structure + sample data + 13 automatic checks; buyer side of the real app (welcome, shop home, search by product or concern, storefront, product page, recommend a maker, disclaimer, for-makers page), installable on phones; automatic checks on every push.
 - **App online (test):** https://natural-products-platform.vercel.app
-- **Done (code):** demo-mode phone login, maker sign-up, add product, stock update (try at /makers on the live link).
-- **Next (code):** real website importer (WooCommerce first); towns outside Nairobi + "delivers countrywide"; connect the real database (free Supabase account) so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
-- **Next (business):** interview 5–10 makers; lawyer review of disclaimer + health-claim wording; seed list of ~30 concerns; "Get it for me" fees + courier partner (for later).
-- **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (Supabase, hosting) when we're ready to go live.
+- **Done (code):** buyer side (search by product or concern, storefronts, product pages); maker side in demo mode (phone login, sign-up, add product, stock, **website import**); towns outside Nairobi + "delivers countrywide"; suggest-only wording.
+- **Try next:** import Mugzie's Naturals on the live link (/sell/import) and walk the maker through it.
+- **Next (code):** connect the real database (free account) so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
+- **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
+- **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
 
 ## Idea log (newest first)
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 1 Dec | Maker OK for testing. Sentiments are owned by the seller: suggest better wording, don't force; seller responsible for their page; calm tone (they already sell at markets). Then build the rest | **Done** — suggest-only wording everywhere (app, database, disclaimer, canvas); responsibility accepted once at sign-up; website importer live (WooCommerce + Shopify, review screen); towns outside Nairobi + "delivers countrywide"; new categories and concerns |
 | 1 Dec | Test website import with a real maker (Mugzie's Naturals) | **Works** — WooCommerce public product list read in one go (~47 products, prices, sizes, stock, ingredients). Findings: most descriptions use health claims → flag-and-suggest step is essential; new concerns (stretch marks, chapped lips, razor bumps); maker is in Nakuru → need towns outside Nairobi + "delivers countrywide". Report: docs/import-tests/mugzies-naturals.md |
 | 1 Dec | Free way to test phone login? Then maker sign-up + adding products | **Done (demo mode)** — login code shown on screen (123456), no SMS, saved on the phone; maker sign-up, add product with cure/treat wording check (English + Swahili), one-tap stock, shop preview. Real SMS later: database test numbers with fixed codes once an SMS provider is set up |
 | 1 Dec | Put the real app online for testing | **Done** — https://natural-products-platform.vercel.app (free test hosting, auto-updates on every push; Vercel connector linked) |
