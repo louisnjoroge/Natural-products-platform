@@ -19,6 +19,8 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 8. **Personal storefront.** Each maker gets a shop page and link (asili.co.ke/<name>) with Follow, plus a QR sticker for packaging. Custom look (cover, colour, featured products) is Pro.
 
 ## Business model
+**Maker promise (shown on the artisan page):** your money stays yours (no commission, only the flat fee); your page, your way (only you change it); no website needed; know your numbers; free to leave (download products and sales records anytime).
+
 - **Makers:** flat subscription to list products. Paid extra tier adds the micro-ERP: KRA eTIMS invoices, stock tracking, low-stock alerts, sales summary.
 - **Buyers:** free to browse and buy direct. Pay a premium fee for "Get it for me".
 - Asili's only income: maker subscriptions, the ERP tier, and the "Get it for me" fee (from which it pays the courier partner). No stock, no consignment, no warehouse.
