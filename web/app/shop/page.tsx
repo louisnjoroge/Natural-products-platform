@@ -55,7 +55,10 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
       </div>
 
       <div className="stack">
-        <h2 className="h2">Makers near {area.name}</h2>
+        <div className="row between">
+          <h2 className="h2">Makers near {area.name}</h2>
+          <Link href={`/search?view=map&near=${encodeURIComponent(area.name)}`} className="small" style={{ color: "var(--forest)", fontWeight: 600 }}>See on map</Link>
+        </div>
         {makers.map(({ m, d }) => (
           <Link key={m.slug} href={`/m/${m.slug}`} className="card row">
             <span style={{ width: 40, height: 40, borderRadius: 12, background: m.brandColor, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700 }}>{m.businessName[0]}</span>

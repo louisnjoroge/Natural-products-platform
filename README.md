@@ -50,7 +50,7 @@ All makers, prices and ratings in the prototype are **sample data**.
 
 What works now:
 - Welcome page (shopping or making), shop home with area picker
-- Search by product **or by concern** ("my scalp is dry and itchy", "ngozi kavu"), typo-tolerant, nearest first
+- Search by product **or by concern**, as a list or on a **map** (List | Map switch) ("my scalp is dry and itchy", "ngozi kavu"), typo-tolerant, nearest first
 - Maker storefront with search inside the shop, Circle partners, WhatsApp / Instagram / website links
 - Product page with "How to buy" (pay the maker's Till directly / WhatsApp) and Circle cover when sold out
 - Recommend a maker, About our products (disclaimer), For makers page
