@@ -2,8 +2,11 @@
 
 This file tracks how the idea has evolved. When a new concept comes in, it gets logged here, checked against the guiding principle, and the "Where we left off" section is updated.
 
+## Standing rules
+- No other brands are named in the product, screens or docs. Brands mentioned in conversation are for ideas and context only.
+
 ## Guiding principle (the filter for every new idea)
-**Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; like Glovo or Uber Eats, its responsibility is the efficiency of the connection.
+**Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; its responsibility is the efficiency of the connection.
 
 ## Where we left off
 _Updated 1 Dec 2026, 22:05_
@@ -26,7 +29,8 @@ _Updated 1 Dec 2026, 22:05_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
-| 1 Dec | Asili doesn't own or distribute products; like Glovo/Uber Eats, responsibility ends at the efficiency of the aggregation | **Adopted** — added to guiding principle, disclaimer page and buyer footer |
+| 1 Dec | Don't name other brands anywhere; brands in conversation are only for ideas and context | **Standing rule** — removed from screens, canvas notes and docs |
+| 1 Dec | Asili doesn't own or distribute products; responsibility ends at the efficiency of the aggregation | **Adopted** — added to guiding principle, disclaimer page and buyer footer |
 | 1 Dec | Wording "helps with" + disclaimer: platform claims no cures; taps into traditional remedies people choose to use | **Done** — disclaimer page, short version on buyer page and concern search, maker tick-box when listing; draft in docs/disclaimer.md for lawyer review |
 | 1 Dec | Problem-first search: buyers search by concern (dry scalp, dark spots), intelligence learns what Kenyans search for; concern search on each maker's page; AI helps less-digital makers write accurate listings | **Done** — concern chips on home, concern results screen, concern search inside storefront, listing helper for makers, artisan pitch updated. Guardrail: cosmetic wording only ("helps with"), no cure/treat claims; buyers told to see a doctor for serious problems. Data: Asili's own searches + public search trends + makers' listings (with consent) |
 | 1 Dec | Buyer-side confidence that Asili connects them to artisans; buyers recommend makers who aren't listed | **Done** — "We connect. You buy direct." section on buyer page, "Recommend a maker" screen, no-results screen leading to it. Growth loop: buyers bring their favourite makers |
@@ -47,6 +51,6 @@ _Updated 1 Dec 2026, 22:05_
 | 26 Nov | Host on GitHub, build in the open | **Done** — repo + GitHub Pages |
 | 26 Nov | Maker-side screens | **Done** — Today, Stock, eTIMS invoice, Circle |
 | 25 Nov | List-first results (2B) over map-first | **Adopted** — map behind a toggle |
-| 24 Nov | Design the buyer app, Glovo-style | **Done** — 6 screens |
-| 24 Nov | Review of Gemini conversation | Kept: product search, maker pages, Circles, subscription, micro-ERP. Flagged: stale stock, scraping risk, home locations, eTIMS opportunity, expansion too early |
-| 16–24 Nov | (Gemini) Map-first search, scraping ratings, Co-Op Circles, subscription, micro-ERP, US/EU expansion | Expansion parked; export ruled out |
+| 24 Nov | Design the buyer app, delivery-app style | **Done** — 6 screens |
+| 24 Nov | Review of the earlier AI brainstorm | Kept: product search, maker pages, Circles, subscription, micro-ERP. Flagged: stale stock, scraping risk, home locations, eTIMS opportunity, expansion too early |
+| 16–24 Nov | (Earlier AI brainstorm) Map-first search, scraping ratings, Co-Op Circles, subscription, micro-ERP, US/EU expansion | Expansion parked; export ruled out |

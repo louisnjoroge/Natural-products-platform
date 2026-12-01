@@ -3,7 +3,7 @@
 _Last updated: 26 Nov 2026 (evening)_
 
 ## Guiding principle
-**Asili is an aggregator.** It helps buyers find artisans and their products. It never holds stock, never takes goods on consignment, never runs premises, and never holds money for maker sales. It doesn't own or distribute any product; like Glovo or Uber Eats, its responsibility is the efficiency of the connection. Every feature is checked against this.
+**Asili is an aggregator.** It helps buyers find artisans and their products. It never holds stock, never takes goods on consignment, never runs premises, and never holds money for maker sales. It doesn't own or distribute any product; its responsibility is the efficiency of the connection. Every feature is checked against this.
 
 ## Vision
 A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, teas, snacks). Buyers search for a product and find the nearest makers who have it. Each maker has their own page with priced products and links to WhatsApp, Instagram and Facebook. Start in Nairobi. The same software could later serve local makers in UK/EU/US cities (local marketplaces there, **not** cross-border export).
@@ -41,7 +41,7 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 | 25 Nov 2026 | Focus on Nairobi density before any other city | Marketplaces live or die on local density |
 | 26 Nov 2026 | Makers receive payments directly; orders confirmed by M-Pesa code match, maker's confirmation decides | Holding buyers' money would bring payment-provider regulation and disputes; fake M-Pesa SMS are common |
 | 26 Nov 2026 | Pricing: flat listing fee + paid micro-ERP (eTIMS) tier | Simple to explain; eTIMS is a legal need |
-| 26 Nov 2026 | Add "Get it for me" multi-maker service at a premium | Convenience sells even when buyers could go direct (KFC on Glovo); second revenue stream |
+| 26 Nov 2026 | Add "Get it for me" multi-maker service at a premium | Convenience sells even when buyers could go direct; second revenue stream |
 | 1 Dec 2026 | Platform disclaimer: Asili claims no cures; products draw on traditional remedies people choose to use; makers agree not to claim cures | Honest positioning and legal protection; shown on buyer page, concern search, disclaimer page, and when makers list |
 | 1 Dec 2026 | Problem-first search + AI listing helper, with cosmetic-wording guardrail | Buyers know their problem, not the product; many makers struggle to write listings |
 | 1 Dec 2026 | Makers with websites join by connecting their site, with permission; personal storefront + link + QR for every maker | Asili is the one place to find every natural-products maker; the shop link is the maker's link-in-bio and brings their customers onto Asili |
@@ -59,7 +59,7 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 - Which courier partner(s) for "Get it for me", and how pickups are booked.
 - Which licences/certifications (e.g. KEBS) to display, and what the platform requires before listing.
 
-## Known issues in the earlier (Gemini) technical draft
+## Known issues in the earlier technical draft
 To fix when the real schema is written:
 - Search ranking: Pro-tier priority never applies (sort is by exact distance first).
 - Search isn't fuzzy: needs `pg_trgm` + synonyms, including Swahili terms.
