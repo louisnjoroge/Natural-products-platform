@@ -19,9 +19,11 @@ test("shop links are unique and URL-safe", () => {
 test("health-claim guardrail catches cure/treat wording, allows 'helps with'", () => {
   assert.deepEqual(findHealthClaims("Helps with a dry, itchy scalp"), []);
   assert.deepEqual(findHealthClaims("Cures eczema fast"), ["cure"]);
-  assert.ok(findHealthClaims("A natural treatment for acne").includes("treat"));
+  assert.ok(findHealthClaims("A natural treatment for acne").includes("treatment for"));
   assert.ok(findHealthClaims("Mafuta haya yanaponya chunusi").length > 0);
   assert.ok(findHealthClaims("Inatibu ngozi").length > 0);
+  assert.deepEqual(findHealthClaims("Treat your lips right with our beeswax balm"), []);
+  assert.deepEqual(findHealthClaims("A richer moisture treatment for dry skin"), []);
 });
 
 test("suggested wording drops claim sentences and adds 'helps with'", () => {

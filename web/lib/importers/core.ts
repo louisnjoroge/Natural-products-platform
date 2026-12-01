@@ -95,8 +95,27 @@ export function toReviewItems(products: ImportedProduct[]): ImportReviewItem[] {
   });
 }
 
-/** Short description for Asili: first ~3 lines / 500 chars of the site's description. */
+/**
+ * Short description for Asili: the opening lines of the site's description, up to ~500
+ * characters, without dangling headings like "What's inside:" or "How to use:".
+ */
 export function shorten(text: string, max = 500): string {
-  const t = text.split("\n").filter(Boolean).slice(0, 4).join(" ");
+  const lines: string[] = [];
+  let len = 0;
+  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    if (/^ingredients?\s*[:\-–]/i.test(line)) continue; // kept separately
+    if (len + line.length > max && lines.length) break;
+    lines.push(line);
+    len += line.length + 1;
+  }
+  while (lines.length && /:\s*$/.test(lines[lines.length - 1])) lines.pop();
+  const t = lines.join(" ");
   return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, "")}…` : t;
+}
+
+/** "hair butter |protein free" -> "Hair Butter · Protein Free" (only when the site used all lower case). */
+export function tidyName(name: string): string {
+  let n = name.replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " ").trim();
+  if (n === n.toLowerCase()) n = n.replace(/(^|[\s(\-–·&])([a-z])/g, (_m, pre: string, c: string) => pre + c.toUpperCase());
+  return n;
 }

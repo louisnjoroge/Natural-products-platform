@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { extractIngredients, stripHtml, suggestCategory, toReviewItems } from "./core";
+import { extractIngredients, shorten, stripHtml, suggestCategory, tidyName, toReviewItems } from "./core";
 import { mapShopifyProducts } from "./shopify";
 import { mapWooProducts } from "./woocommerce";
 import { checkPublicUrl } from "./fetch";
@@ -75,4 +75,14 @@ test("only public website addresses can be read", () => {
   assert.equal(checkPublicUrl("https://[::1]"), null);
   assert.equal(checkPublicUrl("ftp://example.com"), null);
   assert.equal(checkPublicUrl("https://intranet"), null);
+});
+
+test("names are tidied when the site used all lower case", () => {
+  assert.equal(tidyName("hair butter |protein free"), "Hair Butter · Protein Free");
+  assert.equal(tidyName("Mugzie's OG Butter"), "Mugzie's OG Butter");
+});
+
+test("descriptions don't end on a dangling heading", () => {
+  assert.equal(shorten("A rich butter.\nWhat's inside and why it works:"), "A rich butter.");
+  assert.equal(shorten("Soft balm.\nIngredients: beeswax\nHow to use:"), "Soft balm.");
 });

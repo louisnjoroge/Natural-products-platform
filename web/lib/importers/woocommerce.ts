@@ -1,5 +1,5 @@
 // WooCommerce shops publish their catalogue at /wp-json/wc/store/v1/products (public, read-only).
-import { extractIngredients, shorten, stripHtml, type ImportedProduct } from "./core";
+import { extractIngredients, shorten, stripHtml, tidyName, type ImportedProduct } from "./core";
 
 interface WooPrice { price?: string; regular_price?: string; currency_minor_unit?: number; price_range?: { min_amount?: string; max_amount?: string } | null }
 interface WooProduct {
@@ -31,7 +31,7 @@ export function mapWooProducts(data: unknown): ImportedProduct[] {
         .flatMap((a) => (a.terms ?? []).map((t) => t.name));
       return {
         externalId: String(p.id),
-        name: stripHtml(p.name),
+        name: tidyName(stripHtml(p.name)),
         priceKes: Number.isFinite(min) ? Math.round(min) : 0,
         priceMaxKes: Number.isFinite(max) && max > min ? Math.round(max) : undefined,
         sizes,

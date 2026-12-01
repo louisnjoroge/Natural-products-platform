@@ -22,7 +22,10 @@ export function makeSlug(name: string, taken: Iterable<string>): string {
 
 const CLAIM_WORDS: [RegExp, string][] = [
   [/\bcur(e|es|ed|ing)\b/i, "cure"],
-  [/\btreat(s|ed|ing|ment)?\b/i, "treat"],
+  // "treat" as a medical verb, not "treat yourself / treat your lips right"
+  [/\btreat(s|ed|ing)?\b(?!\s+(your|yourself|yo|you|them|her|him|someone|my|our))/i, "treat"],
+  // "treatment for acne" is a claim; "moisture/hair/spa treatment" is just beauty wording
+  [/(?<!(moisture|hair|spa|deep|beauty|conditioning|scalp|oil)\s)\btreatments?\s+(for|of)\b/i, "treatment for"],
   [/\bheal(s|ed|ing)?\b/i, "heal"],
   [/\bprevent(s|ed|ing)?\b/i, "prevent"],
   [/\bremed(y|ies)\s+for\b/i, "remedy for"],
