@@ -18,6 +18,8 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 7. **Every maker belongs, including those with websites.** Makers can connect their website or online shop; with their permission Asili reads products, photos, prices and stock. The maker approves before anything goes live and can disconnect anytime. Buyers can order on Asili or buy on the maker's site.
 8. **Personal storefront.** Each maker gets a shop page and link (asili.co.ke/<name>) with Follow, plus a QR sticker for packaging. Custom look (cover, colour, featured products) is Pro.
 9. **Recommend a maker.** Buyers who can't find a maker can recommend them (name, where to find them, what they make). Asili invites the maker; joining is their choice. The buyer is told when the maker joins so they can follow them.
+10. **Problem-first search ("intelligence").** Buyers can search by concern ("dry, itchy scalp", "thinning edges") as well as by product, across Asili and inside a maker's own shop. Asili matches concerns to makers' listings, ingredients and tags. It learns from Asili's own searches, public search trends in Kenya/East Africa, and makers' listings (with consent).
+11. **Listing helper for makers.** A maker describes a product in a few words (English, Swahili or Sheng); Asili suggests name, description, how to use, concerns it helps with and free-from tags. The maker edits and approves.
 
 ## Business model
 **Buyer promise (shown on the buyer page):** Asili isn't a shop; you buy from the maker, who sets the price and gets paid directly; follow your favourites; every maker is checked and reviews come only from real buyers.
@@ -40,11 +42,14 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 | 26 Nov 2026 | Makers receive payments directly; orders confirmed by M-Pesa code match, maker's confirmation decides | Holding buyers' money would bring payment-provider regulation and disputes; fake M-Pesa SMS are common |
 | 26 Nov 2026 | Pricing: flat listing fee + paid micro-ERP (eTIMS) tier | Simple to explain; eTIMS is a legal need |
 | 26 Nov 2026 | Add "Get it for me" multi-maker service at a premium | Convenience sells even when buyers could go direct (KFC on Glovo); second revenue stream |
+| 1 Dec 2026 | Problem-first search + AI listing helper, with cosmetic-wording guardrail | Buyers know their problem, not the product; many makers struggle to write listings |
 | 1 Dec 2026 | Makers with websites join by connecting their site, with permission; personal storefront + link + QR for every maker | Asili is the one place to find every natural-products maker; the shop link is the maker's link-in-bio and brings their customers onto Asili |
 | 26 Nov 2026 | Logo: **leaf in a drop** (for now); palette Forest #1E5B3F, Honey #E8A33D, Turmeric #C9772B, Goat milk #F7F6F1, Soil #17241C | Says "made from nature" across soaps, oils and teas |
 | 26 Nov 2026 | **Aggregator only:** no hub, no consignment, no stock. "Get it for me" is partner-run: buyers pay makers directly, a courier partner delivers | Avoid overheads and stock risk; keep the business asset-light |
 
 ## Open questions
+- **Health-claim rules:** confirm with a regulatory adviser (KEBS, Pharmacy and Poisons Board) what cosmetic wording is allowed. Design rule for now: "helps with", never "cures/treats"; serious symptoms → see a doctor.
+- Concern list (taxonomy) to seed problem-first search: start with ~30 common concerns, grow from real searches.
 - Will makers pay ~KES 1,500/month? Validate with 10–20 makers using the prototype.
 - How are maker profiles sourced at launch? (Recommended: manual onboarding + licensed sources like Google Places; avoid scraping Instagram/Facebook — Meta terms and Kenya Data Protection Act.)
 - How does Vera benefit when Wendy fills her order? Options: free subscription days per covered order, or no reward (Circle activity as a trust signal).
