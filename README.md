@@ -54,10 +54,11 @@ What works now:
 - Maker storefront with search inside the shop, Circle partners, WhatsApp / Instagram / website links
 - Product page with "How to buy" (pay the maker's Till directly / WhatsApp) and Circle cover when sold out
 - Recommend a maker, About our products (disclaimer), For makers page
+- **Maker side (demo mode):** phone login (code shown on screen: 123456), start your shop, add products with the "helps with, never cures" check, one-tap stock (Available / Low / Out), "Nothing changed", preview your shop. Saved only on that phone until the database is connected.
 - Installable on the phone's home screen
 - "Get it for me" is **switched off** (`web/lib/features.ts`)
 
-Coming next: phone-number login, maker sign-up and adding products, in-app orders with M-Pesa code confirmation, connecting the real database.
+Coming next: connect the real database (real accounts, SMS codes, makers visible to buyers), in-app orders with M-Pesa code confirmation.
 
 ### Automatic checks
 Every push runs the **Checks** workflow (Actions tab):

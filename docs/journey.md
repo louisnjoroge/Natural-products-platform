@@ -14,7 +14,8 @@ _Updated 1 Dec 2026, 23:10_
 - **Done (design):** 30+ screens on the canvas and live prototype; brand; disclaimer; "Get it for me" built but hidden.
 - **Done (code, first push):** database structure + sample data + 13 automatic checks; buyer side of the real app (welcome, shop home, search by product or concern, storefront, product page, recommend a maker, disclaimer, for-makers page), installable on phones; automatic checks on every push.
 - **App online (test):** https://natural-products-platform.vercel.app
-- **Next (code):** phone-number login; maker sign-up and add-a-product; in-app orders with M-Pesa code confirmation; connect the real database (needs free Supabase account).
+- **Done (code):** demo-mode phone login, maker sign-up, add product, stock update (try at /makers on the live link).
+- **Next (code):** connect the real database (free Supabase account) so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
 - **Next (business):** interview 5–10 makers; lawyer review of disclaimer + health-claim wording; seed list of ~30 concerns; "Get it for me" fees + courier partner (for later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (Supabase, hosting) when we're ready to go live.
 
@@ -22,6 +23,7 @@ _Updated 1 Dec 2026, 23:10_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 1 Dec | Free way to test phone login? Then maker sign-up + adding products | **Done (demo mode)** — login code shown on screen (123456), no SMS, saved on the phone; maker sign-up, add product with cure/treat wording check (English + Swahili), one-tap stock, shop preview. Real SMS later: database test numbers with fixed codes once an SMS provider is set up |
 | 1 Dec | Put the real app online for testing | **Done** — https://natural-products-platform.vercel.app (free test hosting, auto-updates on every push; Vercel connector linked) |
 | 1 Dec | Write the code, keep everything in GitHub for now | **Started** — database (tested: 13 checks) + buyer-side web app on sample data + automatic checks on every push. Stack: installable web app, managed database later |
 | 1 Dec | Keep "Get it for me" fully there but hidden until platform confidence | **Done** — all entry points switched off in the live prototype; screen kept as a preview in the screens list; will be an on/off setting in the real app |

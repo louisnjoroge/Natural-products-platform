@@ -1,0 +1,87 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { DemoBanner, useDemo } from "@/components/demo";
+import { Logo } from "@/components/ui";
+import { demo } from "@/lib/demo-store";
+import { AVAILABILITY_LABEL, kes } from "@/lib/format";
+import { effectiveAvailability } from "@/lib/search";
+import type { Availability } from "@/lib/types";
+
+const STATES: Availability[] = ["available", "low", "out"];
+const COLORS: Record<string, string> = { available: "var(--forest)", low: "var(--turmeric)", out: "var(--out)" };
+
+export default function MyShop() {
+  const router = useRouter();
+  const { ready, session, shop, products, refresh } = useDemo();
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!session) router.replace("/login?next=/sell");
+    else if (!shop) router.replace("/sell/start");
+  }, [ready, session, shop, router]);
+
+  if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
+
+  const stale = products.filter((p) => effectiveAvailability(p) === "ask").length;
+
+  return (
+    <main className="page">
+      <div className="row between">
+        <Logo />
+        <button className="btn secondary" style={{ minHeight: 36, padding: "0 12px", fontSize: 13 }} onClick={() => { demo.signOut(); router.push("/"); }}>Log out</button>
+      </div>
+      <div className="stack" style={{ gap: 4 }}>
+        <span className="tiny">{shop.area} · {session.phone}</span>
+        <h1 className="h1" style={{ fontSize: 26 }}>{shop.businessName}</h1>
+      </div>
+      <DemoBanner />
+
+      <div className="card stack" style={{ border: "1.5px solid var(--forest)" }}>
+        <span className="tiny">Your shop link</span>
+        <strong>asili.co.ke/<span style={{ color: "var(--forest)" }}>{shop.slug}</span></strong>
+        <Link href="/sell/shop" className="small" style={{ color: "var(--forest)", fontWeight: 600 }}>See my shop as a buyer →</Link>
+      </div>
+
+      <div className="grid2">
+        <Link href="/sell/add" className="btn primary">Add a product</Link>
+        <button className="btn secondary" onClick={() => { demo.confirmAll(); refresh(); }} disabled={!products.length}>Nothing changed</button>
+      </div>
+
+      {stale > 0 && (
+        <div className="note sand small">
+          <strong>{stale} product{stale > 1 ? "s" : ""} not confirmed in 5 days.</strong> Buyers see &ldquo;Ask maker&rdquo; until you confirm.
+        </div>
+      )}
+
+      <div className="stack" style={{ gap: 10 }}>
+        <h2 className="h2">Stock</h2>
+        {products.length === 0 && <p className="small muted">No products yet. Add your first one: it takes a minute.</p>}
+        {products.map((p) => (
+          <div key={p.id} className="card stack" style={{ gap: 10 }}>
+            <div className="row between">
+              <strong className="small">{p.name}</strong>
+              <span className="small">{kes(p.priceKes)}</span>
+            </div>
+            <div role="group" aria-label={`Availability of ${p.name}`} className="row" style={{ background: "#f1f0eb", borderRadius: 10, padding: 3, gap: 2 }}>
+              {STATES.map((s) => {
+                const active = p.availability === s;
+                return (
+                  <button key={s} aria-pressed={active} onClick={() => { demo.setAvailability(p.id, s); refresh(); }}
+                    style={{ flex: 1, height: 38, border: "none", borderRadius: 8, font: `${active ? 600 : 500} 13px var(--body)`, background: active ? COLORS[s] : "transparent", color: active ? "#fff" : "var(--muted)" }}>
+                    {AVAILABILITY_LABEL[s]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <button className="btn secondary block" onClick={() => { if (window.confirm("Delete your demo shop and products from this phone?")) { demo.reset(); router.push("/"); } }}>
+        Start the demo over
+      </button>
+    </main>
+  );
+}

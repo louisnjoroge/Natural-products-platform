@@ -1,0 +1,94 @@
+"use client";
+// DEMO MODE: saves login, shop and products in this phone's browser only.
+// It lets you test the maker flow before the real database is connected.
+// When Supabase is connected, these functions are replaced by database calls
+// with the same shapes (profiles, makers, products, product_concerns).
+import type { Availability } from "./types";
+
+export interface DemoSession {
+  phone: string;
+  since: string;
+}
+
+export interface DemoShop {
+  slug: string;
+  businessName: string;
+  tagline: string;
+  area: string;
+  whatsapp: string;
+  makes: string[];
+  createdAt: string;
+}
+
+export interface DemoProduct {
+  id: string;
+  name: string;
+  category: string;
+  priceKes: number;
+  description: string;
+  ingredients: string;
+  freeFrom: string[];
+  concerns: string[];
+  availability: Availability;
+  availabilityConfirmedAt: string;
+  noCureClaimAgreedAt: string;
+}
+
+const KEYS = { session: "asili.demo.session", shop: "asili.demo.shop", products: "asili.demo.products" };
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage full or blocked: demo just won't persist */
+  }
+}
+
+export const demo = {
+  getSession: () => read<DemoSession | null>(KEYS.session, null),
+  signIn: (phone: string) => write(KEYS.session, { phone, since: new Date().toISOString() } satisfies DemoSession),
+  signOut: () => {
+    try {
+      window.localStorage.removeItem(KEYS.session);
+    } catch {
+      /* ignore */
+    }
+  },
+  getShop: () => read<DemoShop | null>(KEYS.shop, null),
+  saveShop: (shop: DemoShop) => write(KEYS.shop, shop),
+  getProducts: () => read<DemoProduct[]>(KEYS.products, []),
+  saveProducts: (products: DemoProduct[]) => write(KEYS.products, products),
+  addProduct: (p: DemoProduct) => write(KEYS.products, [...read<DemoProduct[]>(KEYS.products, []), p]),
+  setAvailability: (id: string, availability: Availability) =>
+    write(
+      KEYS.products,
+      read<DemoProduct[]>(KEYS.products, []).map((p) =>
+        p.id === id ? { ...p, availability, availabilityConfirmedAt: new Date().toISOString() } : p,
+      ),
+    ),
+  confirmAll: () =>
+    write(
+      KEYS.products,
+      read<DemoProduct[]>(KEYS.products, []).map((p) => ({ ...p, availabilityConfirmedAt: new Date().toISOString() })),
+    ),
+  reset: () => {
+    try {
+      Object.values(KEYS).forEach((k) => window.localStorage.removeItem(k));
+    } catch {
+      /* ignore */
+    }
+  },
+};
+
+export function newId(): string {
+  return Math.random().toString(36).slice(2, 10);
+}

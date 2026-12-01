@@ -21,7 +21,8 @@ export default function Makers() {
           <span className="tiny" style={{ color: "var(--honey)", fontWeight: 600, letterSpacing: 1 }}>FOR ARTISANS &amp; MAKERS</span>
           <h1 className="h1" style={{ fontSize: 34 }}>Get found by buyers near you.</h1>
           <p style={{ color: "#E4EEE6" }}>Your own shop page, shown when people nearby search for what you make. Buyers pay you directly. We never take a cut.</p>
-          <span className="btn block" style={{ background: "var(--honey)", color: "var(--soil)" }}>Sign-up opens soon</span>
+          <Link href="/sell/start" className="btn block" style={{ background: "var(--honey)", color: "var(--soil)" }}>Create your shop page (demo)</Link>
+          <span className="small" style={{ color: "#CFE0D3", textAlign: "center" }}>Already on Asili? <Link href="/login?next=/sell" style={{ color: "#fff", fontWeight: 600 }}>Log in</Link></span>
         </div>
       </div>
       <div className="page">
