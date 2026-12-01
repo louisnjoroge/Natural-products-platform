@@ -6,14 +6,18 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money.
 
 ## Where we left off
-_Updated 26 Nov 2026, 21:05_
+_Updated 1 Dec 2026, 21:35_
 
-- **Done:** buyer app (9 screens incl. "Get it for me"), maker app (4 screens), live prototype on GitHub Pages, product brief with decisions log.
-- **Just done:** brand + first impression — logo chosen: **leaf in a drop**; animated illustrated welcome screen, welcome screen (shopping vs making), buyer landing page, artisan landing page.
-- **Next up (in order):**
-  1. Interview 5–10 makers with the prototype (price, Circle reward, ERP value).
-  2. Set "Get it for me" fees and choose a courier partner.
-  3. Write the real database schema (fixing the Gemini draft's bugs).
+- **Done:** buyer app (9 screens incl. "Get it for me"), maker app (4 screens), brand (logo: leaf in a drop, animated welcome, buyer + artisan landing pages), live prototype on GitHub Pages, product brief with decisions log.
+- **Now:** gap review of the design + new idea: personal storefront link per artisan.
+- **Design gaps, by priority:**
+  1. Maker onboarding: sign up / claim page, verification, **add a product** (photos, price, ingredients).
+  2. Personal storefront + shareable link / QR (new idea).
+  3. Buyer: product page when in stock, order status, rate & review, follow a maker, filters (paraben-free etc.), no-results state.
+  4. Maker: orders list, "Not received" dispute path, subscription payment.
+  5. Phone-number login with SMS code (both sides).
+  6. Admin back office: verify makers, handle reports (internal, later).
+- **Then:** interview 5–10 makers; set "Get it for me" fees + courier partner; real database schema.
 - **Parked / waiting on you:** subscription prices, Circle reward, courier partner, final app name (check "Asili" trademark/business name).
 - **Later:** swap illustrations for real product photos from the first makers.
 
@@ -21,6 +25,8 @@ _Updated 26 Nov 2026, 21:05_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 1 Dec | Each artisan gets a personalised storefront / link buyers can return to | **Adopted in principle** — fits the aggregator rule; doubles as the maker's link-in-bio and a reason to subscribe. To design |
+| 1 Dec | What's missing from the design? | Gap list above |
 | 26 Nov | Logo inside the turmeric/gold sun on welcome | **Done** — dark forest logo on gold for contrast; top logo removed |
 | 26 Nov | Logo: go with the drop "for now"; make welcome immersive | **Done** — illustrated still life (honey jar, goat milk soap, oil bottle, turmeric, leaves) with gentle motion; real photos later |
 | 26 Nov | Welcome: shopping examples (goat milk soap, sulphate-free shampoo, essential oils); login moved inside each path | **Done** |
