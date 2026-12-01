@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Pill, ResultRow } from "@/components/ui";
+import { DEFAULT_AREA, getCircleCover, getConcerns, getMaker, getProduct } from "@/lib/data";
+import { kes, whatsappLink } from "@/lib/format";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const p = getProduct(id);
+  return { title: p ? p.name : "Product not found" };
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const p = getProduct(id);
+  if (!p) notFound();
+  const m = getMaker(p.makerSlug)!;
+  const out = p.availability === "out";
+  const cover = out ? getCircleCover(p, DEFAULT_AREA) : [];
+  const concerns = getConcerns().filter((c) => p.concerns.includes(c.slug));
+  const wa = whatsappLink(m.whatsapp, `Hi ${m.businessName}, I'd like to order "${p.name}" (${kes(p.priceKes)}) that I found on Asili.`);
+
+  return (
+    <main className="page">
+      <Link href={`/m/${m.slug}`} className="tiny">← {m.businessName} · {m.area}</Link>
+      <div className="thumb" style={{ height: 200, width: "100%", background: `${m.brandColor}22` }} aria-hidden="true" />
+      <div className="stack" style={{ gap: 6 }}>
+        <h1 className="h1" style={{ fontSize: 24 }}>{p.name}</h1>
+        <div className="row">
+          <strong style={{ fontSize: 18, textDecoration: out ? "line-through" : undefined, color: out ? "var(--faint)" : undefined }}>{kes(p.priceKes)}</strong>
+          <Pill a={p.availability} />
+        </div>
+      </div>
+
+      {out && cover.length > 0 && (
+        <section className="card stack" style={{ border: "2px solid var(--forest)", gap: 10 }}>
+          <span className="tiny" style={{ color: "var(--forest)", fontWeight: 600, letterSpacing: ".5px" }}>FROM {m.businessName.toUpperCase()}&apos;S CIRCLE</span>
+          <p className="small">{m.businessName.split(" ")[0]} is out today. A trusted partner has something similar near you:</p>
+          {cover.map((r) => <ResultRow key={r.product.id} r={r} />)}
+        </section>
+      )}
+
+      {!out && (
+        <section className="card stack" style={{ gap: 10 }}>
+          <strong>How to buy</strong>
+          <p className="small muted">You buy directly from {m.businessName}. Asili never holds your money.</p>
+          {m.tillNumber && <p className="small">M-Pesa Buy Goods Till: <strong>{m.tillNumber}</strong></p>}
+          {wa && <a className="btn primary block" href={wa} rel="noopener" target="_blank">Order on WhatsApp</a>}
+          <p className="tiny">In-app ordering with M-Pesa code confirmation is coming next.</p>
+        </section>
+      )}
+
+      <section className="stack">
+        <h2 className="h2">About this product</h2>
+        <p className="small">{p.description}</p>
+        <p className="small"><strong>Ingredients:</strong> {p.ingredients}</p>
+        {p.freeFrom.length > 0 && <div className="row wrap">{p.freeFrom.map((f) => <span key={f} className="chip">{f}</span>)}</div>}
+        <p className="small"><strong>How to use:</strong> {p.howToUse}</p>
+        {concerns.length > 0 && <p className="small"><strong>The maker lists it for:</strong> {concerns.map((c) => c.name.toLowerCase()).join(", ")}.</p>}
+      </section>
+
+      <p className="tiny">
+        Descriptions are the maker&apos;s own. Asili doesn&apos;t claim this product cures or treats anything. Check the ingredients and try a little first.{" "}
+        <Link href="/about-our-products" style={{ color: "var(--forest)", fontWeight: 600 }}>More</Link>
+      </p>
+    </main>
+  );
+}

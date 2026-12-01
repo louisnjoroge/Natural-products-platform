@@ -7,7 +7,10 @@ A marketplace that helps buyers in Nairobi find natural products (soaps, body ca
 | Folder | What it is |
 |---|---|
 | [`docs/`](docs/product-brief.md) | Product brief, decisions log and open questions |
-| [`prototype/`](prototype/index.html) | Clickable mobile prototype of the buyer app (static HTML, sample data) |
+| [`prototype/`](prototype/index.html) | Clickable design prototype (static pages, sample data) |
+| [`web/`](web/) | **The real app** (installable web app, works on budget Android phones) |
+| [`supabase/`](supabase/) | **The database**: structure (`migrations/`) and sample data (`seed.sql`) |
+| [`db/tests/`](db/tests/) | Automatic checks that the database follows the product rules |
 
 ## Prototype screens
 
@@ -39,9 +42,38 @@ All makers, prices and ratings in the prototype are **sample data**.
 - **Locally:** open `prototype/index.html` (welcome) or `prototype/screens.html` (all screens) in a browser (best at phone width).
 - **Online:** published with GitHub Pages via `.github/workflows/pages.yml` once Pages is enabled (Settings → Pages → Source: GitHub Actions).
 
-## Planned stack (not built yet)
+## The real app (in progress)
 
-- Database, auth, storage: Supabase (PostgreSQL + PostGIS)
-- Web app: deployed from this repo to Vercel or Netlify
-- Payments: buyers pay makers directly; orders confirmed by M-Pesa code match (maker confirms). Optional later: makers connect their own Till via Daraja for automatic confirmation. Asili never holds stock or makers' money; it only charges its own "Get it for me" fee.
-- Tax invoices: KRA eTIMS
+**Status:** buyer side works on built-in sample data. No accounts or hosting needed yet.
+
+What works now:
+- Welcome page (shopping or making), shop home with area picker
+- Search by product **or by concern** ("my scalp is dry and itchy", "ngozi kavu"), typo-tolerant, nearest first
+- Maker storefront with search inside the shop, Circle partners, WhatsApp / Instagram / website links
+- Product page with "How to buy" (pay the maker's Till directly / WhatsApp) and Circle cover when sold out
+- Recommend a maker, About our products (disclaimer), For makers page
+- Installable on the phone's home screen
+- "Get it for me" is **switched off** (`web/lib/features.ts`)
+
+Coming next: phone-number login, maker sign-up and adding products, in-app orders with M-Pesa code confirmation, connecting the real database.
+
+### Automatic checks
+Every push runs the **Checks** workflow (Actions tab):
+- **Database tests** build the database from scratch and check the rules: concern search (English + Swahili), typos, sold-out hidden, stale stock shows "Ask maker", Circles need both sides, M-Pesa code flow, reviews only after confirmed orders, no publishing without the no-cure-claim agreement, invoice numbering, "Get it for me" off.
+- **Web app** runs the search tests, type check and a full build.
+
+A green tick means everything passed.
+
+### Stack
+- Web app: Next.js (React), installable web app; deploy to Vercel later (root folder `web`)
+- Database: PostgreSQL on Supabase (with logins by phone + SMS code and photo storage)
+- Payments: buyers pay makers directly; orders confirmed by M-Pesa code match (maker confirms). Asili never holds stock or makers' money.
+- Tax invoices: KRA eTIMS (Pro)
+
+### For a developer
+```bash
+cd web && npm install && npm run dev      # app on http://localhost:3000
+npm test                                  # search logic tests
+PGHOST=... PGUSER=... bash db/tests/run.sh   # database tests (needs PostgreSQL 15+)
+```
+Pages get all data through `web/lib/data.ts`; swap its internals for Supabase queries (`search_products`, `circle_cover`, `public_products`) when the database is connected.

@@ -1,0 +1,157 @@
+-- Database tests. Each block raises an error (and fails the check) if a rule is broken.
+\set ON_ERROR_STOP on
+\set QUIET on
+
+-- Kilimani buyer location used throughout
+\set lat -1.2895
+\set lng 36.7850
+
+-- 1. Concern search: "my scalp is dry and itchy" finds scalp products, concern matches first.
+do $$
+declare r record; n int;
+begin
+  select count(*) into n from search_products('my scalp is dry and itchy', -1.2895, 36.7850);
+  if n < 3 then raise exception 'concern search: expected >= 3 results, got %', n; end if;
+  select * into r from search_products('my scalp is dry and itchy', -1.2895, 36.7850) limit 1;
+  if r.matched_concern is distinct from 'Dry, itchy scalp' then
+    raise exception 'concern search: first result should match the concern, got %', r.matched_concern;
+  end if;
+end $$;
+
+-- 2. Swahili / everyday phrasing is understood.
+do $$
+begin
+  if not exists (select 1 from detect_concerns('ngozi kavu sana') where slug = 'very-dry-skin') then
+    raise exception 'detect_concerns should map "ngozi kavu" to very dry skin';
+  end if;
+end $$;
+
+-- 3. Product-word search still works and sold-out items are hidden.
+do $$
+declare n int;
+begin
+  select count(*) into n from search_products('goat milk soap', -1.2895, 36.7850)
+   where name = 'Goat Milk & Honey Bar';
+  if n <> 0 then raise exception 'sold-out product should not appear in search'; end if;
+  select count(*) into n from search_products('goat milk soap', -1.2895, 36.7850)
+   where name = 'Whipped Goat Milk & Shea Soap';
+  if n <> 1 then raise exception 'in-stock goat milk soap should appear'; end if;
+end $$;
+
+-- 4. Typos still find things (trigram similarity).
+do $$
+begin
+  if not exists (select 1 from search_products('lavendar butter', -1.2895, 36.7850)) then
+    raise exception 'misspelt "lavendar" should still find Lavender Body Butter';
+  end if;
+end $$;
+
+-- 5. Unconfirmed stock for 5+ days shows as "ask", never as available.
+do $$
+declare a availability;
+begin
+  update products set availability_confirmed_at = now() - interval '6 days'
+   where name = 'Hibiscus Tea, 100 g';
+  select availability into a from public_products where name = 'Hibiscus Tea, 100 g';
+  if a <> 'ask' then raise exception 'stale availability should show as ask, got %', a; end if;
+  -- Maker confirms again -> available
+  update products set availability = 'low' where name = 'Hibiscus Tea, 100 g';
+  select availability into a from public_products where name = 'Hibiscus Tea, 100 g';
+  if a <> 'low' then raise exception 'reconfirmed availability should show, got %', a; end if;
+end $$;
+
+-- 6. Circle cover: Vera is out of Goat Milk & Honey Bar; a partner soap is offered, nearest first.
+do $$
+declare r record;
+begin
+  select * into r from circle_cover((select id from products where name = 'Goat Milk & Honey Bar'), -1.2895, 36.7850) limit 1;
+  if r.product_id is null then raise exception 'circle cover should offer a partner product'; end if;
+  if r.maker_name not in ('Wendy''s Naturals', 'Amani Soapworks') then
+    raise exception 'circle cover offered a non-partner: %', r.maker_name;
+  end if;
+end $$;
+
+-- 7. Circles need both sides: an invited (not yet accepted) maker is never offered.
+do $$
+declare n int;
+begin
+  update circle_members set status = 'invited' where maker_id = (select id from makers where slug = 'wendys-naturals');
+  update circle_members set status = 'invited' where maker_id = (select id from makers where slug = 'amani-soapworks');
+  select count(*) into n from circle_cover((select id from products where name = 'Goat Milk & Honey Bar'), -1.2895, 36.7850);
+  if n <> 0 then raise exception 'invited (unaccepted) partners must not cover'; end if;
+  update circle_members set status = 'active';
+end $$;
+
+-- 8. Unique shop links: same name gets a different slug.
+do $$
+declare s text;
+begin
+  s := make_maker_slug('Vera''s Botanicals');
+  if s <> 'veras-botanicals-2' then raise exception 'expected veras-botanicals-2, got %', s; end if;
+end $$;
+
+-- 9. Payment flow: buyer claims with code, maker decides. Bad codes rejected.
+do $$
+declare o orders; oid uuid;
+begin
+  insert into orders (maker_id, total_kes) select id, 800 from makers where slug = 'wendys-naturals' returning id into oid;
+  insert into order_items values (oid, (select id from products where name = 'Whipped Goat Milk & Shea Soap'), 1, 600);
+  begin
+    perform claim_payment(oid, 'bad code!');
+    raise exception 'invalid M-Pesa code should be rejected';
+  exception when check_violation then null;
+  end;
+  o := claim_payment(oid, 'tkr4abc123');
+  if o.status <> 'payment_claimed' or o.mpesa_code <> 'TKR4ABC123' then raise exception 'claim failed: %', o.status; end if;
+  o := maker_decide_payment(oid, false);
+  if o.status <> 'payment_not_received' then raise exception 'not received should be recorded'; end if;
+  o := claim_payment(oid, 'TKR4ABC124');
+  o := maker_decide_payment(oid, true);
+  if o.status <> 'confirmed' then raise exception 'received should confirm the order'; end if;
+end $$;
+
+-- 10. Reviews only after a confirmed order.
+do $$
+declare oid uuid;
+begin
+  insert into orders (maker_id) select id from makers where slug = 'amani-soapworks' returning id into oid;
+  insert into order_items values (oid, (select id from products where name = 'Charcoal & Tea Tree Bar'), 1, 450);
+  begin
+    insert into reviews (order_id, product_id, rating) values (oid, (select id from products where name = 'Charcoal & Tea Tree Bar'), 5);
+    raise exception 'review on an unconfirmed order should be blocked';
+  exception when raise_exception then
+    if sqlerrm not like 'Reviews are only%' then raise; end if;
+  end;
+end $$;
+
+-- 11. Products can't go live without the maker's no-cure-claim agreement.
+do $$
+begin
+  begin
+    insert into products (maker_id, name, price_kes, is_published)
+    select id, 'Miracle oil', 100, true from makers where slug = 'kito-organics';
+    raise exception 'publishing without the agreement should be blocked';
+  exception when check_violation then null;
+  end;
+end $$;
+
+-- 12. Invoice numbers count up per maker.
+do $$
+declare mid uuid := (select id from makers where slug = 'kito-organics'); n text;
+begin
+  n := next_invoice_number(mid);
+  if n not like 'INV-____-0001' then raise exception 'first invoice number wrong: %', n; end if;
+  insert into invoices (maker_id, number, customer_name) values (mid, n, 'Test');
+  n := next_invoice_number(mid);
+  if n not like 'INV-____-0002' then raise exception 'second invoice number wrong: %', n; end if;
+end $$;
+
+-- 13. "Get it for me" is built but switched off.
+do $$
+begin
+  if (select enabled from feature_flags where key = 'get_it_for_me') then
+    raise exception 'get_it_for_me should start switched off';
+  end if;
+end $$;
+
+\echo 'All database tests passed.'

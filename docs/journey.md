@@ -9,26 +9,19 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; its responsibility is the efficiency of the connection.
 
 ## Where we left off
-_Updated 1 Dec 2026, 22:05_
+_Updated 1 Dec 2026, 23:10_
 
-- **Done:** buyer app (9 screens incl. "Get it for me"), maker app (4 screens), brand (logo: leaf in a drop, animated welcome, buyer + artisan landing pages), live prototype on GitHub Pages, product brief with decisions log.
-- **Just done:** maker onboarding (sign-up, 3 ways to add products, connect website with permission, review imports, add product) + personal storefront + share link/QR.
-- **Design gaps, by priority:**
-  1. Maker onboarding: sign up / claim page, **3 ways to add products** (connect website with permission, Instagram, by hand), review imports, add a product (photos, price, ingredients). **Done**
-  2. Personal storefront + shareable link / QR (new idea). **Done**
-  3. Buyer: product page when in stock, order status, rate & review, filters (paraben-free etc.). (Follow + no-results: done)
-  4. Maker: orders list, "Not received" dispute path, subscription payment.
-  5. Phone-number login with SMS code (both sides).
-  6. Admin back office: verify makers, handle reports (internal, later).
-- **Open:** lawyer review of disclaimer + health-claim wording (KEBS, Pharmacy and Poisons Board); seed list of ~30 concerns.
-- **Then:** interview 5–10 makers; set "Get it for me" fees + courier partner; real database schema.
-- **Parked / waiting on you:** subscription prices, Circle reward, courier partner, final app name (check "Asili" trademark/business name).
-- **Later:** swap illustrations for real product photos from the first makers.
+- **Done (design):** 30+ screens on the canvas and live prototype; brand; disclaimer; "Get it for me" built but hidden.
+- **Done (code, first push):** database structure + sample data + 13 automatic checks; buyer side of the real app (welcome, shop home, search by product or concern, storefront, product page, recommend a maker, disclaimer, for-makers page), installable on phones; automatic checks on every push.
+- **Next (code):** phone-number login; maker sign-up and add-a-product; in-app orders with M-Pesa code confirmation; connect the real database (needs free Supabase account).
+- **Next (business):** interview 5–10 makers; lawyer review of disclaimer + health-claim wording; seed list of ~30 concerns; "Get it for me" fees + courier partner (for later).
+- **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (Supabase, hosting) when we're ready to go live.
 
 ## Idea log (newest first)
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 1 Dec | Write the code, keep everything in GitHub for now | **Started** — database (tested: 13 checks) + buyer-side web app on sample data + automatic checks on every push. Stack: installable web app, managed database later |
 | 1 Dec | Keep "Get it for me" fully there but hidden until platform confidence | **Done** — all entry points switched off in the live prototype; screen kept as a preview in the screens list; will be an on/off setting in the real app |
 | 1 Dec | Move to real code. Must work on the budget Android phones common in Kenya; cost vs a regular web host? | **Proposed:** installable web app (works in the browser, add to home screen, no app store), light on data. Managed hosting: free while building, about $45/month (database $25 + hosting $20) at launch, plus SMS login codes at roughly KES 0.5–1.2 each. Regular shared hosting is cheaper per month but needs a developer to run the server; not recommended for a non-coder. Awaiting go-ahead |
 | 1 Dec | Don't name other brands anywhere; brands in conversation are only for ideas and context | **Standing rule** — removed from screens, canvas notes and docs |

@@ -1,0 +1,91 @@
+-- Sample data for development and demos. All makers, products and prices are made up.
+
+insert into areas (name, lat, lng) values
+  ('Kilimani',    -1.2895, 36.7850),
+  ('Ngong Road',  -1.3005, 36.7725),
+  ('Lavington',   -1.2780, 36.7690),
+  ('Kileleshwa',  -1.2810, 36.7830),
+  ('Westlands',   -1.2665, 36.8040),
+  ('Karen',       -1.3190, 36.7090),
+  ('Ruaka',       -1.2075, 36.7780);
+
+insert into categories (slug, name) values
+  ('soaps', 'Soaps'),
+  ('hair-care', 'Hair care'),
+  ('butters-creams', 'Butters & creams'),
+  ('herbal-teas', 'Herbal teas'),
+  ('oils', 'Oils'),
+  ('snacks', 'Snacks');
+
+insert into concerns (slug, name, synonyms, see_doctor_note) values
+  ('dry-itchy-scalp', 'Dry, itchy scalp', '{itchy scalp,dry scalp,flaky scalp,scalp itch,kichwa kuwasha,mba}', false),
+  ('dandruff', 'Dandruff', '{dandruff,flakes,mba}', false),
+  ('thinning-edges', 'Thinning edges', '{thinning edges,edges,bald edges,receding hairline,hair loss}', true),
+  ('slow-hair-growth', 'Slow hair growth', '{hair growth,grow hair,hair not growing,nywele kukua}', false),
+  ('hair-breakage', 'Hair breakage', '{breakage,hair breaking,brittle hair,split ends}', false),
+  ('very-dry-skin', 'Very dry skin', '{dry skin,ashy skin,rough skin,ngozi kavu,cracked skin}', false),
+  ('dark-spots', 'Dark spots', '{dark spots,hyperpigmentation,uneven skin tone,marks}', false),
+  ('acne-prone-skin', 'Acne-prone skin', '{acne,pimples,breakouts,chunusi}', true),
+  ('eczema-prone-skin', 'Eczema-prone skin', '{eczema,rash,itchy skin}', true),
+  ('sensitive-skin', 'Sensitive skin', '{sensitive skin,irritation,reacts easily}', false),
+  ('cracked-heels', 'Cracked heels', '{cracked heels,dry feet,miguu kupasuka}', false),
+  ('stress-sleep', 'Stress & sleep', '{stress,sleep,relax,calm,can''t sleep}', false);
+
+-- Makers (approximate points near their area centres)
+insert into makers (slug, business_name, tagline, area_id, approx_lat, approx_lng, whatsapp, instagram, website_url,
+                    brand_color, till_number, status, plan, verified_at)
+select v.slug, v.name, v.tagline, a.id, a.lat + v.dlat, a.lng + v.dlng, v.wa, v.ig, v.web, v.color, v.till,
+       'active', v.plan::maker_plan, now()
+from (values
+  ('veras-botanicals', 'Vera''s Botanicals', 'Small-batch soaps and butters, made in Kilimani.', 'Kilimani', 0.002, -0.001, '254700000001', 'verasbotanicals', 'https://verasbotanicals.example', '#5B2654', '000001', 'pro'),
+  ('wendys-naturals', 'Wendy''s Naturals', 'Gentle soaps for sensitive skin.', 'Ngong Road', -0.001, 0.002, '254700000002', 'wendysnaturals', null, '#C9772B', '000002', 'listing'),
+  ('amani-soapworks', 'Amani Soapworks', 'Charcoal and clay soaps.', 'Kileleshwa', 0.001, 0.001, '254700000003', 'amanisoapworks', null, '#6B2E63', '000003', 'listing'),
+  ('kito-organics', 'Kito Organics', 'Herbal teas and hair oils.', 'Westlands', -0.002, 0.001, '254700000004', 'kitoorganics', null, '#4F4A1E', '000004', 'pro'),
+  ('mama-wanjiku-naturals', 'Mama Wanjiku Naturals', 'Traditional hair and scalp oils.', 'Lavington', 0.001, -0.002, '254700000005', 'mamawanjikunaturals', null, '#1E5B3F', '000005', 'listing')
+) as v(slug, name, tagline, area, dlat, dlng, wa, ig, web, color, till, plan)
+join areas a on a.name = v.area;
+
+-- Products
+insert into products (maker_id, category_id, name, description, how_to_use, ingredients, free_from, price_kes,
+                      availability, is_published, no_cure_claim_agreed_at)
+select m.id, c.id, v.name, v.descr, v.how, v.ingr, v.free::text[], v.price, v.avail::availability, true, now()
+from (values
+  ('veras-botanicals', 'soaps', 'Goat Milk & Honey Bar', 'Cold-process bar with fresh goat milk and raw honey.', 'Lather and rinse.', 'Goat milk, raw honey, shea butter, coconut oil', '{paraben-free,sulphate-free}', 550, 'out'),
+  ('veras-botanicals', 'butters-creams', 'Lavender Body Butter', 'Whipped shea butter with lavender.', 'Apply to damp skin.', 'Shea butter, lavender oil, coconut oil', '{paraben-free}', 900, 'available'),
+  ('veras-botanicals', 'hair-care', 'Tea Tree Sulphate-free Shampoo', 'Gentle wash for a flaky scalp.', 'Massage into wet scalp, rinse.', 'Aloe vera, tea tree oil, coconut surfactant', '{sulphate-free,paraben-free}', 1200, 'low'),
+  ('wendys-naturals', 'soaps', 'Whipped Goat Milk & Shea Soap', 'Gentle soap for sensitive skin.', 'Lather and rinse.', 'Goat milk, shea butter, olive oil', '{paraben-free,fragrance-free}', 600, 'available'),
+  ('amani-soapworks', 'soaps', 'Charcoal & Tea Tree Bar', 'Deep-cleansing bar.', 'Lather and rinse.', 'Activated charcoal, tea tree oil, coconut oil', '{paraben-free}', 450, 'available'),
+  ('kito-organics', 'herbal-teas', 'Hibiscus Tea, 100 g', 'Tart, caffeine-free hibiscus.', 'Steep 5 minutes.', 'Dried hibiscus', '{}', 450, 'available'),
+  ('kito-organics', 'hair-care', 'Aloe & Peppermint Scalp Mist', 'Cooling spray for itchy scalps.', 'Spray on scalp daily.', 'Aloe vera, peppermint oil, water', '{paraben-free}', 650, 'available'),
+  ('mama-wanjiku-naturals', 'oils', 'Rosemary & Clove Scalp Oil', 'A light oil for scalp and edges.', 'Massage a few drops into the scalp 2-3 times a week.', 'Rosemary, clove, peppermint, cold-pressed castor oil', '{}', 850, 'available'),
+  ('mama-wanjiku-naturals', 'oils', 'Baobab Body Oil', 'Rich oil for very dry skin.', 'Apply after bathing.', 'Baobab oil, vitamin E', '{fragrance-free}', 950, 'available')
+) as v(maker, cat, name, descr, how, ingr, free, price, avail)
+join makers m on m.slug = v.maker
+join categories c on c.slug = v.cat;
+
+insert into product_concerns (product_id, concern_id)
+select p.id, c.id
+from (values
+  ('Tea Tree Sulphate-free Shampoo', 'dry-itchy-scalp'),
+  ('Tea Tree Sulphate-free Shampoo', 'dandruff'),
+  ('Aloe & Peppermint Scalp Mist', 'dry-itchy-scalp'),
+  ('Rosemary & Clove Scalp Oil', 'dry-itchy-scalp'),
+  ('Rosemary & Clove Scalp Oil', 'thinning-edges'),
+  ('Rosemary & Clove Scalp Oil', 'slow-hair-growth'),
+  ('Lavender Body Butter', 'very-dry-skin'),
+  ('Baobab Body Oil', 'very-dry-skin'),
+  ('Whipped Goat Milk & Shea Soap', 'sensitive-skin'),
+  ('Goat Milk & Honey Bar', 'very-dry-skin'),
+  ('Hibiscus Tea, 100 g', 'stress-sleep')
+) as v(product, concern)
+join products p on p.name = v.product
+join concerns c on c.slug = v.concern;
+
+-- Vera, Wendy and Amani are in one Circle, all active.
+with c as (
+  insert into circles (name, created_by) select 'Nairobi soap circle', id from makers where slug = 'veras-botanicals'
+  returning id
+)
+insert into circle_members (circle_id, maker_id, status, responded_at)
+select c.id, m.id, 'active', now() from c, makers m
+where m.slug in ('veras-botanicals', 'wendys-naturals', 'amani-soapworks');

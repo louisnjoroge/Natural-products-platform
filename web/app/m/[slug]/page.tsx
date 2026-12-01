@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { DisclaimerFooter, LogoMark, Pill, ResultRow } from "@/components/ui";
+import { DEFAULT_AREA, getCirclePartners, getMaker, getMakerProducts, searchInMaker } from "@/lib/data";
+import { kes, whatsappLink } from "@/lib/format";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const m = getMaker(slug);
+  return { title: m ? m.businessName : "Shop not found" };
+}
+
+export default async function Storefront({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string }> }) {
+  const { slug } = await params;
+  const { q = "" } = await searchParams;
+  const m = getMaker(slug);
+  if (!m) notFound();
+  const products = getMakerProducts(m.slug);
+  const partners = getCirclePartners(m.slug);
+  const found = q.trim() ? searchInMaker(q, m.slug, DEFAULT_AREA).results : null;
+  const wa = whatsappLink(m.whatsapp, `Hi ${m.businessName}, I found you on Asili.`);
+
+  return (
+    <main>
+      <div style={{ height: 140, background: m.brandColor, position: "relative" }}>
+        <Link href="/shop" className="row" style={{ position: "absolute", left: 16, top: 16, background: "rgba(255,255,255,.92)", borderRadius: 999, padding: "6px 12px 6px 8px", fontSize: 12, fontWeight: 600 }}>
+          <LogoMark size={20} /> asili
+        </Link>
+      </div>
+      <div className="page" style={{ marginTop: -34, paddingTop: 0 }}>
+        <div className="row between" style={{ alignItems: "flex-end" }}>
+          <div style={{ width: 68, height: 68, borderRadius: 20, background: m.brandColor, border: "4px solid var(--cream)", color: "#fff", display: "grid", placeItems: "center", font: "700 26px var(--display)" }}>{m.businessName[0]}</div>
+          <div className="row">
+            <button className="btn primary" style={{ background: m.brandColor, minHeight: 40 }} disabled title="Following needs an account: coming next">Follow</button>
+            {m.websiteUrl && <a className="btn secondary" style={{ minHeight: 40 }} href={m.websiteUrl} rel="noopener" target="_blank">Website</a>}
+          </div>
+        </div>
+        <div className="stack" style={{ gap: 4 }}>
+          <h1 className="h1" style={{ fontSize: 24 }}>{m.businessName}</h1>
+          <p className="small muted">{m.tagline}</p>
+          <p className="tiny">asili.co.ke/{m.slug} · {m.area}{m.verified ? " · Verified maker" : " · Not yet verified"}</p>
+        </div>
+        <div className="row wrap">
+          {wa && <a className="chip" href={wa} rel="noopener" target="_blank">WhatsApp</a>}
+          {m.instagram && <a className="chip" href={`https://instagram.com/${m.instagram}`} rel="noopener" target="_blank">Instagram</a>}
+        </div>
+
+        <form action={`/m/${m.slug}`} className="search" role="search" style={{ borderColor: m.brandColor }}>
+          <input name="q" defaultValue={q} placeholder={`Search ${m.businessName}: "very dry skin"…`} aria-label={`Search ${m.businessName}`} />
+          <button className="btn primary" style={{ background: m.brandColor }} type="submit">Search</button>
+        </form>
+
+        {partners.length > 0 && (
+          <div className="note green">In a Circle with {partners.map((p) => p.businessName).join(" & ")}. If {m.businessName.split(" ")[0]} is sold out, a trusted partner can fill your order.</div>
+        )}
+
+        {found ? (
+          <div className="stack" style={{ gap: 10 }}>
+            <h2 className="h2">{found.length ? `Matches for "${q}"` : `Nothing here for "${q}" yet`}</h2>
+            {found.map((r) => <ResultRow key={r.product.id} r={r} showMaker={false} />)}
+          </div>
+        ) : (
+          <div className="grid2">
+            {products.map((p) => (
+              <Link key={p.id} href={`/p/${p.id}`} className="card stack" style={{ gap: 4 }}>
+                <div className="thumb" style={{ height: 90, background: `${m.brandColor}22` }} />
+                <strong className="small">{p.name}</strong>
+                <span><Pill a={p.availability} /></span>
+                <strong className="small">{kes(p.priceKes)}</strong>
+              </Link>
+            ))}
+          </div>
+        )}
+        <DisclaimerFooter />
+      </div>
+    </main>
+  );
+}

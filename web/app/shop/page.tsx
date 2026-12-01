@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { DisclaimerFooter, Logo, SearchBox } from "@/components/ui";
+import { getArea, getAreas, getCategories, getConcerns, getMakers } from "@/lib/data";
+import { km } from "@/lib/format";
+import { distanceKm } from "@/lib/search";
+
+export const metadata = { title: "Shop" };
+const FEATURED_CONCERNS = ["dry-itchy-scalp", "thinning-edges", "dark-spots", "very-dry-skin"];
+
+export default async function Shop({ searchParams }: { searchParams: Promise<{ near?: string }> }) {
+  const { near } = await searchParams;
+  const area = getArea(near);
+  const concerns = getConcerns().filter((c) => FEATURED_CONCERNS.includes(c.slug));
+  const makers = getMakers()
+    .map((m) => ({ m, d: distanceKm(area.lat, area.lng, m.lat, m.lng) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 6);
+
+  return (
+    <main className="page">
+      <div className="row between">
+        <Logo />
+        <form action="/shop" className="row">
+          <label className="tiny" htmlFor="near">Near</label>
+          <select id="near" name="near" defaultValue={area.name} className="select">
+            {getAreas().map((a) => <option key={a.name}>{a.name}</option>)}
+          </select>
+          <button className="btn secondary" style={{ minHeight: 40, padding: "0 10px" }} type="submit">Go</button>
+        </form>
+      </div>
+
+      <h1 className="h1">What natural product are you looking for?</h1>
+      <SearchBox area={area.name} />
+
+      <div className="stack">
+        <span className="small muted">Start with what&apos;s bothering you</span>
+        <div className="row wrap">
+          {concerns.map((c) => (
+            <Link key={c.slug} className="chip concern" href={`/search?q=${encodeURIComponent(c.name)}&near=${encodeURIComponent(area.name)}`}>{c.name}</Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="stack">
+        <h2 className="h2">Browse by category</h2>
+        <div className="grid2">
+          {getCategories().map((c) => (
+            <Link key={c.slug} href={`/search?category=${c.slug}&near=${encodeURIComponent(area.name)}`} className="card"><strong className="small">{c.name}</strong></Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="stack">
+        <h2 className="h2">Makers near {area.name}</h2>
+        {makers.map(({ m, d }) => (
+          <Link key={m.slug} href={`/m/${m.slug}`} className="card row">
+            <span style={{ width: 40, height: 40, borderRadius: 12, background: m.brandColor, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700 }}>{m.businessName[0]}</span>
+            <span className="stack" style={{ gap: 2 }}>
+              <strong className="small">{m.businessName}</strong>
+              <span className="tiny">{m.area} · {km(d)}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      <Link href="/recommend" className="note sand"><strong>Your favourite maker not here?</strong> Recommend them and we&apos;ll invite them, free.</Link>
+      <DisclaimerFooter />
+    </main>
+  );
+}
