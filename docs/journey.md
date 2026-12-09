@@ -9,11 +9,11 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; its responsibility is the efficiency of the connection.
 
 ## Where we left off
-_Updated 1 Dec 2026, 23:59_
+_Updated 9 Dec 2026_
 
 - **App online (test):** https://natural-products-platform.vercel.app
 - **Done (code):** buyer side (search by product or concern, storefronts, product pages); maker side in demo mode (phone login, sign-up, add product, stock, **website import**); towns outside Nairobi + "delivers countrywide"; suggest-only wording.
-- **Try next:** see Mugzie's live at /m/mugzies-naturals (synced from their site); add their pickup station/shop once they share it.
+- **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide; probably no pickup point — fine) and Liafro (Nairobi, pop-up shops at Village Market and Yaya Centre; shop hours still to get).
 - **Next (code):** connect the real database (free account) so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
 - **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
@@ -22,6 +22,8 @@ _Updated 1 Dec 2026, 23:59_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 9 Dec | Second test maker: Liafro (liafro.com) | **Done** — 51 products imported; pop-up shops at Village Market + Yaya Centre listed as shops; new category "Candles & home scents" and Gigiri area; importer fixes (candles, foot soaks, size options only for multi-size products). To confirm with Liafro: OK to list, WhatsApp number, shop hours |
+| 9 Dec | Mugzie's pickup point | Likely none — fine: they show by area (Nakuru) and in "Delivering countrywide" |
 | 2 Dec | Many makers have pickup stations; some have physical shops. Are Mugzie's items live? | **Done** — makers list pickup points & shops (public, exact on map; home stays private), distance uses the nearest place; Mugzie's connected as a labelled **test listing**: products sync from their website hourly, with photos, in search, map and their shop page; test site kept out of search engines |
 | 2 Dec | Map feature missing on the buyer side | **Done** — List \| Map switch on search results (price pins on an OpenStreetMap map, pins show the maker's area only), "See on map" for all makers near you; countrywide makers listed under the map |
 | 1 Dec | Maker OK for testing. Sentiments are owned by the seller: suggest better wording, don't force; seller responsible for their page; calm tone (they already sell at markets). Then build the rest | **Done** — suggest-only wording everywhere (app, database, disclaimer, canvas); responsibility accepted once at sign-up; website importer live (WooCommerce + Shopify, review screen); towns outside Nairobi + "delivers countrywide"; new categories and concerns |

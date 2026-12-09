@@ -6,6 +6,7 @@ insert into areas (name, city, lat, lng) values
   ('Lavington',   'Nairobi', -1.2780, 36.7690),
   ('Kileleshwa',  'Nairobi', -1.2810, 36.7830),
   ('Westlands',   'Nairobi', -1.2665, 36.8040),
+  ('Gigiri',      'Nairobi', -1.2335, 36.8045),
   ('Karen',       'Nairobi', -1.3190, 36.7090),
   ('Ruaka',       'Kiambu',  -1.2075, 36.7780),
   ('Thika',       'Kiambu',  -1.0333, 37.0693),
@@ -29,6 +30,7 @@ insert into categories (slug, name) values
   ('beard', 'Beard care'),
   ('bath', 'Bath & body'),
   ('gift-sets', 'Gift sets'),
+  ('candles', 'Candles & home scents'),
   ('snacks', 'Snacks');
 
 insert into concerns (slug, name, synonyms, see_doctor_note) values

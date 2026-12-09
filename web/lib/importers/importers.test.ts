@@ -86,3 +86,22 @@ test("descriptions don't end on a dangling heading", () => {
   assert.equal(shorten("A rich butter.\nWhat's inside and why it works:"), "A rich butter.");
   assert.equal(shorten("Soft balm.\nIngredients: beeswax\nHow to use:"), "Soft balm.");
 });
+
+test("candles, foot soaks and coconut products get the right category", () => {
+  assert.equal(suggestCategory("Mango & Coconut Milk Candle", ["Soy Candles"]), "candles");
+  assert.equal(suggestCategory("Lavender Foot Soak", ["Foot Soak"]), "bath");
+  assert.equal(suggestCategory("Soy Candle Gift Box", ["Gift Boxes"]), "gift-sets");
+  assert.equal(suggestCategory("Roasted Macadamia Nuts", []), "snacks");
+});
+
+test("size options only for products that come in several sizes", () => {
+  const [single, variable] = mapWooProducts([
+    { id: 1, name: "Pure Shea Butter – 220g", type: "simple", prices: { price: "170000", currency_minor_unit: 2 },
+      attributes: [{ name: "Size", terms: [{ name: "125g" }] }] },
+    { id: 2, name: "Pure Shea Oil", type: "variable", prices: { price: "170000", currency_minor_unit: 2, price_range: { min_amount: "170000", max_amount: "270000" } },
+      attributes: [{ name: "Size", terms: [{ name: "300ml" }, { name: "500ml" }] }] },
+  ]);
+  assert.deepEqual(single.sizes, []);
+  assert.deepEqual(variable.sizes, ["300ml", "500ml"]);
+  assert.equal(variable.priceMaxKes, 2700);
+});

@@ -7,6 +7,7 @@ export const AREAS: Area[] = [
   { name: "Lavington", city: "Nairobi", lat: -1.278, lng: 36.769 },
   { name: "Kileleshwa", city: "Nairobi", lat: -1.281, lng: 36.783 },
   { name: "Westlands", city: "Nairobi", lat: -1.2665, lng: 36.804 },
+  { name: "Gigiri", city: "Nairobi", lat: -1.2335, lng: 36.8045 },
   { name: "Karen", city: "Nairobi", lat: -1.319, lng: 36.709 },
   { name: "Ruaka", city: "Kiambu", lat: -1.2075, lng: 36.778 },
   { name: "Thika", city: "Kiambu", lat: -1.0333, lng: 37.0693 },
@@ -31,6 +32,7 @@ export const CATEGORIES: Category[] = [
   { slug: "beard", name: "Beard care" },
   { slug: "bath", name: "Bath & body" },
   { slug: "gift-sets", name: "Gift sets" },
+  { slug: "candles", name: "Candles & home scents" },
   { slug: "snacks", name: "Snacks" },
 ];
 

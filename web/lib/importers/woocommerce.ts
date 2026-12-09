@@ -13,6 +13,7 @@ interface WooProduct {
   description?: string;
   images?: { src?: string }[];
   attributes?: { name?: string; terms?: { name: string }[] }[];
+  type?: string;
 }
 
 const money = (v: string | undefined, minor: number) => (v ? Number(v) / 10 ** minor : NaN);
@@ -26,9 +27,14 @@ export function mapWooProducts(data: unknown): ImportedProduct[] {
       const min = money(p.prices?.price_range?.min_amount ?? p.prices?.price, minor);
       const max = money(p.prices?.price_range?.max_amount, minor);
       const full = stripHtml(`${p.short_description ?? ""}\n${p.description ?? ""}`);
-      const sizes = (p.attributes ?? [])
-        .filter((a) => /size|weight|volume|ml|capacity/i.test(a.name ?? ""))
-        .flatMap((a) => (a.terms ?? []).map((t) => t.name));
+      // Size options only for products that really come in several sizes (a "variable" product
+      // or a price range). On single-size products the size list is often shop-wide and misleading.
+      const hasOptions = p.type ? p.type === "variable" : Number.isFinite(max) && max > min;
+      const sizes = hasOptions
+        ? (p.attributes ?? [])
+            .filter((a) => /size|weight|volume|ml|capacity/i.test(a.name ?? ""))
+            .flatMap((a) => (a.terms ?? []).map((t) => t.name))
+        : [];
       return {
         externalId: String(p.id),
         name: tidyName(stripHtml(p.name)),

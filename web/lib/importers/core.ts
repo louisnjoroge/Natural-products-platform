@@ -58,6 +58,8 @@ export function extractIngredients(text: string): string | undefined {
 
 const CATEGORY_RULES: [RegExp, string][] = [
   [/hamper|gift|bundle|\bset\b/i, "gift-sets"],
+  [/candle|diffuser|wax melt|incense|room spray/i, "candles"],
+  [/foot soak|\bsoak\b|scrub/i, "bath"],
   [/essential oil/i, "essential-oils"],
   [/lip/i, "lips"],
   [/beard/i, "beard"],
@@ -67,7 +69,7 @@ const CATEGORY_RULES: [RegExp, string][] = [
   [/butter|cream|lotion|balm/i, "butters-creams"],
   [/oil/i, "oils"],
   [/tea|infusion/i, "herbal-teas"],
-  [/snack|honey|granola|nut/i, "snacks"],
+  [/snack|honey|granola|\bnuts?\b|peanut/i, "snacks"],
 ];
 
 /** Best Asili category from the site's categories and the product name. */
