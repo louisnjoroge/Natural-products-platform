@@ -105,3 +105,11 @@ test("size options only for products that come in several sizes", () => {
   assert.deepEqual(variable.sizes, ["300ml", "500ml"]);
   assert.equal(variable.priceMaxKes, 2700);
 });
+
+test("only body, face and hair care are shown to buyers for now; the rest stays listed", async () => {
+  const { isShownCategory, getShownCategories, getCategories } = await import("../data");
+  for (const slug of ["soaps", "bath", "butters-creams", "oils", "face", "lips", "hair-care"]) assert.ok(isShownCategory(slug), slug);
+  for (const slug of ["candles", "herbal-teas", "snacks", "gift-sets", "accessories"]) assert.ok(!isShownCategory(slug), slug);
+  assert.ok(getCategories().length > getShownCategories().length);
+  assert.equal(suggestCategory("Soap Deck", ["Soap Bars"]), "accessories");
+});

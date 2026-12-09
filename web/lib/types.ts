@@ -13,6 +13,8 @@ export interface Area {
 export interface Category {
   slug: string;
   name: string;
+  /** Shown to buyers. Hidden categories stay listed (makers can still add and sync them). Default true. */
+  shown?: boolean;
 }
 
 export interface Concern {

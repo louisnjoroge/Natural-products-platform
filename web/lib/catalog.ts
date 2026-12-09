@@ -2,7 +2,7 @@
 // connected makers' websites (refreshed at most once an hour per server).
 // Pages on the server get products from here; nothing in this file runs in the browser.
 import { CONNECTED_MAKERS } from "./connected-makers";
-import { getMakers } from "./data";
+import { getMakers, isShownCategory } from "./data";
 import { importFromWebsite } from "./importers/fetch";
 import { CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
 import { circleCover, effectiveAvailability, searchProducts } from "./search";
@@ -48,25 +48,30 @@ export async function getAllProducts(): Promise<Product[]> {
   return [...PRODUCTS, ...synced.flat()];
 }
 
+/** Everything listed, minus categories not shown to buyers yet. All buyer pages use this. */
+async function getShownProducts(): Promise<Product[]> {
+  return (await getAllProducts()).filter((p) => isShownCategory(p.category));
+}
+
 const live = (p: Product): Product => ({ ...p, availability: effectiveAvailability(p) });
 
 export async function getProduct(id: string) {
-  const p = (await getAllProducts()).find((x) => x.id === id);
+  const p = (await getShownProducts()).find((x) => x.id === id);
   return p && live(p);
 }
 export async function getMakerProducts(slug: string) {
-  return (await getAllProducts()).filter((p) => p.makerSlug === slug).map(live);
+  return (await getShownProducts()).filter((p) => p.makerSlug === slug).map(live);
 }
 export async function getCategoryProducts(category: string) {
-  return (await getAllProducts()).filter((p) => p.category === category).map(live);
+  return (await getShownProducts()).filter((p) => p.category === category).map(live);
 }
 export async function search(q: string, area: Area) {
-  return searchProducts(q, await getAllProducts(), getMakers(), CONCERNS, { lat: area.lat, lng: area.lng });
+  return searchProducts(q, await getShownProducts(), getMakers(), CONCERNS, { lat: area.lat, lng: area.lng });
 }
 export async function searchInMaker(q: string, makerSlug: string, area: Area) {
-  const products = (await getAllProducts()).filter((p) => p.makerSlug === makerSlug);
+  const products = (await getShownProducts()).filter((p) => p.makerSlug === makerSlug);
   return searchProducts(q, products, getMakers(), CONCERNS, { lat: area.lat, lng: area.lng, radiusKm: 100_000 });
 }
 export async function getCircleCover(product: Product, area: Area) {
-  return circleCover(product, await getAllProducts(), getMakers(), CIRCLES, area);
+  return circleCover(product, await getShownProducts(), getMakers(), CIRCLES, area);
 }

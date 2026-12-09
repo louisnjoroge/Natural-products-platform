@@ -24,16 +24,17 @@ export const CATEGORIES: Category[] = [
   { slug: "soaps", name: "Soaps" },
   { slug: "hair-care", name: "Hair care" },
   { slug: "butters-creams", name: "Butters & creams" },
-  { slug: "herbal-teas", name: "Herbal teas" },
+  { slug: "herbal-teas", name: "Herbal teas", shown: false },
   { slug: "oils", name: "Oils" },
   { slug: "essential-oils", name: "Essential oils" },
   { slug: "face", name: "Face care" },
   { slug: "lips", name: "Lips" },
   { slug: "beard", name: "Beard care" },
   { slug: "bath", name: "Bath & body" },
-  { slug: "gift-sets", name: "Gift sets" },
-  { slug: "candles", name: "Candles & home scents" },
-  { slug: "snacks", name: "Snacks" },
+  { slug: "gift-sets", name: "Gift sets", shown: false },
+  { slug: "candles", name: "Candles & home scents", shown: false },
+  { slug: "snacks", name: "Snacks", shown: false },
+  { slug: "accessories", name: "Accessories", shown: false },
 ];
 
 export const CONCERNS: Concern[] = [

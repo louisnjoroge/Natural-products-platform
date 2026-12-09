@@ -13,8 +13,19 @@ export function getAreas(): Area[] {
 export function getArea(name?: string | null): Area {
   return AREAS.find((a) => a.name === name) ?? DEFAULT_AREA;
 }
+/** All categories (makers can list in any of them). */
 export function getCategories() {
   return CATEGORIES;
+}
+/**
+ * For now buyers only see body, face and hair care. Other categories stay listed and synced,
+ * and appear to buyers as soon as their category is switched on (Category.shown).
+ */
+export function isShownCategory(slug: string) {
+  return CATEGORIES.find((c) => c.slug === slug)?.shown !== false;
+}
+export function getShownCategories() {
+  return CATEGORIES.filter((c) => c.shown !== false);
 }
 export function getConcerns() {
   return CONCERNS;

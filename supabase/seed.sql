@@ -31,7 +31,12 @@ insert into categories (slug, name) values
   ('bath', 'Bath & body'),
   ('gift-sets', 'Gift sets'),
   ('candles', 'Candles & home scents'),
-  ('snacks', 'Snacks');
+  ('snacks', 'Snacks'),
+  ('accessories', 'Accessories');
+
+-- For now buyers see body, face and hair care only; the rest stays listed.
+update categories set shown = false
+where slug in ('herbal-teas', 'gift-sets', 'candles', 'snacks', 'accessories');
 
 insert into concerns (slug, name, synonyms, see_doctor_note) values
   ('dry-itchy-scalp', 'Dry, itchy scalp', '{itchy scalp,dry scalp,flaky scalp,scalp itch,kichwa kuwasha,mba}', false),

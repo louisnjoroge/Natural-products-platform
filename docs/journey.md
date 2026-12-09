@@ -14,6 +14,7 @@ _Updated 9 Dec 2026_
 - **App online (test):** https://natural-products-platform.vercel.app
 - **Done (code):** buyer side (search by product or concern, storefronts, product pages); maker side in demo mode (phone login, sign-up, add product, stock, **website import**); towns outside Nairobi + "delivers countrywide"; suggest-only wording.
 - **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide; probably no pickup point — fine) and Liafro (Nairobi, pop-up shops at Village Market and Yaya Centre; shop hours still to get).
+- **Shown to buyers (for now):** body, face and hair care only; candles, teas, snacks, gift sets and accessories are listed but hidden.
 - **Next (code):** connect the real database (free account) so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
 - **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
@@ -22,6 +23,7 @@ _Updated 9 Dec 2026_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 9 Dec | List everything, but only show body, face and hair care for now | **Done** — every category stays listed and synced; buyers only see soaps, bath & body, butters & creams, oils, essential oils, face, lips, beard and hair. Hidden for now: candles, herbal teas, snacks, gift sets, accessories (e.g. soap decks). One switch per category to show them later |
 | 9 Dec | Second test maker: Liafro (liafro.com) | **Done** — 51 products imported; pop-up shops at Village Market + Yaya Centre listed as shops; new category "Candles & home scents" and Gigiri area; importer fixes (candles, foot soaks, size options only for multi-size products). To confirm with Liafro: OK to list, WhatsApp number, shop hours |
 | 9 Dec | Mugzie's pickup point | Likely none — fine: they show by area (Nakuru) and in "Delivering countrywide" |
 | 2 Dec | Many makers have pickup stations; some have physical shops. Are Mugzie's items live? | **Done** — makers list pickup points & shops (public, exact on map; home stays private), distance uses the nearest place; Mugzie's connected as a labelled **test listing**: products sync from their website hourly, with photos, in search, map and their shop page; test site kept out of search engines |

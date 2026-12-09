@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DisclaimerFooter, Logo, SearchBox } from "@/components/ui";
-import { getArea, getAreas, getCategories, getConcerns, getMakers } from "@/lib/data";
+import { getArea, getAreas, getConcerns, getMakers, getShownCategories } from "@/lib/data";
 import { km } from "@/lib/format";
 import { distanceKm } from "@/lib/search";
 
@@ -49,7 +49,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
       <div className="stack">
         <h2 className="h2">Browse by category</h2>
         <div className="grid2">
-          {getCategories().map((c) => (
+          {getShownCategories().map((c) => (
             <Link key={c.slug} href={`/search?category=${c.slug}&near=${encodeURIComponent(area.name)}`} className="card"><strong className="small">{c.name}</strong></Link>
           ))}
         </div>

@@ -57,6 +57,7 @@ export function extractIngredients(text: string): string | undefined {
 }
 
 const CATEGORY_RULES: [RegExp, string][] = [
+  [/soap deck|soap dish|soap holder|dispenser/i, "accessories"],
   [/hamper|gift|bundle|\bset\b/i, "gift-sets"],
   [/candle|diffuser|wax melt|incense|room spray/i, "candles"],
   [/foot soak|\bsoak\b|scrub/i, "bath"],

@@ -49,14 +49,16 @@ end $$;
 -- 5. Unconfirmed stock for 5+ days shows as "ask", never as available.
 do $$
 declare a availability;
+  -- (a null result would pass silently, so check the product is visible first)
 begin
   update products set availability_confirmed_at = now() - interval '6 days'
-   where name = 'Hibiscus Tea, 100 g';
-  select availability into a from public_products where name = 'Hibiscus Tea, 100 g';
+   where name = 'Aloe & Peppermint Scalp Mist';
+  select availability into a from public_products where name = 'Aloe & Peppermint Scalp Mist';
+  if a is null then raise exception 'test product should be visible'; end if;
   if a <> 'ask' then raise exception 'stale availability should show as ask, got %', a; end if;
   -- Maker confirms again -> available
-  update products set availability = 'low' where name = 'Hibiscus Tea, 100 g';
-  select availability into a from public_products where name = 'Hibiscus Tea, 100 g';
+  update products set availability = 'low' where name = 'Aloe & Peppermint Scalp Mist';
+  select availability into a from public_products where name = 'Aloe & Peppermint Scalp Mist';
   if a <> 'low' then raise exception 'reconfirmed availability should show, got %', a; end if;
 end $$;
 
@@ -198,6 +200,22 @@ begin
   if d_near >= d_area or d_near > 0.5 then
     raise exception 'nearest location should be the Westlands shop (got % km vs area % km)', d_near, d_area;
   end if;
+end $$;
+
+-- 17. Hidden categories stay listed but are not shown to buyers.
+do $$
+declare n int;
+begin
+  select count(*) into n from products p join categories c on c.id = p.category_id where c.slug = 'herbal-teas';
+  if n = 0 then raise exception 'herbal tea should still be listed'; end if;
+  select count(*) into n from public_products pp join categories c on c.id = pp.category_id where c.slug = 'herbal-teas';
+  if n <> 0 then raise exception 'herbal tea should not be shown to buyers'; end if;
+  select count(*) into n from search_products('hibiscus', -1.2895, 36.7850) where name like 'Hibiscus%';
+  if n <> 0 then raise exception 'search should not return hidden categories'; end if;
+  update categories set shown = true where slug = 'herbal-teas';
+  select count(*) into n from search_products('hibiscus', -1.2895, 36.7850) where name like 'Hibiscus%';
+  if n = 0 then raise exception 'switching the category on should show it'; end if;
+  update categories set shown = false where slug = 'herbal-teas';
 end $$;
 
 \echo 'All database tests passed.'
