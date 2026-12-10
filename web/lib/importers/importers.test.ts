@@ -128,7 +128,7 @@ test("database rows become app products (numbers, empty lists, missing photos)",
   assert.equal(p.imageUrl, undefined);
   assert.deepEqual(p.freeFrom, []);
   assert.deepEqual(p.concerns, ["chapped-lips"]);
-  assert.equal(rowToProduct({ ...({} as never), id: "x", maker_slug: "m", category: "c", name: "n", description: "", how_to_use: "",
+  assert.equal(rowToProduct({ id: "x", maker_slug: "m", category: "c", name: "n", description: "", how_to_use: "",
     ingredients: "", free_from: [], price_kes: 950, price_max_kes: "1700.00", sizes: ["125g", "220g"], image_url: "https://i", source_url: null,
     availability: "low", availability_confirmed_at: "2026-12-10T00:00:00Z", concerns: [] }).priceMaxKes, 1700);
 });
