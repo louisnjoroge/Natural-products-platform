@@ -22,6 +22,9 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 11. **Listing helper for makers.** A maker describes a product in a few words (English, Swahili or Sheng); Asili suggests name, description, how to use, concerns it helps with and free-from tags. The maker edits and approves.
 12. **Website import.** Makers with a website or online shop bring in all products at once, with permission. Works with WooCommerce and Shopify shops today; others add by hand or with the listing helper.
 13. **Pickup points & physical shops.** Makers list public places buyers can collect from or visit, shown at their real location on the map (a maker's home is never shown, only their area). Distance to a maker is the nearest of their area, pickup points and shops.
+14. **Directions on our own map.** Each pickup point and shop has "Directions": route line, time, distance, Drive/Walk and turn-by-turn steps on the OpenStreetMap map, plus "Navigate in my phone's map app" (opens a chooser on Android, e.g. Google Maps or Petal Maps). Uses the buyer's location only if they allow it; never stored.
+15. **Shown categories.** Every product stays listed and synced, but buyers only see categories that are switched on. For now: body, face and hair care (candles, teas, snacks, gift sets and accessories are listed but hidden).
+16. **"Popular now" — featured problem from the weather.** The shop home features the problem today's weather in the buyer's town points to (dry air → dry skin and lips; cold nights → dry skin, eczema-prone skin; humid heat → body odour, breakouts; rain → itchy scalp, dandruff; strong sun → dark spots), with a "why you're seeing this" line and picks from several makers. Kenya's seasons are the fallback. **Earned, never paid:** one product per maker, order rotates daily, only in-stock products near the buyer or delivering countrywide, at least two makers per featured problem. Later it also learns from real Asili searches and order taps.
 
 ## Business model
 **Buyer promise (shown on the buyer page):** Asili isn't a shop; you buy from the maker, who sets the price and gets paid directly; follow your favourites; every maker is checked and reviews come only from real buyers.
@@ -52,6 +55,7 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 | 1 Dec 2026 | Problem-first search + AI listing helper, with cosmetic-wording guardrail | Buyers know their problem, not the product; many makers struggle to write listings |
 | 1 Dec 2026 | Makers with websites join by connecting their site, with permission; personal storefront + link + QR for every maker | Asili is the one place to find every natural-products maker; the shop link is the maker's link-in-bio and brings their customers onto Asili |
 | 26 Nov 2026 | Logo: **leaf in a drop** (for now); palette Forest #1E5B3F, Honey #E8A33D, Turmeric #C9772B, Goat milk #F7F6F1, Soil #17241C | Says "made from nature" across soaps, oils and teas |
+| 10 Dec 2026 | **Featured = a problem, picked by the weather, earned not paid.** One product per maker, daily rotation, no paid placement | Fairness keeps makers' trust ("no cut, you're in control") and buyers' trust in the picks; featuring a problem matches how buyers search |
 | 26 Nov 2026 | **Aggregator only:** no hub, no consignment, no stock. "Get it for me" is partner-run: buyers pay makers directly, a courier partner delivers | Avoid overheads and stock risk; keep the business asset-light |
 
 ## Open questions
@@ -62,6 +66,7 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 - Will makers pay ~KES 1,500/month? Validate with 10–20 makers using the prototype.
 - How are maker profiles sourced at launch? (Recommended: manual onboarding + licensed sources like Google Places; avoid scraping Instagram/Facebook — Meta terms and Kenya Data Protection Act.)
 - How does Vera benefit when Wendy fills her order? Options: free subscription days per covered order, or no reward (Circle activity as a trust signal).
+- Paid visibility, if ever: a separate, clearly labelled "Sponsored" slot that never mixes with the earned "Popular now" picks. Not before makers and buyers trust the platform.
 - "Get it for me" fee: base fee, per-extra-maker fee, delivery by zone, minimum order.
 - Which courier partner(s) for "Get it for me", and how pickups are booked.
 - Which licences/certifications (e.g. KEBS) to display, and what the platform requires before listing.
