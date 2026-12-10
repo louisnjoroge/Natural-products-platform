@@ -15,7 +15,8 @@ _Updated 9 Dec 2026_
 - **Done (code):** buyer side (search by product or concern, storefronts, product pages); maker side in demo mode (phone login, sign-up, add product, stock, **website import**); towns outside Nairobi + "delivers countrywide"; suggest-only wording.
 - **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide; probably no pickup point — fine) and Liafro (Nairobi, pop-up shops at Village Market and Yaya Centre; shop hours still to get).
 - **Shown to buyers (for now):** body, face and hair care only; candles, teas, snacks, gift sets and accessories are listed but hidden.
-- **Next (code):** connect the real database (free account) so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
+- **Database:** Supabase project live (Frankfurt, free plan); see docs/database.md.
+- **Next (code):** switch the app to the database so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
 - **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
 
@@ -23,6 +24,7 @@ _Updated 9 Dec 2026_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 10 Dec | Set up Supabase on the free plan | **Done (database live, app not yet switched)** — project "asili" in Frankfurt; design, shown categories and sample data loaded; security advisor issues fixed (buyer view checks the asker's permissions, Circles helper made private, search add-on moved, functions pinned) → **0 issues**; real-visitor checks pass; public address and key added to Vercel; app server moved to Frankfurt. Next: switch the app to read and write the database |
 | 10 Dec | Fairness for featured picks + refinements | **Done** — honest label ("Good for today's weather" / "Suits the season"; "Popular now" only once real search data feeds it), photo required, equal turns in a fixed queue (just-shown maker waits; all makers within a few days; new makers join the queue), products within each maker also rotate. Paid "Sponsored" slot parked as an open question |
 | 10 Dec | Featured product → feature a *problem*, driven by the current weather in the buyer's town | **Done** — "Popular now" on the shop home: weather (Open-Meteo, per town, hourly) picks the concern (dry air → dry skin/lips/heels; cold nights → dry skin, eczema-prone; humid heat → body odour, breakouts; rain → itchy scalp, dandruff; strong sun → dark spots), with a "why you're seeing this" line; Kenya season calendar as fallback (Jan–Feb hot & dry, Mar–May long rains, Jun–Aug cool & dry, Sep warm, Oct–Dec short rains). Fair: one product per maker, daily rotation, never paid. Later: add real Asili search data once the database is connected. Open-Meteo free tier is non-commercial → paid plan at launch |
 | 10 Dec | Maps: Google, Petal (Huawei) or Microsoft instead of OpenStreetMap? | **Keep OpenStreetMap** — free, no account, no usage cap. Google: ~10k free map loads/month then paid; Petal: web map paid per load (monthly coupon for company accounts); Microsoft: Bing Maps retired, Azure Maps ~5k free/month. Map choice doesn't affect which phones work (it's a website) |

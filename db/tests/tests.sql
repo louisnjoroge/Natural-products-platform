@@ -218,4 +218,30 @@ begin
   update categories set shown = false where slug = 'herbal-teas';
 end $$;
 
+-- 18. As an anonymous visitor (a buyer's phone): search works through row-level security,
+--     unpublished products stay hidden, and the private Circles helper reveals nothing.
+-- (Supabase grants these to anon itself; plain PostgreSQL needs them for the test.)
+grant usage on schema public, extensions to anon;
+grant select on all tables in schema public to anon;
+grant execute on all functions in schema public to anon;
+update products set is_published = false where name = 'Charcoal & Tea Tree Bar';
+set role anon;
+do $$
+declare n int;
+begin
+  select count(*) into n from search_products('dry skin', -1.2895, 36.7850);
+  if n = 0 then raise exception 'anon search should find dry-skin products'; end if;
+  select count(*) into n from public_products where name = 'Charcoal & Tea Tree Bar';
+  if n <> 0 then raise exception 'unpublished product visible to anon via view'; end if;
+  select count(*) into n from products where name = 'Charcoal & Tea Tree Bar';
+  if n <> 0 then raise exception 'unpublished product visible to anon via table'; end if;
+  select count(*) into n from circles;
+  if n <> 0 then raise exception 'anon should not see any circles'; end if;
+  -- The helper sits in a schema the web API doesn't expose; for a visitor it returns nothing.
+  select count(*) into n from private.my_circle_ids();
+  if n <> 0 then raise exception 'visitor should belong to no circles'; end if;
+end $$;
+reset role;
+update products set is_published = true where name = 'Charcoal & Tea Tree Bar';
+
 \echo 'All database tests passed.'
