@@ -1,6 +1,6 @@
 # Product Brief — Natural Products Marketplace (working name "Asili")
 
-_Last updated: 26 Nov 2026 (evening)_
+_Last updated: 10 Dec 2026_
 
 ## Guiding principle
 **Asili is an aggregator.** It helps buyers find artisans and their products. It never holds stock, never takes goods on consignment, never runs premises, and never holds money for maker sales. It doesn't own or distribute any product; its responsibility is the efficiency of the connection. Every feature is checked against this.
