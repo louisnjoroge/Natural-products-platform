@@ -8,6 +8,7 @@ import { newId } from "@/lib/demo-store";
 import { store } from "@/lib/maker-store";
 import { AVAILABILITY_LABEL } from "@/lib/format";
 import { findHealthClaims, suggestWording } from "@/lib/rules";
+import { buildSizePrices, MAX_SIZES, type SizeRow } from "@/lib/sizes";
 import type { Availability } from "@/lib/types";
 
 const FREE_FROM = ["paraben-free", "sulphate-free", "fragrance-free", "vegan", "palm-oil free"];
@@ -25,6 +26,8 @@ export default function AddProduct() {
   const [freeFrom, setFreeFrom] = useState<string[]>([]);
   const [concerns, setConcerns] = useState<string[]>([]);
   const [availability, setAvailability] = useState<Availability>("available");
+  const [hasSizes, setHasSizes] = useState(false);
+  const [sizeRows, setSizeRows] = useState<SizeRow[]>([{ label: "", price: "" }, { label: "", price: "" }]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -52,14 +55,22 @@ export default function AddProduct() {
         style={{ gap: 14 }}
         onSubmit={async (e) => {
           e.preventDefault();
-          const kes = Number(price.replace(/[^\d.]/g, ""));
           if (name.trim().length < 2) return setError("Add the product name.");
-          if (!kes || kes < 0) return setError("Add a price in KES.");
+          let pricing: { priceKes: number; priceMaxKes?: number; sizes?: string[]; sizePrices?: { label: string; priceKes: number; inStock?: boolean }[] };
+          if (hasSizes) {
+            const r = buildSizePrices(sizeRows);
+            if (!r.ok) return setError(r.error);
+            pricing = { priceKes: r.priceKes, priceMaxKes: r.priceMaxKes, sizes: r.sizes, sizePrices: r.sizePrices };
+          } else {
+            const kes = Number(price.replace(/[^\d.]/g, ""));
+            if (!kes || kes < 0) return setError("Add a price in KES.");
+            pricing = { priceKes: kes };
+          }
           const now = new Date().toISOString();
           setBusy(true);
           setError("");
           try {
-            await store.addProduct({ id: newId(), name: name.trim(), category, priceKes: kes, description: description.trim(), ingredients: ingredients.trim(), freeFrom, concerns, availability, availabilityConfirmedAt: now, source: "manual" });
+            await store.addProduct({ id: newId(), name: name.trim(), category, ...pricing, description: description.trim(), ingredients: ingredients.trim(), freeFrom, concerns, availability, availabilityConfirmedAt: now, source: "manual" });
             router.push("/sell");
           } catch (err) {
             setError((err as Error).message);
@@ -68,15 +79,45 @@ export default function AddProduct() {
         }}
       >
         <label className="field">Product name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rosemary & Clove Hair Oil" required /></label>
-        <div className="grid2">
-          <label className="field">Price (KES)<input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="850" required /></label>
-          <label className="field">
-            Category
-            <select className="select" style={{ height: 46 }} value={category} onChange={(e) => setCategory(e.target.value)}>
-              {getCategories().map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-            </select>
-          </label>
-        </div>
+        <label className="field">
+          Category
+          <select className="select" style={{ height: 46 }} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {getCategories().map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+          </select>
+        </label>
+        <fieldset className="stack" style={{ border: "none", margin: 0, padding: 0, gap: 8 }}>
+          <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Price</legend>
+          <div className="row">
+            <button type="button" className="chip" aria-pressed={!hasSizes} onClick={() => setHasSizes(false)} style={!hasSizes ? on : undefined}>One size</button>
+            <button type="button" className="chip" aria-pressed={hasSizes} onClick={() => setHasSizes(true)} style={hasSizes ? on : undefined}>Different sizes</button>
+          </div>
+          {!hasSizes && (
+            <label className="field">Price (KES)<input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="850" /></label>
+          )}
+          {hasSizes && (
+            <div className="stack" style={{ gap: 8 }}>
+              <span className="tiny">Each size with its own price. Buyers pick a size and see the exact total.</span>
+              {sizeRows.map((row, i) => (
+                <div key={i} className="row" style={{ gap: 8, alignItems: "flex-end" }}>
+                  <label className="field" style={{ flex: 1 }}>
+                    Size
+                    <input value={row.label} onChange={(e) => setSizeRows(sizeRows.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)))} placeholder={i === 0 ? "15ml" : i === 1 ? "30ml" : "100ml"} />
+                  </label>
+                  <label className="field" style={{ flex: 1 }}>
+                    Price (KES)
+                    <input inputMode="numeric" value={row.price} onChange={(e) => setSizeRows(sizeRows.map((r, j) => (j === i ? { ...r, price: e.target.value } : r)))} placeholder={i === 0 ? "1000" : i === 1 ? "1800" : ""} />
+                  </label>
+                  {sizeRows.length > 2 && (
+                    <button type="button" className="btn secondary" aria-label={`Remove size ${i + 1}`} style={{ minHeight: 46, padding: "0 12px" }} onClick={() => setSizeRows(sizeRows.filter((_, j) => j !== i))}>✕</button>
+                  )}
+                </div>
+              ))}
+              {sizeRows.length < MAX_SIZES && (
+                <button type="button" className="btn secondary" style={{ alignSelf: "flex-start", minHeight: 36 }} onClick={() => setSizeRows([...sizeRows, { label: "", price: "" }])}>+ Add another size</button>
+              )}
+            </div>
+          )}
+        </fieldset>
         <label className="field">
           Description
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} style={{ height: "auto", padding: 12 }} placeholder="What it is and how to use it" />
