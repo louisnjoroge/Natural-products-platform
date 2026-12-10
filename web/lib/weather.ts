@@ -72,6 +72,12 @@ export function concernsForWeather(w: Weather, place: string): Candidate[] {
 
 /** Kenya's seasons, used when the weather can't be read. Month 0 = January. */
 const SEASONS: { months: number[]; label: string; concerns: string[] }[] = [
+  { months: [0, 1], label: "Hot, dry season", concerns: ["very-dry-skin", "chapped-lips", "cracked-heels", "dark-spots"] },
+  { months: [2, 3, 4], label: "Long rains", concerns: ["dry-itchy-scalp", "dandruff", "acne-prone-skin"] },
+  { months: [5, 6, 7], label: "Cool, dry season", concerns: ["very-dry-skin", "chapped-lips", "eczema-prone-skin"] },
+  { months: [8], label: "Warm, dry season", concerns: ["very-dry-skin", "dark-spots", "body-odour"] },
+  { months: [9, 10, 11], label: "Short rains", concerns: ["dry-itchy-scalp", "dandruff", "acne-prone-skin"] },
+]; label: string; concerns: string[] }[] = [
   { months: [11, 0, 1], label: "Hot, dry season", concerns: ["very-dry-skin", "chapped-lips", "cracked-heels", "dark-spots"] },
   { months: [2, 3, 4], label: "Long rains", concerns: ["dry-itchy-scalp", "dandruff", "acne-prone-skin"] },
   { months: [5, 6, 7], label: "Cool, dry season", concerns: ["very-dry-skin", "chapped-lips", "eczema-prone-skin"] },

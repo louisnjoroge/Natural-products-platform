@@ -34,7 +34,8 @@ test("mild weather gives nothing from the weather; the season fills in", () => {
   assert.deepEqual(concernsForWeather(base, "Kilimani"), []);
   const order = featuredConcernOrder(base, "Kilimani", new Date("2026-12-10"));
   assert.equal(order[0].source, "season");
-  assert.equal(order[0].reason, "Hot, dry season in Kenya");
+  assert.equal(order[0].reason, "Short rains in Kenya");
+  assert.equal(seasonConcerns(new Date("2027-02-01"))[0].reason, "Hot, dry season in Kenya");
   assert.equal(seasonConcerns(new Date("2026-04-10"))[0].slug, "dry-itchy-scalp");
   assert.equal(featuredConcernOrder(null, "X", new Date("2026-07-01"))[0].reason, "Cool, dry season in Kenya");
 });
