@@ -1,8 +1,14 @@
-// Server-side product catalogue: built-in sample products plus products synced from
-// connected makers' websites (refreshed at most once an hour per server).
-// Pages on the server get products from here; nothing in this file runs in the browser.
+// Server-side product catalogue. Nothing in this file runs in the browser.
+//
+// With the database connected (normal case): products are read from Supabase, so pages load at
+// once. Makers synced from their own websites are refreshed IN THE BACKGROUND, at most once an
+// hour, after the page has been sent; buyers never wait for a maker's website.
+// Without the database (local tests, or if it can't be reached): the built-in sample products plus
+// a live read of the makers' websites, as before.
+import { after } from "next/server";
 import { CONNECTED_MAKERS } from "./connected-makers";
 import { getMakers, isShownCategory } from "./data";
+import { dbConfigured, dbRpc, dbSelect, rowToProduct, type CatalogRow, type SyncItem } from "./db";
 import { importFromWebsite } from "./importers/fetch";
 import { CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
 import { circleCover, effectiveAvailability, searchProducts } from "./search";
@@ -10,44 +16,120 @@ import type { Area, Product } from "./types";
 import { nairobiDayIndex, pickFeatured } from "./featured";
 import { featuredConcernOrder, getWeather } from "./weather";
 
-const TTL_MS = 60 * 60 * 1000;
-const cache = new Map<string, { at: number; products: Product[] }>();
+const HOUR = 60 * 60 * 1000;
+const DB_CACHE_MS = 60 * 1000; // a page view re-reads the database at most once a minute per server
 
-async function syncMaker(slug: string, site: string): Promise<Product[]> {
-  const hit = cache.get(slug);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.products;
+// ---------------------------------------------------------------------------------------------
+// Database path
+
+let dbCache: { at: number; products: Product[] } | null = null;
+const syncing = new Set<string>();
+
+async function loadFromDb(): Promise<Product[]> {
+  if (dbCache && Date.now() - dbCache.at < DB_CACHE_MS) return dbCache.products;
+  const rows = await dbSelect<CatalogRow[]>("catalog_products?select=*");
+  const products = rows.map(rowToProduct);
+  dbCache = { at: Date.now(), products };
+  return products;
+}
+
+/** Read a maker's website and save the products to the database (needs the sync token). */
+async function syncToDb(slug: string, site: string): Promise<boolean> {
+  const token = process.env.ASILI_SYNC_TOKEN;
+  if (!token || syncing.has(slug)) return false;
+  syncing.add(slug);
+  try {
+    const res = await importFromWebsite(site);
+    if (!res.ok || res.products.length === 0) return false; // never wipe a maker because their site was down
+    const items: SyncItem[] = res.products.map((p) => ({
+      externalId: p.externalId, name: p.name, category: p.category, description: p.description,
+      ingredients: p.ingredients, priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes,
+      inStock: p.inStock, imageUrl: p.imageUrl, url: p.url, concerns: p.concerns,
+    }));
+    await dbRpc<number>("sync_maker_products", { p_token: token, p_maker: slug, p_products: items });
+    dbCache = null;
+    return true;
+  } catch (e) {
+    console.error(`website sync failed for ${slug}:`, (e as Error).message);
+    return false;
+  } finally {
+    syncing.delete(slug);
+  }
+}
+
+interface SyncedMakerRow { slug: string; synced_from: string; last_synced_at: string | null }
+let syncedMakersCache: { at: number; rows: SyncedMakerRow[] } | null = null;
+
+async function syncedMakers(): Promise<SyncedMakerRow[]> {
+  if (syncedMakersCache && Date.now() - syncedMakersCache.at < 5 * 60 * 1000) return syncedMakersCache.rows;
+  const rows = await dbSelect<SyncedMakerRow[]>("makers?select=slug,synced_from,last_synced_at&synced_from=not.is.null");
+  syncedMakersCache = { at: Date.now(), rows };
+  return rows;
+}
+
+async function getAllProductsFromDb(): Promise<Product[]> {
+  const [products, makers] = await Promise.all([loadFromDb(), syncedMakers()]);
+  // A maker that has never been synced has nothing to show yet: sync now, once.
+  const neverSynced = makers.filter((m) => !m.last_synced_at);
+  if (neverSynced.length) {
+    const done = await Promise.all(neverSynced.map((m) => syncToDb(m.slug, m.synced_from)));
+    syncedMakersCache = null;
+    if (done.some(Boolean)) return loadFromDb();
+  }
+  // Older than an hour: refresh after the page has been sent.
+  const stale = makers.filter((m) => m.last_synced_at && Date.now() - Date.parse(m.last_synced_at) > HOUR);
+  if (stale.length) {
+    try {
+      after(async () => {
+        await Promise.all(stale.map((m) => syncToDb(m.slug, m.synced_from)));
+        syncedMakersCache = null;
+      });
+    } catch {
+      /* not inside a request (e.g. build): skip */
+    }
+  }
+  return products;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fallback path (no database): sample products + live website reads, cached for an hour.
+
+const legacyCache = new Map<string, { at: number; products: Product[] }>();
+
+async function legacySync(slug: string, site: string): Promise<Product[]> {
+  const hit = legacyCache.get(slug);
+  if (hit && Date.now() - hit.at < HOUR) return hit.products;
   try {
     const res = await importFromWebsite(site);
     if (!res.ok) return hit?.products ?? [];
     const now = new Date().toISOString();
     const products: Product[] = res.products.map((p) => ({
-      id: `${slug}-${p.externalId}`,
-      makerSlug: slug,
-      category: p.category,
-      name: p.name,
-      description: p.description, // the maker's own words
-      howToUse: "",
-      ingredients: p.ingredients ?? "",
-      freeFrom: [],
-      priceKes: p.priceKes,
-      priceMaxKes: p.priceMaxKes,
-      sizes: p.sizes,
-      imageUrl: p.imageUrl,
-      sourceUrl: p.url,
-      availability: p.inStock ? "available" : "out",
-      availabilityConfirmedAt: now,
-      concerns: p.concerns,
+      id: `${slug}-${p.externalId}`, makerSlug: slug, category: p.category, name: p.name,
+      description: p.description, howToUse: "", ingredients: p.ingredients ?? "", freeFrom: [],
+      priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes, imageUrl: p.imageUrl, sourceUrl: p.url,
+      availability: p.inStock ? "available" : "out", availabilityConfirmedAt: now, concerns: p.concerns,
     }));
-    cache.set(slug, { at: Date.now(), products });
+    legacyCache.set(slug, { at: Date.now(), products });
     return products;
   } catch {
     return hit?.products ?? [];
   }
 }
 
-export async function getAllProducts(): Promise<Product[]> {
-  const synced = await Promise.all(CONNECTED_MAKERS.filter((m) => m.syncedFrom).map((m) => syncMaker(m.slug, m.syncedFrom!)));
+async function getAllProductsWithoutDb(): Promise<Product[]> {
+  const synced = await Promise.all(CONNECTED_MAKERS.filter((m) => m.syncedFrom).map((m) => legacySync(m.slug, m.syncedFrom!)));
   return [...PRODUCTS, ...synced.flat()];
+}
+
+export async function getAllProducts(): Promise<Product[]> {
+  if (dbConfigured()) {
+    try {
+      return await getAllProductsFromDb();
+    } catch (e) {
+      console.error("database unavailable, using built-in data:", (e as Error).message);
+    }
+  }
+  return getAllProductsWithoutDb();
 }
 
 /** Everything listed, minus categories not shown to buyers yet. All buyer pages use this. */

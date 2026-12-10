@@ -244,4 +244,65 @@ end $$;
 reset role;
 update products set is_published = true where name = 'Charcoal & Tea Tree Bar';
 
+-- 19. Website sync: only the token holder can write; products upsert with concerns;
+--     products gone from the site are hidden; an empty read hides nothing.
+insert into private.sync_secrets values ('website_sync', encode(sha256(convert_to('test-token', 'UTF8')), 'hex'));
+do $$
+declare n int; ok boolean := false;
+begin
+  begin
+    perform sync_maker_products('wrong', 'liafro', '[]'::jsonb);
+  exception when insufficient_privilege then ok := true;
+  end;
+  if not ok then raise exception 'wrong token must be refused'; end if;
+
+  n := sync_maker_products('test-token', 'liafro', '[
+    {"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":950,"priceMaxKes":1700,"inStock":true,
+     "sizes":["125g","220g"],"concerns":["very-dry-skin","stretch-marks"],"imageUrl":"https://x/1.jpg","url":"https://liafro.com/1"},
+    {"externalId":"2","name":"Soy Candle","category":"candles","priceKes":950,"inStock":true,"concerns":[]},
+    {"externalId":"3","name":"Lip Balm","category":"lips","priceKes":300,"inStock":false,"concerns":["chapped-lips"]}
+  ]'::jsonb);
+  if n <> 3 then raise exception 'expected 3 synced, got %', n; end if;
+  select count(*) into n from catalog_products where id = 'liafro-1' and 'stretch-marks' = any(concerns) and price_max_kes = 1700;
+  if n <> 1 then raise exception 'synced product with concerns should be in the catalogue'; end if;
+  select count(*) into n from catalog_products where id = 'liafro-2';
+  if n <> 0 then raise exception 'hidden category (candles) must not be in the catalogue'; end if;
+  select count(*) into n from catalog_products where id = 'liafro-3' and availability = 'out';
+  if n <> 1 then raise exception 'out-of-stock product keeps its status'; end if;
+
+  -- Second sync: product 3 removed from the site, product 1 price changed.
+  n := sync_maker_products('test-token', 'liafro', '[
+    {"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":990,"inStock":true,"concerns":["very-dry-skin"]},
+    {"externalId":"2","name":"Soy Candle","category":"candles","priceKes":950,"inStock":true}
+  ]'::jsonb);
+  select count(*) into n from catalog_products where id = 'liafro-3';
+  if n <> 0 then raise exception 'product removed from the site should be hidden'; end if;
+  select count(*) into n from catalog_products where id = 'liafro-1' and price_kes = 990 and concerns = '{very-dry-skin}';
+  if n <> 1 then raise exception 'update should change price and concerns'; end if;
+
+  -- Empty read (site down) hides nothing.
+  perform sync_maker_products('test-token', 'liafro', '[]'::jsonb);
+  select count(*) into n from catalog_products where id = 'liafro-1';
+  if n <> 1 then raise exception 'empty sync must not hide products'; end if;
+
+  select count(*) into n from makers where slug = 'liafro' and last_synced_at is not null;
+  if n <> 1 then raise exception 'last_synced_at should be set'; end if;
+end $$;
+
+-- Visitors can read the catalogue but never the token fingerprints.
+grant select on all tables in schema public to anon;
+set role anon;
+do $$
+declare n int;
+begin
+  select count(*) into n from catalog_products where id = 'tummy-butter';
+  if n <> 1 then raise exception 'visitor should see sample products by their stable id'; end if;
+  begin
+    select count(*) into n from private.sync_secrets;
+    raise exception 'visitor must not read sync secrets';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
 \echo 'All database tests passed.'

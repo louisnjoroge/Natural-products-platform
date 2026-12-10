@@ -129,3 +129,34 @@ from (values
 ) as v(maker, kind, name, address, area, lat, lng, hours)
 join makers m on m.slug = v.maker
 join areas a on a.name = v.area;
+
+-- Stable ids for the sample products (used in links: /p/<id>)
+update products p set public_id = v.pid
+from (values
+  ('Goat Milk & Honey Bar', 'goat-milk-honey-bar'), ('Lavender Body Butter', 'lavender-body-butter'),
+  ('Tea Tree Sulphate-free Shampoo', 'tea-tree-shampoo'), ('Whipped Goat Milk & Shea Soap', 'goat-milk-shea-soap'),
+  ('Charcoal & Tea Tree Bar', 'charcoal-tea-tree-bar'), ('Hibiscus Tea, 100 g', 'hibiscus-tea'),
+  ('Aloe & Peppermint Scalp Mist', 'aloe-peppermint-mist'), ('Rosemary & Clove Scalp Oil', 'rosemary-clove-oil'),
+  ('Whipped Tummy Butter', 'tummy-butter'), ('Beeswax Lip Balm', 'beeswax-lip-balm'), ('Baobab Body Oil', 'baobab-body-oil')
+) as v(name, pid)
+where p.name = v.name;
+update products set price_max_kes = 2800, sizes = '{212ml,330ml}' where public_id = 'tummy-butter';
+
+-- Makers synced from their own websites (listed for testing with their OK).
+insert into makers (slug, business_name, tagline, area_id, approx_lat, approx_lng, whatsapp, instagram, website_url,
+                    brand_color, status, plan, delivers_countrywide, terms_accepted_at, synced_from, test_listing)
+select v.slug, v.name, v.tagline, a.id, v.lat, v.lng, v.wa, v.ig, v.web, v.color, 'active', 'listing', true, now(), v.site, true
+from (values
+  ('mugzies-naturals', 'Mugzie''s Naturals', 'Rooted in ancestral wisdom, made for you.', 'Nakuru', -0.3, 36.075, '254722283289', 'mugziesnaturals', 'https://mugziesnaturals.co.ke', '#7A4E2D', 'mugziesnaturals.co.ke'),
+  ('liafro', 'Liafro', 'Handcrafted in small batches in Nairobi.', 'Kilimani', -1.2925, 36.7875, '254727412877', 'liafroproducts', 'https://liafro.com', '#A4652A', 'liafro.com')
+) as v(slug, name, tagline, area, lat, lng, wa, ig, web, color, site)
+join areas a on a.name = v.area;
+
+insert into maker_locations (maker_id, kind, name, address, area_id, lat, lng, hours)
+select m.id, 'shop', v.name, v.address, a.id, v.lat, v.lng, null
+from (values
+  ('Liafro pop-up · Village Market', 'Village Market, Ground Floor, Old Wing', 'Gigiri', -1.2297, 36.8045),
+  ('Liafro pop-up · Yaya Centre', 'Yaya Centre, 2nd Floor', 'Kilimani', -1.2925, 36.7875)
+) as v(name, address, area, lat, lng)
+join makers m on m.slug = 'liafro'
+join areas a on a.name = v.area;

@@ -1,0 +1,87 @@
+// Tiny Supabase client for server code: plain HTTPS calls to the database's web API.
+// Uses only the PUBLIC (publishable) key; row-level security in the database decides what it may
+// read. The key goes in the `apikey` header only (new Supabase keys must not be sent as a Bearer token).
+import type { Availability, Product } from "./types";
+
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+export function dbConfigured(): boolean {
+  return Boolean(URL_ && KEY);
+}
+
+async function call<T>(path: string, init: { method: "GET" | "POST"; body?: string }): Promise<T> {
+  const res = await fetch(`${URL_}/rest/v1/${path}`, {
+    method: init.method,
+    body: init.body,
+    headers: { apikey: KEY!, "Content-Type": "application/json", Accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`database ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()) as T;
+}
+
+/** GET from a table or view, e.g. dbSelect("catalog_products?select=*"). */
+export const dbSelect = <T>(path: string) => call<T>(path, { method: "GET" });
+/** Call a database function, e.g. dbRpc("sync_maker_products", {...}). */
+export const dbRpc = <T>(fn: string, args: Record<string, unknown>) =>
+  call<T>(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
+
+/** One row of the catalog_products view. */
+export interface CatalogRow {
+  id: string;
+  maker_slug: string;
+  category: string;
+  name: string;
+  description: string;
+  how_to_use: string;
+  ingredients: string;
+  free_from: string[] | null;
+  price_kes: number | string;
+  price_max_kes: number | string | null;
+  sizes: string[] | null;
+  image_url: string | null;
+  source_url: string | null;
+  availability: Availability;
+  availability_confirmed_at: string;
+  concerns: string[] | null;
+}
+
+export function rowToProduct(r: CatalogRow): Product {
+  const max = r.price_max_kes == null ? undefined : Number(r.price_max_kes);
+  return {
+    id: r.id,
+    makerSlug: r.maker_slug,
+    category: r.category,
+    name: r.name,
+    description: r.description ?? "",
+    howToUse: r.how_to_use ?? "",
+    ingredients: r.ingredients ?? "",
+    freeFrom: r.free_from ?? [],
+    priceKes: Number(r.price_kes),
+    priceMaxKes: max,
+    sizes: r.sizes && r.sizes.length ? r.sizes : undefined,
+    imageUrl: r.image_url ?? undefined,
+    sourceUrl: r.source_url ?? undefined,
+    availability: r.availability,
+    availabilityConfirmedAt: r.availability_confirmed_at,
+    concerns: r.concerns ?? [],
+  };
+}
+
+/** Product read from a maker's website, in the shape the database's sync function expects. */
+export interface SyncItem {
+  externalId: string;
+  name: string;
+  category: string;
+  description?: string;
+  ingredients?: string;
+  priceKes: number;
+  priceMaxKes?: number;
+  sizes?: string[];
+  inStock: boolean;
+  imageUrl?: string;
+  url?: string;
+  concerns: string[];
+}
