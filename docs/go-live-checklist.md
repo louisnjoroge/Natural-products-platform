@@ -30,6 +30,7 @@ _Agreed 10 Dec 2026: **label now, separate at launch.**_
 - [ ] Vercel: paid plan if usage needs it.
 
 **Legal and trust**
+- [ ] Data protection: finish `docs/data-protection.md` (privacy notice, rights requests, processor terms, breach plan, ODPC registration check).
 - [ ] Lawyer review of the disclaimer and the maker agreement (`docs/disclaimer.md`).
 - [ ] Regulatory check on cosmetic wording (KEBS, Pharmacy and Poisons Board).
 
