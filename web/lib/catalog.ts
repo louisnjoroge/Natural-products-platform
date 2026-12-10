@@ -43,7 +43,7 @@ async function syncToDb(slug: string, site: string): Promise<boolean> {
   syncing.add(slug);
   lastAttempt.set(slug, Date.now());
   try {
-    const res = await importFromWebsite(site);
+    const res = await importFromWebsite(site, { timeoutMs: 25_000 }); // background: nobody is waiting
     if (!res.ok || res.products.length === 0) {
       // Never wipe a maker because their site was down; keep what we have and try later.
       console.error(`website sync skipped for ${slug}: ${res.ok ? "no products found" : `${res.reason} ${res.detail ?? ""}`}`);

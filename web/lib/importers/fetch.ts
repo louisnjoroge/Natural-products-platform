@@ -34,18 +34,18 @@ export function checkPublicUrl(input: string): URL | null {
   return new URL(url.origin);
 }
 
-async function getJson(url: URL, hops = 0): Promise<unknown | null> {
+async function getJson(url: URL, hops = 0, timeoutMs = TIMEOUT_MS): Promise<unknown | null> {
   if (hops > 3 || !checkPublicUrl(url.href)) return null;
   const res = await fetch(url, {
     redirect: "manual",
     headers: { accept: "application/json", "user-agent": "AsiliImporter/0.1 (+https://natural-products-platform.vercel.app/makers)" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (res.status >= 300 && res.status < 400) {
     const loc = res.headers.get("location");
     if (!loc) return null;
     const next = new URL(loc, url);
-    return checkPublicUrl(next.href) ? getJson(next, hops + 1) : null;
+    return checkPublicUrl(next.href) ? getJson(next, hops + 1, timeoutMs) : null;
   }
   if (!res.ok) return null;
   const type = res.headers.get("content-type") ?? "";
@@ -63,14 +63,15 @@ export type ImportResult =
   | { ok: true; platform: "woocommerce" | "shopify"; site: string; products: ImportReviewItem[] }
   | { ok: false; reason: "bad_url" | "unsupported" | "unreachable"; detail?: string };
 
-export async function importFromWebsite(input: string): Promise<ImportResult> {
+/** timeoutMs: per request. Background syncs can afford to wait longer than a maker watching the screen. */
+export async function importFromWebsite(input: string, { timeoutMs = TIMEOUT_MS }: { timeoutMs?: number } = {}): Promise<ImportResult> {
   const origin = checkPublicUrl(input);
   if (!origin) return { ok: false, reason: "bad_url" };
   try {
     // 1. WooCommerce
     const woo = [];
     for (let page = 1; page <= MAX_PAGES; page++) {
-      const data = await getJson(new URL(`/wp-json/wc/store/v1/products?per_page=100&page=${page}`, origin));
+      const data = await getJson(new URL(`/wp-json/wc/store/v1/products?per_page=100&page=${page}`, origin), 0, timeoutMs);
       const mapped = mapWooProducts(data);
       if (!mapped.length) break;
       woo.push(...mapped);
@@ -79,7 +80,7 @@ export async function importFromWebsite(input: string): Promise<ImportResult> {
     if (woo.length) return { ok: true, platform: "woocommerce", site: origin.host, products: toReviewItems(woo) };
 
     // 2. Shopify
-    const shop = mapShopifyProducts(await getJson(new URL("/products.json?limit=250", origin)), origin.origin);
+    const shop = mapShopifyProducts(await getJson(new URL("/products.json?limit=250", origin), 0, timeoutMs), origin.origin);
     if (shop.length) return { ok: true, platform: "shopify", site: origin.host, products: toReviewItems(shop) };
 
     return { ok: false, reason: "unsupported" };

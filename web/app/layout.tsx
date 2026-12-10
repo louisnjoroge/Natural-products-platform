@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+// Pages may keep working for up to a minute after they're sent (background website syncs).
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: { default: "Asili — natural, handmade, near you", template: "%s · Asili" },
   description: "Find natural products from local makers in Kenya. Search by product or by what's bothering you.",
