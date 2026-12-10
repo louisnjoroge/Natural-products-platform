@@ -7,6 +7,8 @@ import { importFromWebsite } from "./importers/fetch";
 import { CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
 import { circleCover, effectiveAvailability, searchProducts } from "./search";
 import type { Area, Product } from "./types";
+import { pickFeatured, nairobiDay } from "./featured";
+import { featuredConcernOrder, getWeather } from "./weather";
 
 const TTL_MS = 60 * 60 * 1000;
 const cache = new Map<string, { at: number; products: Product[] }>();
@@ -74,4 +76,18 @@ export async function searchInMaker(q: string, makerSlug: string, area: Area) {
 }
 export async function getCircleCover(product: Product, area: Area) {
   return circleCover(product, await getShownProducts(), getMakers(), CIRCLES, area);
+}
+
+/** "Popular now" for the buyer's town: weather-led concern, one pick per maker, rotating daily. */
+export async function getFeatured(area: Area) {
+  const [products, weather] = await Promise.all([getShownProducts(), getWeather(area.lat, area.lng)]);
+  const now = new Date();
+  return pickFeatured({
+    order: featuredConcernOrder(weather, area.name, now),
+    concerns: CONCERNS,
+    products,
+    makers: getMakers(),
+    area,
+    day: nairobiDay(now),
+  });
 }

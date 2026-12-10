@@ -3,6 +3,8 @@ import { DisclaimerFooter, Logo, SearchBox } from "@/components/ui";
 import { getArea, getAreas, getConcerns, getMakers, getShownCategories } from "@/lib/data";
 import { km } from "@/lib/format";
 import { distanceKm } from "@/lib/search";
+import { getFeatured } from "@/lib/catalog";
+import { FeaturedConcern } from "@/components/featured";
 
 export const metadata = { title: "Shop" };
 const FEATURED_CONCERNS = ["dry-itchy-scalp", "thinning-edges", "dark-spots", "very-dry-skin"];
@@ -10,7 +12,10 @@ const FEATURED_CONCERNS = ["dry-itchy-scalp", "thinning-edges", "dark-spots", "v
 export default async function Shop({ searchParams }: { searchParams: Promise<{ near?: string }> }) {
   const { near } = await searchParams;
   const area = getArea(near);
-  const concerns = getConcerns().filter((c) => FEATURED_CONCERNS.includes(c.slug));
+  const featured = await getFeatured(area);
+  // Today's weather-led concern comes first in the chips.
+  const chipSlugs = featured ? [featured.concern.slug, ...FEATURED_CONCERNS.filter((s) => s !== featured.concern.slug)].slice(0, 4) : FEATURED_CONCERNS;
+  const concerns = chipSlugs.map((s) => getConcerns().find((c) => c.slug === s)!).filter(Boolean);
   const makers = getMakers()
     .map((m) => ({ m, d: distanceKm(area.lat, area.lng, m.lat, m.lng) }))
     .sort((a, b) => a.d - b.d);
@@ -36,6 +41,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
 
       <h1 className="h1">What natural product are you looking for?</h1>
       <SearchBox area={area.name} />
+
+      {featured && <FeaturedConcern f={featured} areaName={area.name} />}
 
       <div className="stack">
         <span className="small muted">Start with what&apos;s bothering you</span>
