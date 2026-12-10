@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToBasket } from "@/components/basket";
 import { Pill, ResultRow } from "@/components/ui";
 import { getCircleCover, getMakerBySlug, getProduct } from "@/lib/catalog";
 import { DEFAULT_AREA, getConcerns } from "@/lib/data";
-import { kes, priceLabel, whatsappLink } from "@/lib/format";
+import { priceLabel } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,7 +21,6 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const out = p.availability === "out";
   const cover = out ? await getCircleCover(p, DEFAULT_AREA) : [];
   const concerns = getConcerns().filter((c) => p.concerns.includes(c.slug));
-  const wa = whatsappLink(m.whatsapp, `Hi ${m.businessName}, I'd like to order "${p.name}" (${kes(p.priceKes)}) that I found on Asili.`);
 
   return (
     <main className="page">
@@ -49,7 +49,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <strong>How to buy</strong>
           <p className="small muted">You buy directly from {m.businessName}. Asili never holds your money.</p>
           {m.tillNumber && <p className="small">M-Pesa Buy Goods Till: <strong>{m.tillNumber}</strong></p>}
-          {wa && <a className="btn primary block" href={wa} rel="noopener" target="_blank">Order on WhatsApp</a>}
+          {m.whatsapp && (
+            <AddToBasket
+              productId={p.id} name={p.name} priceKes={p.priceKes} priceMaxKes={p.priceMaxKes} sizes={p.sizes}
+              makerSlug={m.slug} makerName={m.businessName} whatsapp={m.whatsapp}
+            />
+          )}
           {p.sourceUrl && <a className="btn secondary block" href={p.sourceUrl} rel="noopener" target="_blank">Buy on their website</a>}
           {(m.locations ?? []).map((l) => (
             <p key={l.name} className="small"><strong>{l.kind === "shop" ? "Shop" : "Pickup"}:</strong> {l.name}, {l.address}{l.hours ? ` (${l.hours})` : ""}</p>

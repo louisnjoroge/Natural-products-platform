@@ -24,7 +24,7 @@ export default function StartShop() {
     if (!ready) return;
     if (!session) router.replace("/login?next=/sell/start");
     else if (shop) router.replace("/sell");
-    else setWhatsapp(session.phone);
+    else if (normalizeKenyanPhone(session.phone)) setWhatsapp(session.phone);
   }, [ready, session, shop, router]);
 
   if (!ready || !session || shop) return <main className="page"><p className="muted">Loading…</p></main>;
@@ -69,7 +69,7 @@ export default function StartShop() {
           </select>
           <span className="tiny" style={{ fontWeight: 400 }}>Buyers see your area, never your exact address.</span>
         </label>
-        <label className="field">WhatsApp number for orders<input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} /></label>
+        <label className="field">WhatsApp number for orders<input type="tel" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="0712 345 678" /></label>
         <fieldset className="stack" style={{ border: "none", margin: 0, padding: 0 }}>
           <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>What do you make?</legend>
           <div className="row wrap">
