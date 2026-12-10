@@ -373,6 +373,32 @@ const dbStore = {
   async addProduct(p: DemoProduct) {
     await dbStore.addProducts([p]);
   },
+  /** Save changes to one of my products (its concerns are rewritten to match). */
+  async updateProduct(p: DemoProduct) {
+    const r = await refs();
+    await rest(`products?id=eq.${p.id}`, {
+      method: "PATCH",
+      body: {
+        category_id: r.categories.get(p.category) ?? null, name: p.name, description: p.description || null,
+        ingredients: p.ingredients || null, free_from: p.freeFrom, price_kes: p.priceKes, price_max_kes: p.priceMaxKes ?? null,
+        sizes: p.sizes ?? [],
+        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: x.label.slice(0, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
+        availability: p.availability, availability_confirmed_at: new Date().toISOString(),
+      },
+    });
+    await rest(`product_concerns?product_id=eq.${p.id}`, { method: "DELETE" });
+    const tags = p.concerns.map((slug) => r.concerns.get(slug)).filter((c): c is number => c != null)
+      .map((concern_id) => ({ product_id: p.id, concern_id }));
+    if (tags.length) await rest("product_concerns", { method: "POST", body: tags });
+  },
+  /** Remove one of my products. If orders point at it, it's hidden instead (records are kept). */
+  async removeProduct(productId: string) {
+    try {
+      await rest(`products?id=eq.${productId}`, { method: "DELETE" });
+    } catch {
+      await rest(`products?id=eq.${productId}`, { method: "PATCH", body: { is_published: false } });
+    }
+  },
   async setAvailability(productId: string, availability: Availability) {
     await rest(`products?id=eq.${productId}`, { method: "PATCH", body: { availability, availability_confirmed_at: new Date().toISOString() } });
   },
@@ -427,6 +453,8 @@ const localStore = {
   setAvailability: async (id: string, a: Availability) => demo.setAvailability(id, a),
   confirmAll: async () => demo.confirmAll(),
   reset: async () => demo.reset(),
+  updateProduct: async (p: DemoProduct) => demo.updateProduct(p),
+  removeProduct: async (id: string) => demo.removeProduct(id),
   deleteAccount: async () => demo.reset(),
 };
 

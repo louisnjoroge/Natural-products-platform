@@ -79,6 +79,10 @@ export const demo = {
   saveProducts: (products: DemoProduct[]) => write(KEYS.products, products),
   addProduct: (p: DemoProduct) => write(KEYS.products, [...read<DemoProduct[]>(KEYS.products, []), p]),
   addProducts: (ps: DemoProduct[]) => write(KEYS.products, [...read<DemoProduct[]>(KEYS.products, []), ...ps]),
+  updateProduct: (p: DemoProduct) =>
+    write(KEYS.products, read<DemoProduct[]>(KEYS.products, []).map((x) => (x.id === p.id ? p : x))),
+  removeProduct: (id: string) =>
+    write(KEYS.products, read<DemoProduct[]>(KEYS.products, []).filter((x) => x.id !== id)),
   setAvailability: (id: string, availability: Availability) =>
     write(
       KEYS.products,

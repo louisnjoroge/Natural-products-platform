@@ -76,6 +76,9 @@ export default function MyShop() {
               <strong className="small">{p.name}</strong>
               <span className="small">{priceLabel(p)}</span>
             </div>
+            <Link href={`/sell/edit/${p.id}`} className="small" style={{ color: "var(--forest)", fontWeight: 600, alignSelf: "flex-start" }}>
+              Edit price, sizes or details →
+            </Link>
             <div role="group" aria-label={`Availability of ${p.name}`} className="row" style={{ background: "#f1f0eb", borderRadius: 10, padding: 3, gap: 2 }}>
               {STATES.map((s) => {
                 const active = p.availability === s;
