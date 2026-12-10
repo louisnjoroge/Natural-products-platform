@@ -6,7 +6,7 @@
 
 export interface Weather {
   tempC: number;        // now
-  humidity: number;     // relative humidity now, %
+  humidity: number;     // today's lowest relative humidity (afternoon), % — steady through the day
   maxC: number;         // today's high
   minC: number;         // today's low
   rainMm: number;       // rain over the last 3 days + today
@@ -33,7 +33,7 @@ export function concernsForWeather(w: Weather, place: string): Candidate[] {
 
   if (dry) {
     const s = 3 + (50 - w.humidity) / 10;
-    const why = `Dry air in ${place} today · humidity ${Math.round(w.humidity)}%`;
+    const why = `Dry air in ${place} today · humidity down to ${Math.round(w.humidity)}%`;
     c.push({ slug: "very-dry-skin", score: s, reason: why });
     c.push({ slug: "chapped-lips", score: s - 0.5, reason: why });
     c.push({ slug: "cracked-heels", score: s - 1, reason: why });
@@ -97,13 +97,13 @@ export function featuredConcernOrder(w: Weather | null, place: string, date: Dat
 
 interface OpenMeteo {
   current?: { temperature_2m?: number; relative_humidity_2m?: number };
-  daily?: { temperature_2m_max?: number[]; temperature_2m_min?: number[]; precipitation_sum?: number[]; uv_index_max?: number[] };
+  daily?: { temperature_2m_max?: number[]; temperature_2m_min?: number[]; precipitation_sum?: number[]; uv_index_max?: number[]; relative_humidity_2m_min?: number[] };
 }
 
 export function weatherUrl(lat: number, lng: number): string {
   return `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}`
     + "&current=temperature_2m,relative_humidity_2m"
-    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,uv_index_max"
+    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,uv_index_max,relative_humidity_2m_min"
     + "&past_days=3&forecast_days=1&timezone=Africa%2FNairobi";
 }
 
@@ -114,7 +114,7 @@ export function parseOpenMeteo(j: unknown): Weather | null {
   const today = n - 1; // past_days come first, today is last
   const w: Weather = {
     tempC: d.current.temperature_2m ?? NaN,
-    humidity: d.current.relative_humidity_2m ?? NaN,
+    humidity: d.daily!.relative_humidity_2m_min?.[today] ?? d.current.relative_humidity_2m ?? NaN,
     maxC: d.daily!.temperature_2m_max![today],
     minC: d.daily!.temperature_2m_min?.[today] ?? NaN,
     rainMm: (d.daily!.precipitation_sum ?? []).reduce((a, b) => a + (b ?? 0), 0),

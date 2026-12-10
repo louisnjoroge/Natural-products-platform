@@ -9,7 +9,7 @@ const base = { tempC: 24, humidity: 55, maxC: 26, minC: 14, rainMm: 5, uvMax: 8 
 test("dry air -> dry skin first, with a plain reason", () => {
   const c = concernsForWeather({ ...base, humidity: 30, rainMm: 0 }, "Nakuru");
   assert.equal(c[0].slug, "very-dry-skin");
-  assert.equal(c[0].reason, "Dry air in Nakuru today · humidity 30%");
+  assert.equal(c[0].reason, "Dry air in Nakuru today · humidity down to 30%");
   assert.ok(c.some((x) => x.slug === "chapped-lips"));
 });
 
@@ -45,6 +45,11 @@ test("Open-Meteo reading: today is the last day; rain adds up over past days", (
     daily: { temperature_2m_max: [26, 27, 28, 29], temperature_2m_min: [12, 13, 12, 11], precipitation_sum: [0, 1.5, 0, 0.5], uv_index_max: [11, 11, 12, 12.3] },
   })!;
   assert.deepEqual(w, { tempC: 27.1, humidity: 33, maxC: 29, minC: 11, rainMm: 2, uvMax: 12.3 });
+  const w2 = parseOpenMeteo({
+    current: { temperature_2m: 20, relative_humidity_2m: 80 },
+    daily: { temperature_2m_max: [27], temperature_2m_min: [13], precipitation_sum: [0], uv_index_max: [11], relative_humidity_2m_min: [28] },
+  })!;
+  assert.equal(w2.humidity, 28, "uses the day's lowest humidity, not the morning reading");
   assert.equal(parseOpenMeteo({}), null);
   assert.ok(weatherUrl(-1.29, 36.79).includes("past_days=3"));
 });
