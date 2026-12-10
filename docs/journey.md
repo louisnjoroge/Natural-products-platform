@@ -9,14 +9,15 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; its responsibility is the efficiency of the connection.
 
 ## Where we left off
-_Updated 9 Dec 2026_
+_Updated 10 Dec 2026_
 
 - **App online (test):** https://natural-products-platform.vercel.app
 - **Done (code):** buyer side (search by product or concern, storefronts, product pages); maker side in demo mode (phone login, sign-up, add product, stock, **website import**); towns outside Nairobi + "delivers countrywide"; suggest-only wording.
 - **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide; probably no pickup point — fine) and Liafro (Nairobi, pop-up shops at Village Market and Yaya Centre; shop hours still to get).
 - **Shown to buyers (for now):** body, face and hair care only; candles, teas, snacks, gift sets and accessories are listed but hidden.
 - **Database:** Supabase project live (Frankfurt, free plan); see docs/database.md.
-- **Next (code):** in-app orders with M-Pesa code confirmation (orders need their update rules first); choose an SMS provider; in-app orders with M-Pesa code confirmation.
+- **Next (code):** real login codes by WhatsApp (SMS as backup) once Meta's test number is set up; in-app orders with M-Pesa code confirmation (orders need their update rules first).
+- **Waiting on you:** create the Meta developer app (free test number) and start Meta business verification.
 - **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
 
