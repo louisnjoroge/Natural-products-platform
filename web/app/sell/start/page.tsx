@@ -2,9 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
-import { getAreas, getCategories, getMakers } from "@/lib/data";
-import { demo } from "@/lib/demo-store";
-import { makeSlug, normalizeKenyanPhone } from "@/lib/rules";
+import { getAreas, getCategories } from "@/lib/data";
+import { store } from "@/lib/maker-store";
+import { normalizeKenyanPhone } from "@/lib/rules";
 
 export default function StartShop() {
   const router = useRouter();
@@ -18,6 +18,7 @@ export default function StartShop() {
   const [countrywide, setCountrywide] = useState(false);
   const [terms, setTerms] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -37,17 +38,22 @@ export default function StartShop() {
       <form
         className="stack"
         style={{ gap: 14 }}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const wa = normalizeKenyanPhone(whatsapp);
           if (name.trim().length < 2) return setError("Add your business name.");
           if (!wa) return setError("Add a Kenyan WhatsApp number, e.g. 0712 345 678.");
           if (!makes.length) return setError("Choose at least one thing you make.");
           if (!terms) return setError("Please tick the last box to continue.");
-          const slug = makeSlug(name, getMakers().map((m) => m.slug));
-          const now = new Date().toISOString();
-          demo.saveShop({ slug, businessName: name.trim(), tagline: tagline.trim(), area, whatsapp: wa, makes, website: website.trim() || undefined, deliversCountrywide: countrywide, termsAcceptedAt: now, createdAt: now });
-          router.push("/sell");
+          setBusy(true);
+          setError("");
+          try {
+            await store.createShop({ businessName: name.trim(), tagline: tagline.trim(), area, whatsapp: wa, makes, website: website.trim() || undefined, deliversCountrywide: countrywide, termsAcceptedAt: new Date().toISOString() });
+            router.push("/sell");
+          } catch (err) {
+            setError((err as Error).message);
+            setBusy(false);
+          }
         }}
       >
         <label className="field">Business name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Vera's Botanicals" required /></label>
@@ -80,7 +86,7 @@ export default function StartShop() {
           <span>My shop page is mine: I&apos;m responsible for my products and what my page says.</span>
         </label>
         {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
-        <button className="btn primary block" type="submit">Create my shop</button>
+        <button className="btn primary block" type="submit" disabled={busy}>{busy ? "Creating…" : "Create my shop"}</button>
         <p className="tiny">You stay in control: only you can change your page, and buyers pay you directly.</p>
       </form>
     </main>

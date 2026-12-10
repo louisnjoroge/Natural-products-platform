@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
 import { getAreas } from "@/lib/data";
-import { demo } from "@/lib/demo-store";
+import { store } from "@/lib/maker-store";
 import type { MakerLocation } from "@/lib/types";
 
 const on = { background: "var(--forest)", color: "#fff", borderColor: "var(--forest)" };
@@ -29,7 +29,9 @@ export default function Locations() {
 
   if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
   const list = shop.locations ?? [];
-  const save = (locations: MakerLocation[]) => { demo.saveShop({ ...shop, locations }); refresh(); };
+  const save = async (locations: MakerLocation[]) => {
+    try { await store.saveLocations(locations); await refresh(); } catch (err) { setMsg((err as Error).message); }
+  };
 
   return (
     <main className="page">

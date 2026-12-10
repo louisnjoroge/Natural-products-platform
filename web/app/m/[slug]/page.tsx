@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DisclaimerFooter, LogoMark, Pill, ResultRow } from "@/components/ui";
-import { getMakerProducts, searchInMaker } from "@/lib/catalog";
-import { DEFAULT_AREA, getArea, getCirclePartners, getMaker } from "@/lib/data";
+import { getMakerBySlug, getMakerProducts, searchInMaker } from "@/lib/catalog";
+import { DEFAULT_AREA, getArea, getCirclePartners } from "@/lib/data";
 import { DirectionsMap } from "@/components/directions-map";
 import { priceLabel, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const m = getMaker(slug);
+  const m = await getMakerBySlug(slug);
   return { title: m ? m.businessName : "Shop not found" };
 }
 
@@ -16,7 +16,7 @@ export default async function Storefront({ params, searchParams }: { params: Pro
   const { slug } = await params;
   const { q = "", near } = await searchParams;
   const buyerArea = near ? getArea(near) : DEFAULT_AREA;
-  const m = getMaker(slug);
+  const m = await getMakerBySlug(slug);
   if (!m) notFound();
   const products = await getMakerProducts(m.slug);
   const partners = getCirclePartners(m.slug);
@@ -41,7 +41,9 @@ export default async function Storefront({ params, searchParams }: { params: Pro
         <div className="stack" style={{ gap: 4 }}>
           <h1 className="h1" style={{ fontSize: 24 }}>{m.businessName}</h1>
           <p className="small muted">{m.tagline}</p>
-          {m.testListing && <span className="pill ask" style={{ alignSelf: "flex-start" }}>Test listing</span>}
+          {m.dataOrigin === "sample"
+            ? <span className="pill ask" style={{ alignSelf: "flex-start" }}>Sample maker (made up for testing)</span>
+            : m.testListing && <span className="pill ask" style={{ alignSelf: "flex-start" }}>Test listing</span>}
           <p className="tiny">asili.co.ke/{m.slug} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}{m.verified ? " · Verified maker" : " · Not yet verified"}</p>
         </div>
         <div className="row wrap">

@@ -305,4 +305,95 @@ begin
 end $$;
 reset role;
 
+-- 20. Maker accounts: one shop each, protected fields set by the database, own data only.
+grant usage on schema public, extensions to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+insert into auth.users (id, raw_user_meta_data) values
+  ('11111111-1111-1111-1111-111111111111', '{"phone":"254712345678"}'),
+  ('22222222-2222-2222-2222-222222222222', '{"phone":"254798765432"}');
+do $$
+begin
+  if not exists (select 1 from profiles where id = '11111111-1111-1111-1111-111111111111' and phone_unverified = '254712345678') then
+    raise exception 'a profile should be created for each new account';
+  end if;
+  if exists (select 1 from makers where slug in ('veras-botanicals') and data_origin <> 'sample') then
+    raise exception 'demo makers should be labelled sample';
+  end if;
+  if exists (select 1 from makers where slug = 'liafro' and data_origin <> 'test') then
+    raise exception 'synced makers should be labelled test';
+  end if;
+end $$;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$
+declare m makers; n int; ok boolean := false; pid text;
+begin
+  insert into makers (business_name, area_id, approx_lat, approx_lng, whatsapp, terms_accepted_at,
+                      status, verified_at, data_origin, test_listing, plan, slug, owner_id)
+  values ('Test Soap Co', (select id from areas where name = 'Kilimani'), 0, 0, '254712345678', now(),
+          'suspended', now(), 'live', false, 'pro', 'hacked-slug', '22222222-2222-2222-2222-222222222222')
+  returning * into m;
+  if m.status <> 'active' or m.verified_at is not null or m.data_origin <> 'test' or not m.test_listing
+     or m.plan <> 'listing' or m.slug <> 'test-soap-co' or m.owner_id <> '11111111-1111-1111-1111-111111111111' then
+    raise exception 'protected fields must be set by the database (got %)', row_to_json(m);
+  end if;
+  if abs(m.approx_lat - (-1.2895)) > 0.01 then raise exception 'approximate point should be near the area centre'; end if;
+
+  begin
+    insert into makers (business_name, area_id, approx_lat, approx_lng, terms_accepted_at)
+    values ('Second Shop', (select id from areas where name = 'Kilimani'), 0, 0, now());
+  exception when unique_violation then ok := true;
+  end;
+  if not ok then raise exception 'one shop per maker'; end if;
+
+  insert into products (maker_id, category_id, name, price_kes, availability, is_published, public_id, source)
+  values (m.id, (select id from categories where slug = 'soaps'), 'Oat Soap', 400, 'available', true, 'hack', 'website')
+  returning public_id into pid;
+  if pid not like 'test-soap-co-%' then raise exception 'product link id should be set by the database, got %', pid; end if;
+  select count(*) into n from catalog_products where id = pid;
+  if n <> 1 then raise exception 'new maker product should be visible to buyers'; end if;
+  select count(*) into n from catalog_makers where slug = 'test-soap-co' and data_origin = 'test' and test_listing;
+  if n <> 1 then raise exception 'new maker should appear, labelled test'; end if;
+
+  update makers set status = 'suspended', verified_at = now(), tagline = 'Gentle oat soaps' where id = m.id;
+  select * into m from makers where id = m.id;
+  if m.status <> 'active' or m.verified_at is not null or m.tagline <> 'Gentle oat soaps' then
+    raise exception 'maker may edit their tagline but not protected fields';
+  end if;
+
+  update makers set tagline = 'hacked' where slug = 'veras-botanicals';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'must not edit another maker'; end if;
+  delete from makers where slug = 'veras-botanicals';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'must not delete another maker'; end if;
+end $$;
+
+-- A second account cannot touch the first maker's products.
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$
+declare n int;
+begin
+  update products set price_kes = 1 where name = 'Oat Soap';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'another account must not edit my products'; end if;
+end $$;
+
+-- The owner can delete their test shop ("Start over"); products go with it.
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$
+declare n int;
+begin
+  delete from makers where slug = 'test-soap-co';
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'owner should be able to delete their test shop'; end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if exists (select 1 from products where name = 'Oat Soap') then raise exception 'products should go with the shop'; end if;
+end $$;
+
 \echo 'All database tests passed.'

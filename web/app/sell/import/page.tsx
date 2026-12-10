@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
 import { Pill } from "@/components/ui";
 import { getCategories, getConcerns } from "@/lib/data";
-import { demo, newId } from "@/lib/demo-store";
+import { newId } from "@/lib/demo-store";
+import { store } from "@/lib/maker-store";
 import { priceLabel } from "@/lib/format";
 import type { ImportReviewItem } from "@/lib/importers/core";
 
@@ -59,9 +60,12 @@ export default function ImportFromWebsite() {
     }
   }
 
-  function addToShop() {
+  async function addToShop() {
     const now = new Date().toISOString();
-    demo.addProducts(
+    setBusy(true);
+    setError("");
+    try {
+    await store.addProducts(
       chosen.map((p) => ({
         id: newId(),
         name: p.name,
@@ -81,6 +85,10 @@ export default function ImportFromWebsite() {
       })),
     );
     router.push("/sell");
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
   }
 
   return (

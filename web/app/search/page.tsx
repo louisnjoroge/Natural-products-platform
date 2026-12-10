@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ResultsMap, type MapPin } from "@/components/results-map";
 import { ResultRow, SearchBox } from "@/components/ui";
-import { getCategoryProducts, search } from "@/lib/catalog";
-import { getArea, getMakers, getShownCategories } from "@/lib/data";
+import { getAllMakers, getCategoryProducts, search } from "@/lib/catalog";
+import { getArea, getShownCategories } from "@/lib/data";
 import { km, priceLabel } from "@/lib/format";
 import { makerDistance } from "@/lib/search";
 import type { SearchResult } from "@/lib/types";
@@ -18,7 +18,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   let results: SearchResult[] = [];
   let concerns: { name: string; seeDoctorNote: boolean }[] = [];
   if (cat && !q) {
-    const makers = new Map(getMakers().map((m) => [m.slug, m]));
+    const makers = new Map((await getAllMakers()).map((m) => [m.slug, m]));
     results = (await getCategoryProducts(cat.slug))
       .filter((p) => p.availability !== "out")
       .map((p) => {
@@ -49,7 +49,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const nearby = results.filter((r) => !r.farButDelivers);
   const farAway = results.filter((r) => r.farButDelivers);
   const makersNearby = !heading
-    ? getMakers()
+    ? (await getAllMakers())
         .map((m) => ({ m, d: makerDistance(m, area.lat, area.lng).km }))
         .filter(({ d }) => d <= 15)
         .sort((a, b) => a.d - b.d)

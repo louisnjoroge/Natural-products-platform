@@ -1,7 +1,7 @@
 // Tiny Supabase client for server code: plain HTTPS calls to the database's web API.
 // Uses only the PUBLIC (publishable) key; row-level security in the database decides what it may
 // read. The key goes in the `apikey` header only (new Supabase keys must not be sent as a Bearer token).
-import type { Availability, Product } from "./types";
+import type { Availability, Maker, MakerLocation, Product } from "./types";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -67,6 +67,26 @@ export function rowToProduct(r: CatalogRow): Product {
     availability: r.availability,
     availabilityConfirmedAt: r.availability_confirmed_at,
     concerns: r.concerns ?? [],
+  };
+}
+
+/** One row of the catalog_makers view. */
+export interface MakerRow {
+  slug: string; business_name: string; tagline: string; area: string; lat: number; lng: number;
+  whatsapp: string | null; instagram: string | null; website_url: string | null; brand_color: string;
+  till_number: string | null; verified: boolean; plan: "listing" | "pro"; delivers_countrywide: boolean;
+  synced_from: string | null; test_listing: boolean; data_origin: "sample" | "test" | "live";
+  locations: (Omit<MakerLocation, "hours"> & { hours: string | null })[] | null;
+}
+
+export function rowToMaker(r: MakerRow): Maker {
+  return {
+    slug: r.slug, businessName: r.business_name, tagline: r.tagline, area: r.area, lat: r.lat, lng: r.lng,
+    whatsapp: r.whatsapp ?? undefined, instagram: r.instagram ?? undefined, websiteUrl: r.website_url ?? undefined,
+    brandColor: r.brand_color, tillNumber: r.till_number ?? undefined, verified: r.verified, plan: r.plan,
+    deliversCountrywide: r.delivers_countrywide, syncedFrom: r.synced_from ?? undefined, testListing: r.test_listing,
+    dataOrigin: r.data_origin,
+    locations: (r.locations ?? []).map((l) => ({ ...l, hours: l.hours ?? undefined })),
   };
 }
 

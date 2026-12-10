@@ -1,28 +1,46 @@
 "use client";
-import { useEffect, useState } from "react";
-import { demo, type DemoProduct, type DemoSession, type DemoShop } from "@/lib/demo-store";
+import { useCallback, useEffect, useState } from "react";
+import { store, storeMode, type MakerProduct, type MakerSession, type MakerShop } from "@/lib/maker-store";
 
 export function DemoBanner() {
+  if (storeMode === "local") {
+    return (
+      <div className="note sand small" role="note">
+        <strong>Demo mode.</strong> Your login code is shown on screen and everything is saved only on this phone.
+      </div>
+    );
+  }
   return (
     <div className="note sand small" role="note">
-      <strong>Demo mode.</strong> Your login code is shown on screen and everything is saved only on this phone. Real
-      accounts and SMS codes come when the database is connected.
+      <strong>Test version.</strong> Your shop is saved and buyers can see it, marked &ldquo;Test listing&rdquo;. The login code is
+      shown on screen until SMS codes are switched on. Log in again on this same phone to get back to your shop.
     </div>
   );
 }
 
-/** Reads demo data after the page loads (it lives in this phone's browser). */
+/** Loads the signed-in maker's account, shop and products. */
 export function useDemo() {
   const [ready, setReady] = useState(false);
-  const [session, setSession] = useState<DemoSession | null>(null);
-  const [shop, setShop] = useState<DemoShop | null>(null);
-  const [products, setProducts] = useState<DemoProduct[]>([]);
-  const refresh = () => {
-    setSession(demo.getSession());
-    setShop(demo.getShop());
-    setProducts(demo.getProducts());
-    setReady(true);
-  };
-  useEffect(refresh, []);
-  return { ready, session, shop, products, refresh };
+  const [session, setSession] = useState<MakerSession | null>(null);
+  const [shop, setShop] = useState<MakerShop | null>(null);
+  const [products, setProducts] = useState<MakerProduct[]>([]);
+  const [error, setError] = useState("");
+  const refresh = useCallback(async () => {
+    try {
+      const s = await store.getSession();
+      setSession(s);
+      const sh = s ? await store.getShop() : null;
+      setShop(sh);
+      setProducts(sh ? await store.getProducts() : []);
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setReady(true);
+    }
+  }, []);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  return { ready, session, shop, products, refresh, error };
 }

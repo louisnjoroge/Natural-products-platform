@@ -160,3 +160,7 @@ from (values
 ) as v(name, address, area, lat, lng)
 join makers m on m.slug = 'liafro'
 join areas a on a.name = v.area;
+
+-- Labels: the made-up demo makers are "sample"; Mugzie's and Liafro are "test" (real, testing with us).
+update makers set data_origin = 'sample' where synced_from is null and owner_id is null;
+update makers set data_origin = 'test' where synced_from is not null;

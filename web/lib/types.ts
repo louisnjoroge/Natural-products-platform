@@ -58,6 +58,8 @@ export interface Maker {
   syncedFrom?: string;
   /** Listed for testing with the maker's OK; labelled in the app. */
   testListing?: boolean;
+  /** sample = made-up demo maker; test = real business testing with us; live = after launch. */
+  dataOrigin?: "sample" | "test" | "live";
 }
 
 export interface Product {

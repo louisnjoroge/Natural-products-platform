@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pill, ResultRow } from "@/components/ui";
-import { getCircleCover, getProduct } from "@/lib/catalog";
-import { DEFAULT_AREA, getConcerns, getMaker } from "@/lib/data";
+import { getCircleCover, getMakerBySlug, getProduct } from "@/lib/catalog";
+import { DEFAULT_AREA, getConcerns } from "@/lib/data";
 import { kes, priceLabel, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -15,7 +15,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const p = await getProduct(id);
   if (!p) notFound();
-  const m = getMaker(p.makerSlug)!;
+  const m = await getMakerBySlug(p.makerSlug);
+  if (!m) notFound();
   const out = p.availability === "out";
   const cover = out ? await getCircleCover(p, DEFAULT_AREA) : [];
   const concerns = getConcerns().filter((c) => p.concerns.includes(c.slug));

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
 import { Logo } from "@/components/ui";
-import { demo } from "@/lib/demo-store";
+import { store, storeMode } from "@/lib/maker-store";
 import { AVAILABILITY_LABEL, priceLabel } from "@/lib/format";
 import { effectiveAvailability } from "@/lib/search";
 import type { Availability } from "@/lib/types";
@@ -14,7 +14,7 @@ const COLORS: Record<string, string> = { available: "var(--forest)", low: "var(-
 
 export default function MyShop() {
   const router = useRouter();
-  const { ready, session, shop, products, refresh } = useDemo();
+  const { ready, session, shop, products, refresh, error } = useDemo();
 
   useEffect(() => {
     if (!ready) return;
@@ -30,13 +30,14 @@ export default function MyShop() {
     <main className="page">
       <div className="row between">
         <Logo />
-        <button className="btn secondary" style={{ minHeight: 36, padding: "0 12px", fontSize: 13 }} onClick={() => { demo.signOut(); router.push("/"); }}>Log out</button>
+        <button className="btn secondary" style={{ minHeight: 36, padding: "0 12px", fontSize: 13 }} onClick={async () => { await store.signOut(); router.push("/"); }}>Log out</button>
       </div>
       <div className="stack" style={{ gap: 4 }}>
         <span className="tiny">{shop.area} · {session.phone}</span>
         <h1 className="h1" style={{ fontSize: 26 }}>{shop.businessName}</h1>
       </div>
       <DemoBanner />
+      {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
 
       <div className="card stack" style={{ border: "1.5px solid var(--forest)" }}>
         <span className="tiny">Your shop link</span>
@@ -55,7 +56,7 @@ export default function MyShop() {
 
       <div className="grid2">
         <Link href="/sell/add" className="btn primary">Add a product</Link>
-        <button className="btn secondary" onClick={() => { demo.confirmAll(); refresh(); }} disabled={!products.length}>Nothing changed</button>
+        <button className="btn secondary" onClick={async () => { await store.confirmAll(); await refresh(); }} disabled={!products.length}>Nothing changed</button>
       </div>
 
       {stale > 0 && (
@@ -77,7 +78,7 @@ export default function MyShop() {
               {STATES.map((s) => {
                 const active = p.availability === s;
                 return (
-                  <button key={s} aria-pressed={active} onClick={() => { demo.setAvailability(p.id, s); refresh(); }}
+                  <button key={s} aria-pressed={active} onClick={async () => { await store.setAvailability(p.id, s); await refresh(); }}
                     style={{ flex: 1, height: 38, border: "none", borderRadius: 8, font: `${active ? 600 : 500} 13px var(--body)`, background: active ? COLORS[s] : "transparent", color: active ? "#fff" : "var(--muted)" }}>
                     {AVAILABILITY_LABEL[s]}
                   </button>
@@ -88,8 +89,8 @@ export default function MyShop() {
         ))}
       </div>
 
-      <button className="btn secondary block" onClick={() => { if (window.confirm("Delete your demo shop and products from this phone?")) { demo.reset(); router.push("/"); } }}>
-        Start the demo over
+      <button className="btn secondary block" onClick={async () => { if (window.confirm(storeMode === "db" ? "Delete your test shop, its products and pickup points? This can't be undone." : "Delete your demo shop and products from this phone?")) { await store.reset(); router.push("/"); } }}>
+        {storeMode === "db" ? "Delete my test shop" : "Start the demo over"}
       </button>
     </main>
   );

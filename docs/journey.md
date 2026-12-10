@@ -16,7 +16,7 @@ _Updated 9 Dec 2026_
 - **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide; probably no pickup point — fine) and Liafro (Nairobi, pop-up shops at Village Market and Yaya Centre; shop hours still to get).
 - **Shown to buyers (for now):** body, face and hair care only; candles, teas, snacks, gift sets and accessories are listed but hidden.
 - **Database:** Supabase project live (Frankfurt, free plan); see docs/database.md.
-- **Next (code):** switch the app to the database so makers and products are real and visible to buyers; in-app orders with M-Pesa code confirmation.
+- **Next (code):** in-app orders with M-Pesa code confirmation (orders need their update rules first); choose an SMS provider; in-app orders with M-Pesa code confirmation.
 - **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
 
@@ -24,6 +24,8 @@ _Updated 9 Dec 2026_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 10 Dec | Mark all test data; plan for go-live | **Adopted: label now, separate at launch.** Every maker labelled sample / test / live (buyers see "Sample maker" or "Test listing"); today's Supabase project is the test database; production starts empty at launch; real makers move across only with written agreement; test sign-ups deleted, never copied. Checklist: docs/go-live-checklist.md |
+| 10 Dec | Switch the app to the database, step 2: makers + sign-up | **Built** — buyer pages read makers from the database; makers sign in (anonymous session per phone while testing, upgrades to verified SMS login later), create one shop, add products, import from their website, set stock and pickup points — saved for real and visible to buyers as Test listings. Database guards protected fields; 20 database checks pass. Needs: "Allow anonymous sign-ins" switched on in Supabase |
 | 10 Dec | Switch the app to the database, step 1 (and fix slow maker pages) | **Done** — products now load from Supabase; Mugzie's and Liafro are stored in the database and refreshed from their websites in the background at most hourly (buyers never wait); protected sync door (token in Vercel, only its fingerprint in the database); stable product links kept. Liafro's site was slow to answer from the new server, so background reads now wait up to 25s and retry every 15 min if a site fails; pages never wait. Next: makers' details + real sign-up and adding products |
 | 10 Dec | Set up Supabase on the free plan | **Done (database live, app not yet switched)** — project "asili" in Frankfurt; design, shown categories and sample data loaded; security advisor issues fixed (buyer view checks the asker's permissions, Circles helper made private, search add-on moved, functions pinned) → **0 issues**; real-visitor checks pass; public address and key added to Vercel; app server moved to Frankfurt. Next: switch the app to read and write the database |
 | 10 Dec | Fairness for featured picks + refinements | **Done** — honest label ("Good for today's weather" / "Suits the season"; "Popular now" only once real search data feeds it), photo required, equal turns in a fixed queue (just-shown maker waits; all makers within a few days; new makers join the queue), products within each maker also rotate. Paid "Sponsored" slot parked as an open question |

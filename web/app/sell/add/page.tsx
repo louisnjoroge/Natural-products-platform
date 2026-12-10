@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
 import { getCategories, getConcerns } from "@/lib/data";
-import { demo, newId } from "@/lib/demo-store";
+import { newId } from "@/lib/demo-store";
+import { store } from "@/lib/maker-store";
 import { AVAILABILITY_LABEL } from "@/lib/format";
 import { findHealthClaims, suggestWording } from "@/lib/rules";
 import type { Availability } from "@/lib/types";
@@ -25,6 +26,7 @@ export default function AddProduct() {
   const [concerns, setConcerns] = useState<string[]>([]);
   const [availability, setAvailability] = useState<Availability>("available");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -48,14 +50,21 @@ export default function AddProduct() {
       <form
         className="stack"
         style={{ gap: 14 }}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const kes = Number(price.replace(/[^\d.]/g, ""));
           if (name.trim().length < 2) return setError("Add the product name.");
           if (!kes || kes < 0) return setError("Add a price in KES.");
           const now = new Date().toISOString();
-          demo.addProduct({ id: newId(), name: name.trim(), category, priceKes: kes, description: description.trim(), ingredients: ingredients.trim(), freeFrom, concerns, availability, availabilityConfirmedAt: now, source: "manual" });
-          router.push("/sell");
+          setBusy(true);
+          setError("");
+          try {
+            await store.addProduct({ id: newId(), name: name.trim(), category, priceKes: kes, description: description.trim(), ingredients: ingredients.trim(), freeFrom, concerns, availability, availabilityConfirmedAt: now, source: "manual" });
+            router.push("/sell");
+          } catch (err) {
+            setError((err as Error).message);
+            setBusy(false);
+          }
         }}
       >
         <label className="field">Product name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rosemary & Clove Hair Oil" required /></label>
@@ -93,7 +102,7 @@ export default function AddProduct() {
           <div className="row">{STATES.map((s) => <button key={s} type="button" className="chip" aria-pressed={availability === s} onClick={() => setAvailability(s)} style={availability === s ? on : undefined}>{AVAILABILITY_LABEL[s]}</button>)}</div>
         </fieldset>
         {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
-        <button className="btn primary block" type="submit">Save product</button>
+        <button className="btn primary block" type="submit" disabled={busy}>{busy ? "Saving…" : "Save product"}</button>
       </form>
     </main>
   );

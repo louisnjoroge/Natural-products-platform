@@ -1,0 +1,37 @@
+# Go-live checklist
+
+_Agreed 10 Dec 2026: **label now, separate at launch.**_
+
+## How test data is kept apart
+- Every maker is labelled **sample** (made-up demo makers), **test** (real businesses testing with us, and anyone who
+  signs up during testing) or **live** (after launch). Products, pickup points and orders belong to a maker, so they
+  carry the same label.
+- Buyers see "Sample maker (made up for testing)" or "Test listing" on these shops.
+- Today's Supabase project (`asili`, Frankfurt) is the **test database**. At go-live we create a **new, empty
+  production project**. Nothing moves across automatically.
+
+## Before launch
+**Data and people**
+- [ ] Create the production Supabase project (paid plan: daily backups) and apply all migrations from `supabase/migrations/`. Do **not** load `seed.sql`.
+- [ ] Move real makers across one by one, each with **written agreement** to be listed (Mugzie's, Liafro if they agree).
+- [ ] Delete test sign-ups (phone numbers, names) from the test database; never copy them to production (Kenya Data Protection Act).
+- [ ] Tell testers clearly that the test version is a test (shown on maker screens already).
+
+**Accounts and keys**
+- [ ] Choose an SMS provider and switch on real phone login; remove the on-screen test code (`DEMO_CODE`) and turn off anonymous sign-ins.
+- [ ] Point Vercel's production settings at the production database (new address and publishable key).
+- [ ] Make a new website-sync token for production (`ASILI_SYNC_TOKEN`); never reuse the test one.
+- [ ] Keep the test database for test versions of the app (Vercel preview deployments).
+
+**Paid services**
+- [ ] Weather: Open-Meteo paid plan (the free plan is non-commercial only).
+- [ ] Directions: paid or self-run routing instead of the free public server.
+- [ ] Vercel: paid plan if usage needs it.
+
+**Legal and trust**
+- [ ] Lawyer review of the disclaimer and the maker agreement (`docs/disclaimer.md`).
+- [ ] Regulatory check on cosmetic wording (KEBS, Pharmacy and Poisons Board).
+
+**Switch on**
+- [ ] Allow search engines (remove `noindex` and the `robots.ts` block).
+- [ ] Final run of all checks; open the live site on a budget Android phone.

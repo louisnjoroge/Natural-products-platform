@@ -8,11 +8,11 @@
 import { after } from "next/server";
 import { CONNECTED_MAKERS } from "./connected-makers";
 import { getMakers, isShownCategory } from "./data";
-import { dbConfigured, dbRpc, dbSelect, rowToProduct, type CatalogRow, type SyncItem } from "./db";
+import { dbConfigured, dbRpc, dbSelect, rowToMaker, rowToProduct, type CatalogRow, type MakerRow, type SyncItem } from "./db";
 import { importFromWebsite } from "./importers/fetch";
 import { CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
 import { circleCover, effectiveAvailability, searchProducts } from "./search";
-import type { Area, Product } from "./types";
+import type { Area, Maker, Product } from "./types";
 import { nairobiDayIndex, pickFeatured } from "./featured";
 import { featuredConcernOrder, getWeather } from "./weather";
 
@@ -124,6 +124,30 @@ async function getAllProductsWithoutDb(): Promise<Product[]> {
   return [...PRODUCTS, ...synced.flat()];
 }
 
+// ---------------------------------------------------------------------------------------------
+// Makers: from the database (so makers who sign up appear to buyers), else built-in data.
+
+let makersCache: { at: number; makers: Maker[] } | null = null;
+
+export async function getAllMakers(): Promise<Maker[]> {
+  if (dbConfigured()) {
+    try {
+      if (makersCache && Date.now() - makersCache.at < DB_CACHE_MS) return makersCache.makers;
+      const rows = await dbSelect<MakerRow[]>("catalog_makers?select=*");
+      const makers = rows.map(rowToMaker);
+      makersCache = { at: Date.now(), makers };
+      return makers;
+    } catch (e) {
+      console.error("database unavailable for makers, using built-in data:", (e as Error).message);
+    }
+  }
+  return getMakers();
+}
+
+export async function getMakerBySlug(slug: string): Promise<Maker | undefined> {
+  return (await getAllMakers()).find((m) => m.slug === slug);
+}
+
 export async function getAllProducts(): Promise<Product[]> {
   if (dbConfigured()) {
     try {
@@ -153,14 +177,14 @@ export async function getCategoryProducts(category: string) {
   return (await getShownProducts()).filter((p) => p.category === category).map(live);
 }
 export async function search(q: string, area: Area) {
-  return searchProducts(q, await getShownProducts(), getMakers(), CONCERNS, { lat: area.lat, lng: area.lng });
+  return searchProducts(q, await getShownProducts(), await getAllMakers(), CONCERNS, { lat: area.lat, lng: area.lng });
 }
 export async function searchInMaker(q: string, makerSlug: string, area: Area) {
   const products = (await getShownProducts()).filter((p) => p.makerSlug === makerSlug);
-  return searchProducts(q, products, getMakers(), CONCERNS, { lat: area.lat, lng: area.lng, radiusKm: 100_000 });
+  return searchProducts(q, products, await getAllMakers(), CONCERNS, { lat: area.lat, lng: area.lng, radiusKm: 100_000 });
 }
 export async function getCircleCover(product: Product, area: Area) {
-  return circleCover(product, await getShownProducts(), getMakers(), CIRCLES, area);
+  return circleCover(product, await getShownProducts(), await getAllMakers(), CIRCLES, area);
 }
 
 /** Featured problem for the buyer's town: weather-led concern, one pick per maker, fair daily turns. */
@@ -171,7 +195,7 @@ export async function getFeatured(area: Area) {
     order: featuredConcernOrder(weather, area.name, now),
     concerns: CONCERNS,
     products,
-    makers: getMakers(),
+    makers: await getAllMakers(),
     area,
     dayIndex: nairobiDayIndex(now),
   });
