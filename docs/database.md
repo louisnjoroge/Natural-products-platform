@@ -31,7 +31,8 @@
 - **Accepted advisor notes:** `sync_maker_products` is callable over the API by design (refuses without the token);
   `private.sync_secrets` has no access policies by design (nobody reads it).
 - **Dashboard settings (Authentication → Sign In / Providers → Phone):** phone login on; Send SMS hook =
-  `public.asili_send_code` (Postgres function); test numbers and codes with an end date. "Allow anonymous sign-ins"
+  `public.asili_send_code` (Postgres function); test numbers and codes with an end date, written as `254` + number without the leading 0 + `=` + code, comma-separated
+  (e.g. `254700000101=123456`). "Allow anonymous sign-ins"
   can be switched off now that phone login works.
 
 ## Not yet
