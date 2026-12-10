@@ -92,10 +92,16 @@ export function parseOsrm(json: unknown, mode: TravelMode): Route | null {
   for (const s of r.legs?.[0]?.steps ?? []) {
     const text = stepText(s);
     const prev = steps[steps.length - 1];
-    // Skip repeated "Continue" on the same road (OSRM splits roads at name changes and junctions).
-    if (prev && text === prev.text) { prev.distanceM += s.distance ?? 0; continue; }
-    steps.push({ text, distanceM: Math.round(s.distance ?? 0) });
+    // "Leave the roundabout" just repeats the exit already given; repeated lines on the same
+    // road (OSRM splits roads at junctions) are merged too.
+    const t = s.maneuver?.type ?? "";
+    if (prev && (text === prev.text || t === "exit roundabout" || t === "exit rotary")) {
+      prev.distanceM += s.distance ?? 0;
+      continue;
+    }
+    steps.push({ text, distanceM: s.distance ?? 0 });
   }
+  for (const st of steps) st.distanceM = Math.round(st.distanceM);
   return { mode, distanceM: Math.round(r.distance), durationS: Math.round(r.duration), line, steps };
 }
 

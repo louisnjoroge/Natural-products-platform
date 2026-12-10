@@ -33,6 +33,8 @@ test("OSRM response becomes a route; repeated steps are merged", () => {
         { name: "Argwings Kodhek Road", distance: 500, maneuver: { type: "depart" } },
         { name: "Ngong Road", distance: 1200, maneuver: { type: "turn", modifier: "right" } },
         { name: "Ngong Road", distance: 300, maneuver: { type: "turn", modifier: "right" } },
+        { name: "Limuru Road", distance: 20.4, maneuver: { type: "roundabout", exit: 2 } },
+        { name: "Limuru Road", distance: 600.3, maneuver: { type: "exit roundabout" } },
         { name: "", distance: 0, maneuver: { type: "arrive" } },
       ] }],
     }],
@@ -40,8 +42,10 @@ test("OSRM response becomes a route; repeated steps are merged", () => {
   assert.equal(r.distanceM, 4321);
   assert.equal(r.durationS, 734);
   assert.deepEqual(r.line[0], [-1.2925, 36.7875]);
-  assert.equal(r.steps.length, 3);
+  assert.equal(r.steps.length, 4);
   assert.equal(r.steps[1].distanceM, 1500);
+  assert.equal(r.steps[2].text, "At the roundabout, take the 2nd exit onto Limuru Road");
+  assert.equal(r.steps[2].distanceM, 621);
   assert.equal(parseOsrm({ code: "NoRoute" }, "car"), null);
 });
 
