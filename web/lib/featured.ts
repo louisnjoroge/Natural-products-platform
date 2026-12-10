@@ -1,5 +1,6 @@
-// "Popular now" on the shop home: the concern today's weather points to, with picks from
-// several makers. Fair by design: one product per maker, order rotates daily, nothing is paid.
+// Featured problem on the shop home ("Good for today's weather" / "Suits the season"): the concern
+// the weather points to, with picks from several makers. Fair by design: products with photos only,
+// one per maker, makers take equal turns in a fixed queue, nothing is paid.
 import { effectiveAvailability, makerDistance } from "./search";
 import type { FeaturedConcern } from "./weather";
 import type { Concern, Maker, Product, SearchResult } from "./types";
@@ -18,27 +19,39 @@ export function hash(s: string): number {
   return h >>> 0;
 }
 
+/**
+ * Fair turns: makers stand in a fixed queue (order from a stable hash of their name, so a new
+ * maker just joins it). Each day the window moves on by `k`, so a maker who was just shown waits
+ * until everyone else has had a turn, and every maker is shown within ceil(n / k) days.
+ */
+export function rotateWindow<T>(items: T[], dayIndex: number, k: number): T[] {
+  const n = items.length;
+  if (n <= k) return [...items];
+  const start = (((dayIndex * k) % n) + n) % n;
+  return Array.from({ length: k }, (_, i) => items[(start + i) % n]);
+}
+
 export function pickFeatured(opts: {
   order: FeaturedConcern[];
   concerns: Concern[];
   products: Product[];        // already limited to categories shown to buyers
   makers: Maker[];
   area: { name: string; lat: number; lng: number };
-  day: string;                // e.g. "2026-12-10" (Nairobi time)
+  dayIndex: number;           // days since 1970 in Nairobi time (see nairobiDayIndex)
   max?: number;               // picks to show
   minPicks?: number;          // a concern needs at least this many makers to be featured
   radiusKm?: number;
 }): Featured | null {
-  const { order, concerns, products, makers, area, day, max = 4, minPicks = 2, radiusKm = 15 } = opts;
+  const { order, concerns, products, makers, area, dayIndex, max = 4, minPicks = 2, radiusKm = 15 } = opts;
   const bySlug = new Map(makers.map((m) => [m.slug, m]));
 
   for (const fc of order) {
     const concern = concerns.find((c) => c.slug === fc.slug);
     if (!concern) continue;
-    // Eligible: listed for this concern, not sold out, maker nearby or delivering countrywide.
+    // Eligible: listed for this concern, has a photo, not sold out, maker nearby or delivering countrywide.
     const perMaker = new Map<string, SearchResult[]>();
     for (const p of products) {
-      if (!p.concerns.includes(fc.slug)) continue;
+      if (!p.concerns.includes(fc.slug) || !p.imageUrl) continue;
       const availability = effectiveAvailability(p);
       if (availability === "out") continue;
       const maker = bySlug.get(p.makerSlug);
@@ -51,18 +64,21 @@ export function pickFeatured(opts: {
     }
     if (perMaker.size < minPicks) continue;
 
-    // One product per maker, rotating daily; prefer products with a photo.
-    const picks = [...perMaker.entries()].map(([slug, rs]) => {
-      const withPhoto = rs.filter((r) => r.product.imageUrl);
-      const pool = (withPhoto.length ? withPhoto : rs).sort((a, b) => a.product.id.localeCompare(b.product.id));
-      return { slug, r: pool[hash(`${day}|${fc.slug}|${slug}`) % pool.length] };
+    // One product per maker; each maker's products also take turns day by day.
+    const entries = [...perMaker.entries()].map(([slug, rs]) => {
+      const pool = rs.sort((a, b) => a.product.id.localeCompare(b.product.id));
+      return { slug, r: pool[dayIndex % pool.length] };
     });
-    // Makers order: nearby before countrywide, then a daily shuffle so every maker gets turns at the top.
-    picks.sort((a, b) =>
-      Number(!!a.r.farButDelivers) - Number(!!b.r.farButDelivers)
-      || hash(`${day}|${area.name}|${a.slug}`) - hash(`${day}|${area.name}|${b.slug}`));
+    // Fixed queue per group (nearby makers first, then countrywide), window moves daily.
+    const queue = (far: boolean) => entries
+      .filter((e) => !!e.r.farButDelivers === far)
+      .sort((a, b) => hash(`${fc.slug}|${a.slug}`) - hash(`${fc.slug}|${b.slug}`) || a.slug.localeCompare(b.slug));
+    const nearby = rotateWindow(queue(false), dayIndex, max);
+    const countrywide = rotateWindow(queue(true), dayIndex, Math.max(0, max - nearby.length));
+    const picks = [...nearby, ...countrywide].slice(0, max).map((e) => e.r);
+    if (picks.length < minPicks) continue;
 
-    return { concern, reason: fc.reason, source: fc.source, picks: picks.slice(0, max).map((x) => x.r) };
+    return { concern, reason: fc.reason, source: fc.source, picks };
   }
   return null;
 }
@@ -70,4 +86,9 @@ export function pickFeatured(opts: {
 /** Today's date in Nairobi, e.g. "2026-12-10". */
 export function nairobiDay(now = new Date()): string {
   return new Date(now.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/** Days since 1 Jan 1970 in Nairobi time: the "turn number" for fair rotation. */
+export function nairobiDayIndex(now = new Date()): number {
+  return Math.floor((now.getTime() + 3 * 3600 * 1000) / 86_400_000);
 }

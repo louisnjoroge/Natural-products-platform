@@ -1,4 +1,5 @@
-// "Popular now" card: the concern today's weather points to, with picks from several makers.
+// Featured problem card: "Good for today's weather" (from the weather) or "Suits the season"
+// (season calendar). Becomes "Popular now" only once real Asili search data feeds it.
 import Link from "next/link";
 import type { Featured } from "@/lib/featured";
 import { km, priceLabel } from "@/lib/format";
@@ -9,7 +10,10 @@ export function FeaturedConcern({ f, areaName }: { f: Featured; areaName: string
     <section className="card stack featured" style={{ gap: 10 }} aria-labelledby="featured-title">
       <span className="tiny featured-reason">{f.source === "weather" ? "☀ " : ""}{f.reason}</span>
       <div className="row between" style={{ alignItems: "baseline" }}>
-        <h2 id="featured-title" className="h2" style={{ margin: 0 }}>Popular now: {f.concern.name.toLowerCase()}</h2>
+        <h2 id="featured-title" className="h2" style={{ margin: 0 }}>
+          <span className="tiny muted" style={{ display: "block", fontWeight: 600 }}>{f.source === "weather" ? "Good for today's weather" : "Suits the season"}</span>
+          {f.concern.name}
+        </h2>
         <Link className="tiny" href={href}>See all</Link>
       </div>
       <div className="featured-row">
@@ -25,7 +29,7 @@ export function FeaturedConcern({ f, areaName }: { f: Featured; areaName: string
         ))}
       </div>
       <p className="tiny" style={{ margin: 0 }}>
-        Picked from today&apos;s weather, one product per maker, changing daily. Never paid for.
+        {f.source === "weather" ? "Chosen for today's weather" : "Chosen for the season"}. Every maker with a photo gets an equal turn; picks change daily. Never paid for.
         {f.source === "weather" && <> Weather: <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a>.</>}
       </p>
     </section>

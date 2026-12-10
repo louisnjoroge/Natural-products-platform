@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { concernsForWeather, featuredConcernOrder, parseOpenMeteo, seasonConcerns, weatherUrl } from "./weather";
-import { hash, nairobiDay, pickFeatured } from "./featured";
+import { hash, nairobiDay, nairobiDayIndex, pickFeatured, rotateWindow } from "./featured";
+import type { Maker, Product } from "./types";
 import { CONCERNS, MAKERS, PRODUCTS } from "./sample-data";
 
 const base = { tempC: 24, humidity: 55, maxC: 26, minC: 14, rainMm: 5, uvMax: 8 };
@@ -55,22 +56,60 @@ test("Open-Meteo reading: today is the last day; rain adds up over past days", (
   assert.ok(weatherUrl(-1.29, 36.79).includes("past_days=3"));
 });
 
+// Small world for fairness tests: 6 makers near Kilimani, 2 products each with photos, all for dry skin.
+const area = { name: "Kilimani", lat: -1.2895, lng: 36.785 };
+const fakeMakers: Maker[] = Array.from({ length: 6 }, (_, i) => ({
+  ...MAKERS[0], slug: `maker-${i}`, businessName: `Maker ${i}`, lat: area.lat + i * 0.001, lng: area.lng, deliversCountrywide: false, locations: undefined,
+}));
+const fakeProducts: Product[] = fakeMakers.flatMap((m, i) => [0, 1].map((j) => ({
+  ...PRODUCTS[0], id: `${m.slug}-p${j}`, makerSlug: m.slug, concerns: ["very-dry-skin"], imageUrl: `https://img/${i}-${j}.jpg`,
+  availability: "available" as const, availabilityConfirmedAt: new Date().toISOString(),
+})));
+const dry = [{ slug: "very-dry-skin", reason: "r", source: "weather" as const }];
+const pick = (dayIndex: number, products = fakeProducts, max = 4) =>
+  pickFeatured({ order: dry, concerns: CONCERNS, products, makers: fakeMakers, area, dayIndex, max });
+
 test("featured picks: one per maker, never sold out, same for everyone on a day", () => {
-  const area = { name: "Kilimani", lat: -1.2895, lng: 36.785 };
-  const order = [{ slug: "very-dry-skin", reason: "r", source: "weather" as const }];
-  const args = { order, concerns: CONCERNS, products: PRODUCTS, makers: MAKERS, area, day: "2026-12-10", minPicks: 1 };
-  const f = pickFeatured(args)!;
-  assert.ok(f, "expected a featured concern from the sample data");
+  const f = pick(100)!;
   const makers = f.picks.map((r) => r.maker.slug);
-  assert.equal(new Set(makers).size, makers.length);
+  assert.equal(makers.length, 4);
+  assert.equal(new Set(makers).size, 4);
   assert.ok(f.picks.every((r) => r.product.availability !== "out" && r.product.concerns.includes("very-dry-skin")));
-  assert.deepEqual(pickFeatured(args)!.picks.map((r) => r.product.id), f.picks.map((r) => r.product.id));
+  assert.deepEqual(pick(100)!.picks.map((r) => r.product.id), f.picks.map((r) => r.product.id));
+});
+
+test("fair turns: every maker shown within ceil(n/k) days, equal counts over a full cycle", () => {
+  const counts = new Map<string, number>();
+  // 6 makers, 4 per day -> cycle of 3 days covers 12 slots = 2 turns each.
+  for (let d = 0; d < 3; d++) for (const r of pick(500 + d)!.picks) counts.set(r.maker.slug, (counts.get(r.maker.slug) ?? 0) + 1);
+  assert.equal(counts.size, 6);
+  assert.ok([...counts.values()].every((c) => c === 2), JSON.stringify([...counts]));
+});
+
+test("a maker just shown waits while others take their turn", () => {
+  const w = (d: number) => rotateWindow(["a", "b", "c", "d", "e"], d, 2);
+  assert.deepEqual(w(0), ["a", "b"]);
+  assert.deepEqual(w(1), ["c", "d"]);
+  assert.deepEqual(w(2), ["e", "a"]);
+  assert.deepEqual(rotateWindow(["a", "b"], 7, 4), ["a", "b"]);
+});
+
+test("each maker's products also take turns", () => {
+  const seen = new Set<string>();
+  for (let d = 0; d < 6; d++) for (const r of pick(900 + d)!.picks) seen.add(r.product.id);
+  assert.equal(seen.size, 12, "all 12 products appear over a few days");
+});
+
+test("only products with a photo can be featured", () => {
+  const noPhotos = fakeProducts.map((p, i) => (i < 8 ? { ...p, imageUrl: undefined } : p)); // only makers 4 and 5 keep photos
+  const f = pick(3, noPhotos)!;
+  assert.deepEqual(f.picks.map((r) => r.maker.slug).sort(), ["maker-4", "maker-5"]);
+  assert.equal(pick(3, fakeProducts.map((p) => ({ ...p, imageUrl: undefined }))), null);
 });
 
 test("a concern with too few makers is skipped for the next one", () => {
-  const area = { name: "Kilimani", lat: -1.2895, lng: 36.785 };
-  const order = [{ slug: "no-such-products", reason: "x", source: "weather" as const }, { slug: "very-dry-skin", reason: "y", source: "season" as const }];
-  const f = pickFeatured({ order, concerns: [...CONCERNS, { slug: "no-such-products", name: "None", synonyms: [], seeDoctorNote: false }], products: PRODUCTS, makers: MAKERS, area, day: "d", minPicks: 1 });
+  const order = [{ slug: "chapped-lips", reason: "x", source: "weather" as const }, ...dry];
+  const f = pickFeatured({ order, concerns: CONCERNS, products: fakeProducts, makers: fakeMakers, area, dayIndex: 1 });
   assert.equal(f?.concern.slug, "very-dry-skin");
 });
 
@@ -78,4 +117,5 @@ test("helpers", () => {
   assert.equal(hash("a"), hash("a"));
   assert.notEqual(hash("a"), hash("b"));
   assert.equal(nairobiDay(new Date("2026-12-09T22:30:00Z")), "2026-12-10");
+  assert.equal(nairobiDayIndex(new Date("2026-12-09T22:30:00Z")) - nairobiDayIndex(new Date("2026-12-09T20:00:00Z")), 1);
 });
