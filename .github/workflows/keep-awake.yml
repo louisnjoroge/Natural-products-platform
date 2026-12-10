@@ -1,0 +1,28 @@
+name: Keep test database awake
+
+# The free database plan pauses a project after a week with no activity. This asks it one small
+# question every 3 days so it never falls asleep before a demo. Free; not needed on a paid plan.
+# The key below is the PUBLIC publishable key (the same one the website sends to every visitor).
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # 06:17 UTC (09:17 Nairobi) every 3 days
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the database for one maker
+        env:
+          SUPABASE_URL: https://ufhyhcnzcluztruajxpa.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_b4Tc677GroH3262pHUWcfA_2WW4HrZO
+        run: |
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/catalog_makers?select=slug&limit=1")
+          echo "Database answered with HTTP $code"
+          cat /tmp/out.json; echo
+          test "$code" = "200"

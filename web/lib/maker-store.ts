@@ -2,13 +2,15 @@
 // Where a maker's shop, products and pickup points are saved.
 //
 // With the database connected (normal): saved in Supabase under the maker's own account, so buyers
-// see them. While testing, the account is an anonymous session tied to this phone (no SMS yet);
-// the phone number is recorded, and the same account upgrades to a verified phone login later.
+// see them. Makers log in with their phone number and a 6-digit code (Supabase phone login). While
+// testing, only the test numbers listed in Supabase can log in, each with a fixed code (no message
+// is sent); later the same login sends the code by WhatsApp, with SMS as backup.
 // Without the database (local development): saved only in this browser, like the old demo mode.
 //
 // The database enforces the rules (one shop per maker, only your own data, protected fields), so
 // nothing here can give a maker more than their own shop.
 import { demo, type DemoProduct, type DemoSession, type DemoShop } from "./demo-store";
+import { DEMO_CODE } from "./rules";
 import type { Availability, MakerLocation } from "./types";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -48,6 +50,15 @@ function writeAuth(a: AuthRecord | null) {
   }
 }
 
+/** Plain-language messages for the login errors makers can actually hit. */
+export function friendlyAuthError(msg: string, status = 0): string {
+  if (/still being tested|invited test numbers/i.test(msg)) return "Asili is still being tested, so only invited test numbers can log in for now.";
+  if (/expired|invalid|token has|otp/i.test(msg) && status !== 429) return "That code doesn't match or has expired. Check it and try again.";
+  if (status === 429 || /rate|seconds|too many/i.test(msg)) return "Please wait a minute before asking for another code.";
+  if (/phone.*(disabled|not enabled)|unsupported phone provider|sms provider/i.test(msg)) return "Phone login isn't switched on yet. Please try again shortly.";
+  return `Couldn't log in (${msg}).`;
+}
+
 interface TokenResponse { access_token: string; refresh_token: string; expires_in: number; user: { id: string } }
 
 async function authCall(path: string, body: unknown): Promise<TokenResponse> {
@@ -59,9 +70,7 @@ async function authCall(path: string, body: unknown): Promise<TokenResponse> {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = String(json.msg ?? json.message ?? json.error_description ?? res.status);
-    throw new Error(/anonymous/i.test(msg)
-      ? "Sign-in isn't switched on yet in the test database. Please try again shortly."
-      : `Couldn't sign in (${msg}).`);
+    throw new Error(friendlyAuthError(msg, res.status));
   }
   return json as TokenResponse;
 }
@@ -174,16 +183,23 @@ const dbStore = {
     const a = readAuth();
     return a && !a.signedOut ? { phone: a.phone, since: a.since } : null;
   },
-  /** Same phone on the same device keeps the same account (and shop); a new phone gets a new account. */
-  async signIn(phone: string) {
-    const a = readAuth();
-    if (a && a.phone === phone) {
-      writeAuth({ ...a, signedOut: false });
-      await accessToken();
-      return;
+  /** Step 1: ask for a code. Test numbers get no message (their code is fixed). */
+  async sendCode(phone: string) {
+    const res = await fetch(`${URL_}/auth/v1/otp`, {
+      method: "POST",
+      headers: { apikey: KEY!, "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, create_user: true }),
+    });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      throw new Error(friendlyAuthError(String(j.msg ?? j.message ?? j.error_description ?? res.status), res.status));
     }
-    const t = await authCall("signup", { data: { phone } });
-    writeAuth(recordFrom(t, phone, new Date().toISOString()));
+  },
+  /** Step 2: check the code; the account (and its shop) is the same on every phone. */
+  async verifyCode(phone: string, code: string) {
+    const t = await authCall("verify", { type: "sms", phone, token: code });
+    const prev = readAuth();
+    writeAuth(recordFrom(t, phone, prev?.userId === t.user.id ? prev.since : new Date().toISOString()));
     myShopId = null;
   },
   async signOut() {
@@ -276,7 +292,11 @@ const dbStore = {
 // Local mode: the old browser-only demo, behind the same async interface.
 const localStore = {
   getSession: async () => demo.getSession(),
-  signIn: async (phone: string) => demo.signIn(phone),
+  sendCode: async (_phone: string) => {},
+  verifyCode: async (phone: string, code: string) => {
+    if (code.trim() !== DEMO_CODE) throw new Error("That code doesn't match. Check it and try again.");
+    demo.signIn(phone);
+  },
   signOut: async () => demo.signOut(),
   getShop: async () => demo.getShop(),
   createShop: async (s: Omit<DemoShop, "slug" | "createdAt">, slug = s.businessName.toLowerCase().replace(/[^a-z0-9]+/g, "-")) => {

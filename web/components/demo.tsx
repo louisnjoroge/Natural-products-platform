@@ -12,8 +12,8 @@ export function DemoBanner() {
   }
   return (
     <div className="note sand small" role="note">
-      <strong>Test version.</strong> Your shop is saved and buyers can see it, marked &ldquo;Test listing&rdquo;. The login code is
-      shown on screen until SMS codes are switched on. Log in again on this same phone to get back to your shop.
+      <strong>Test version.</strong> Your shop is saved and buyers can see it, marked &ldquo;Test listing&rdquo;. Only invited test
+      numbers can log in for now; log in with your number on any phone to get back to your shop.
     </div>
   );
 }

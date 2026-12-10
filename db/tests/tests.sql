@@ -396,4 +396,31 @@ do $$ begin
   if exists (select 1 from products where name = 'Oat Soap') then raise exception 'products should go with the shop'; end if;
 end $$;
 
+-- 21. Real phone login: a verified phone takes over the test shop made under that number with the
+--     old anonymous login; the "send code" step refuses non-test numbers and only Auth may run it.
+do $$
+declare anon_id uuid := gen_random_uuid(); real_id uuid := gen_random_uuid(); m makers; r jsonb; n int;
+begin
+  insert into auth.users (id, is_anonymous, raw_user_meta_data) values (anon_id, true, '{"phone":"+254700000777"}');
+  insert into makers (business_name, slug, area_id, approx_lat, approx_lng, terms_accepted_at, owner_id, data_origin)
+  values ('Claim Me Soaps', 'claim-me-soaps', (select id from areas where name = 'Kilimani'), -1.29, 36.78, now(), anon_id, 'test');
+
+  insert into auth.users (id, phone) values (real_id, '254700000777');
+  select * into m from makers where slug = 'claim-me-soaps';
+  if m.owner_id <> real_id then raise exception 'verified phone should take over the test shop'; end if;
+
+  update auth.users set phone_confirmed_at = now() where id = real_id;
+  select count(*) into n from profiles where id = real_id and phone = '+254700000777';
+  if n <> 1 then raise exception 'confirmed phone should be recorded on the profile'; end if;
+
+  r := public.asili_send_code('{"user":{},"sms":{"otp":"123456"}}');
+  if (r->'error'->>'http_code')::int <> 403 then raise exception 'send-code step should refuse for now'; end if;
+  -- (Tests above grant every public function to visitors, so the migration's revoke from visitors
+  --  is checked on the real project instead; here we check Auth can run it.)
+  if not has_function_privilege('supabase_auth_admin', 'public.asili_send_code(jsonb)', 'execute') then
+    raise exception 'Auth must be able to run the send-code step';
+  end if;
+  delete from makers where slug = 'claim-me-soaps';
+end $$;
+
 \echo 'All database tests passed.'

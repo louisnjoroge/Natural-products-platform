@@ -15,16 +15,24 @@
 - **Fallback:** if the database can't be reached, the app uses its built-in sample data and reads websites directly.
 - **Sample data:** `supabase/seed.sql` (made-up demo makers) is loaded.
 - **Security advisor:** no issues after hardening (10 Dec 2026).
-- **Free plan note:** Supabase pauses free projects after about a week without activity; restore it with one click in the dashboard.
+- **Free plan note:** Supabase pauses free projects after about a week without activity. A free scheduled check
+  (`.github/workflows/keep-awake.yml`) asks it one small question every 3 days so it stays awake; if it ever pauses,
+  restore it with one click in the dashboard.
 
-- **Maker accounts (testing):** makers sign in with an anonymous session tied to their phone (the phone number they type
-  is recorded, unverified); a profile is created automatically. Each account may create **one** shop and manage only its
-  own shop, products and pickup points (row-level security). Status, verification, plan, label, sync and owner fields
-  are set by the database (`makers_guard`, `products_guard`), never by the phone. Testers can delete their own test shop.
+- **Maker accounts:** makers log in with their phone number and a 6-digit code (Supabase phone login). While testing,
+  only the **test numbers** listed in the dashboard can log in, each with a fixed code (no message sent, free). Any other
+  number reaches the "send code" step (`public.asili_send_code`, the Send SMS hook), which refuses politely for now;
+  later it sends codes by WhatsApp with SMS as backup. A profile is created automatically; a confirmed phone is recorded
+  on it, and a test shop made earlier with the old anonymous login moves to the verified account with the same number.
+  Each account may create **one** shop and manage only its own shop, products and pickup points (row-level security).
+  Status, verification, plan, label, sync and owner fields are set by the database (`makers_guard`, `products_guard`),
+  never by the phone. Testers can delete their own test shop.
 - **Labels:** `makers.data_origin` = sample / test / live. See `docs/go-live-checklist.md`.
 - **Accepted advisor notes:** `sync_maker_products` is callable over the API by design (refuses without the token);
   `private.sync_secrets` has no access policies by design (nobody reads it).
-- **Needs one dashboard switch:** Authentication → "Allow anonymous sign-ins" (on while testing; off at launch).
+- **Dashboard settings (Authentication → Sign In / Providers → Phone):** phone login on; Send SMS hook =
+  `public.asili_send_code` (Postgres function); test numbers and codes with an end date. "Allow anonymous sign-ins"
+  can be switched off now that phone login works.
 
 ## Not yet
 - Orders need update rules (row-level security) before in-app ordering with M-Pesa codes is built.

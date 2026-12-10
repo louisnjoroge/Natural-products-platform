@@ -3,7 +3,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { DemoBanner } from "@/components/demo";
 import { Logo } from "@/components/ui";
-import { store } from "@/lib/maker-store";
+import { store, storeMode } from "@/lib/maker-store";
 import { DEMO_CODE, normalizeKenyanPhone } from "@/lib/rules";
 
 function LoginForm() {
@@ -20,12 +20,20 @@ function LoginForm() {
       <form
         className="stack"
         style={{ gap: 14 }}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const p = normalizeKenyanPhone(phone);
           if (!p) return setError("Enter a Kenyan mobile number, e.g. 0712 345 678.");
           setError("");
-          setSentTo(p);
+          setBusy(true);
+          try {
+            await store.sendCode(p);
+            setSentTo(p);
+          } catch (err) {
+            setError((err as Error).message);
+          } finally {
+            setBusy(false);
+          }
         }}
       >
         <label className="field">
@@ -33,7 +41,7 @@ function LoginForm() {
           <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0712 345 678" required />
         </label>
         {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
-        <button className="btn primary block" type="submit">Send me a code</button>
+        <button className="btn primary block" type="submit" disabled={busy}>{busy ? "Sending…" : "Send me a code"}</button>
         <p className="tiny">No password needed. Your phone number is how you log in.</p>
       </form>
     );
@@ -45,10 +53,10 @@ function LoginForm() {
       style={{ gap: 14 }}
       onSubmit={async (e) => {
         e.preventDefault();
-        if (code.trim() !== DEMO_CODE) return setError("That code doesn't match. Check it and try again.");
+        if (!/^\d{6}$/.test(code.trim())) return setError("Enter the 6-digit code.");
         setBusy(true);
         try {
-          await store.signIn(sentTo);
+          await store.verifyCode(sentTo, code.trim());
           router.push(next);
         } catch (err) {
           setError((err as Error).message);
@@ -56,8 +64,12 @@ function LoginForm() {
         }
       }}
     >
-      <p className="small">We sent a 6-digit code to <strong>{sentTo}</strong>.</p>
-      <div className="note green small">Test version: no SMS is sent yet. Your code is <strong>{DEMO_CODE}</strong>.</div>
+      <p className="small">Enter the 6-digit code for <strong>{sentTo}</strong>.</p>
+      {storeMode === "db" ? (
+        <div className="note green small">Test version: only invited test numbers can log in, and no message is sent. Use the test code Asili gave you.</div>
+      ) : (
+        <div className="note green small">Test version: no SMS is sent yet. Your code is <strong>{DEMO_CODE}</strong>.</div>
+      )}
       <label className="field">
         Code
         <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required />

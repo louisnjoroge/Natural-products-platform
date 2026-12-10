@@ -18,7 +18,7 @@ _Agreed 10 Dec 2026: **label now, separate at launch.**_
 - [ ] Tell testers clearly that the test version is a test (shown on maker screens already).
 
 **Accounts and keys**
-- [ ] Choose an SMS provider and switch on real phone login; remove the on-screen test code (`DEMO_CODE`) and turn off anonymous sign-ins.
+- [ ] Real codes: point the "send code" step (`asili_send_code`) at WhatsApp (verified Asili number) with SMS backup; remove all test numbers; make sure anonymous sign-ins are off.
 - [ ] Point Vercel's production settings at the production database (new address and publishable key).
 - [ ] Make a new website-sync token for production (`ASILI_SYNC_TOKEN`); never reuse the test one.
 - [ ] Keep the test database for test versions of the app (Vercel preview deployments).
