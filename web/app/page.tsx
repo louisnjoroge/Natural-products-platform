@@ -9,7 +9,7 @@ export default function Welcome() {
           <LogoMark size={56} drop="#14402C" leaf="#F7F6F1" vein="#14402C" />
           <span style={{ font: "800 40px var(--display)", letterSpacing: "-0.03em", color: "#14402C" }}>asili</span>
         </div>
-        <p style={{ color: "#fff", font: "700 24px/1.2 var(--display)", textAlign: "center" }}>Made from nature.<br />Made near you.</p>
+        <p style={{ color: "#fff", font: "700 24px/1.2 var(--display)", textAlign: "center" }}>Natural products.<br />From makers near you.</p>
       </div>
       <section style={{ background: "var(--cream)", borderRadius: "28px 28px 0 0", padding: "26px 20px 32px" }}>
         <div className="stack" style={{ maxWidth: 480, margin: "0 auto", gap: 12 }}>

@@ -31,7 +31,8 @@ _Agreed 10 Dec 2026: **label now, separate at launch.**_
 
 **Legal and trust**
 - [ ] Data protection: finish `docs/data-protection.md` (privacy notice, rights requests, processor terms, breach plan, ODPC registration check).
-- [ ] Lawyer review of the disclaimer and the maker agreement (`docs/disclaimer.md`).
+- [ ] Lawyer review of the disclaimer (`docs/disclaimer.md`), terms of use (`/terms`) and privacy notice (`/privacy`).
+- [ ] Decide the checks behind "Verified maker" (phone + business details, as `/terms#verified` says) before marking anyone verified.
 - [ ] Regulatory check on cosmetic wording (KEBS, Pharmacy and Poisons Board).
 
 **Switch on**

@@ -12,7 +12,7 @@ import { effectiveAvailability } from "@/lib/search";
 import type { Availability } from "@/lib/types";
 
 const STATES: Availability[] = ["available", "low", "out"];
-const COLORS: Record<string, string> = { available: "var(--forest)", low: "var(--turmeric)", out: "var(--out)" };
+const COLORS: Record<string, string> = { available: "var(--forest)", low: "var(--low)", out: "var(--out)" };
 
 export default function MyShop() {
   const router = useRouter();

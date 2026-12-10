@@ -6,7 +6,7 @@ import { BasketBar } from "@/components/basket";
 export const maxDuration = 60;
 
 export const metadata: Metadata = {
-  title: { default: "Asili — natural, handmade, near you", template: "%s · Asili" },
+  title: { default: "Asili — natural products from independent makers near you", template: "%s · Asili" },
   description: "Find natural products from local makers in Kenya. Search by product or by what's bothering you.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },

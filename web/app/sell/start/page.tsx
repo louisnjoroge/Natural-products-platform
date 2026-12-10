@@ -85,7 +85,10 @@ export default function StartShop() {
         <label className="field">Your website (optional)<input inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="www.yourshop.co.ke" /></label>
         <label className="row small" style={{ alignItems: "flex-start" }}>
           <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ marginTop: 3 }} />
-          <span>My shop page is mine: I&apos;m responsible for my products and what my page says.</span>
+          <span>
+            My shop page is mine: I&apos;m responsible for my products and what my page says. I agree to the{" "}
+            <Link href="/terms" target="_blank" style={{ color: "var(--forest)", fontWeight: 600 }}>terms of use</Link>.
+          </span>
         </label>
         <label className="row small" style={{ alignItems: "flex-start" }}>
           <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} style={{ marginTop: 3 }} />

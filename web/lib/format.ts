@@ -18,3 +18,24 @@ export function whatsappLink(number: string | undefined, text: string): string |
   if (!number) return undefined;
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 }
+
+/** Contrast between two #rrggbb colours (WCAG). */
+export function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** A maker's brand colour, darkened just enough for white text on it to be easy to read (4.5:1). */
+export function readableOnWhite(color: string | undefined, fallback = "#1e5b3f"): string {
+  if (!color || !/^#[0-9a-fA-F]{6}$/.test(color)) return fallback;
+  let c = color.toLowerCase();
+  for (let i = 0; i < 20 && contrast("#ffffff", c) < 4.5; i++) {
+    c = "#" + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.92).toString(16).padStart(2, "0")).join("");
+  }
+  return c;
+}

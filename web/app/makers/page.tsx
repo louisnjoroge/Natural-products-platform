@@ -18,7 +18,7 @@ export default function Makers() {
       <div style={{ background: "var(--forest)", color: "#fff", padding: "16px 16px 32px" }}>
         <div className="stack" style={{ maxWidth: 480, margin: "0 auto", gap: 16 }}>
           <div className="row between"><Logo light /><Link href="/shop" className="small" style={{ color: "#E4EEE6" }}>For buyers</Link></div>
-          <span className="tiny" style={{ color: "var(--honey)", fontWeight: 600, letterSpacing: 1 }}>FOR ARTISANS &amp; MAKERS</span>
+          <span className="tiny" style={{ color: "#F5CF8E", fontWeight: 600, letterSpacing: 1 }}>FOR ARTISANS &amp; MAKERS</span>
           <h1 className="h1" style={{ fontSize: 34 }}>Get found by buyers near you.</h1>
           <p style={{ color: "#E4EEE6" }}>Your own shop page, shown when people nearby search for what you make. Buyers pay you directly. We never take a cut.</p>
           <Link href="/sell/start" className="btn block" style={{ background: "var(--honey)", color: "var(--soil)" }}>Create your shop page (demo)</Link>

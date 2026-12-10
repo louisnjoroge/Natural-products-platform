@@ -39,7 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       {out && cover.length > 0 && (
         <section className="card stack" style={{ border: "2px solid var(--forest)", gap: 10 }}>
           <span className="tiny" style={{ color: "var(--forest)", fontWeight: 600, letterSpacing: ".5px" }}>FROM {m.businessName.toUpperCase()}&apos;S CIRCLE</span>
-          <p className="small">{m.businessName.split(" ")[0]} is out today. A trusted partner has something similar near you:</p>
+          <p className="small">{m.businessName.split(" ")[0]} is out today. A partner maker in their Circle has something similar near you:</p>
           {cover.map((r) => <ResultRow key={r.product.id} r={r} />)}
         </section>
       )}

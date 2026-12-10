@@ -73,7 +73,8 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 label.field input, label.field textarea { height: 46px; border: 1px solid #d5d3c9; border-radius: 12px; padding: 0 12px; font: 15px var(--body); background: #fff; }
 
 .footer { border-top: 1px solid var(--line); padding-top: 16px; font-size: 12px; color: var(--muted); }
-:focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--soil); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.search:focus-within { outline: 3px solid var(--soil); outline-offset: 2px; }
 
 /* Map pins (price bubbles) */
 .map-pin { background: none; border: none; }
