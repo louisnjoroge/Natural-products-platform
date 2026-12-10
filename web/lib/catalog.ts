@@ -24,6 +24,8 @@ const DB_CACHE_MS = 60 * 1000; // a page view re-reads the database at most once
 
 let dbCache: { at: number; products: Product[] } | null = null;
 const syncing = new Set<string>();
+const lastAttempt = new Map<string, number>(); // failed reads are retried at most every 15 minutes
+const RETRY_MS = 15 * 60 * 1000;
 
 async function loadFromDb(): Promise<Product[]> {
   if (dbCache && Date.now() - dbCache.at < DB_CACHE_MS) return dbCache.products;
@@ -37,10 +39,16 @@ async function loadFromDb(): Promise<Product[]> {
 async function syncToDb(slug: string, site: string): Promise<boolean> {
   const token = process.env.ASILI_SYNC_TOKEN;
   if (!token || syncing.has(slug)) return false;
+  if (Date.now() - (lastAttempt.get(slug) ?? 0) < RETRY_MS) return false;
   syncing.add(slug);
+  lastAttempt.set(slug, Date.now());
   try {
     const res = await importFromWebsite(site);
-    if (!res.ok || res.products.length === 0) return false; // never wipe a maker because their site was down
+    if (!res.ok || res.products.length === 0) {
+      // Never wipe a maker because their site was down; keep what we have and try later.
+      console.error(`website sync skipped for ${slug}: ${res.ok ? "no products found" : `${res.reason} ${res.detail ?? ""}`}`);
+      return false;
+    }
     const items: SyncItem[] = res.products.map((p) => ({
       externalId: p.externalId, name: p.name, category: p.category, description: p.description,
       ingredients: p.ingredients, priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes,
@@ -48,6 +56,7 @@ async function syncToDb(slug: string, site: string): Promise<boolean> {
     }));
     await dbRpc<number>("sync_maker_products", { p_token: token, p_maker: slug, p_products: items });
     dbCache = null;
+    lastAttempt.delete(slug);
     return true;
   } catch (e) {
     console.error(`website sync failed for ${slug}:`, (e as Error).message);
@@ -69,19 +78,13 @@ async function syncedMakers(): Promise<SyncedMakerRow[]> {
 
 async function getAllProductsFromDb(): Promise<Product[]> {
   const [products, makers] = await Promise.all([loadFromDb(), syncedMakers()]);
-  // A maker that has never been synced has nothing to show yet: sync now, once.
-  const neverSynced = makers.filter((m) => !m.last_synced_at);
-  if (neverSynced.length) {
-    const done = await Promise.all(neverSynced.map((m) => syncToDb(m.slug, m.synced_from)));
-    syncedMakersCache = null;
-    if (done.some(Boolean)) return loadFromDb();
-  }
-  // Older than an hour: refresh after the page has been sent.
-  const stale = makers.filter((m) => m.last_synced_at && Date.now() - Date.parse(m.last_synced_at) > HOUR);
-  if (stale.length) {
+  // Never synced yet, or older than an hour: refresh AFTER the page has been sent, so buyers never
+  // wait for a maker's website (a new maker's products appear from the next visit).
+  const due = makers.filter((m) => !m.last_synced_at || Date.now() - Date.parse(m.last_synced_at) > HOUR);
+  if (due.length) {
     try {
       after(async () => {
-        await Promise.all(stale.map((m) => syncToDb(m.slug, m.synced_from)));
+        await Promise.all(due.map((m) => syncToDb(m.slug, m.synced_from)));
         syncedMakersCache = null;
       });
     } catch {

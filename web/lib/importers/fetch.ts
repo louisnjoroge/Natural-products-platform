@@ -61,7 +61,7 @@ async function getJson(url: URL, hops = 0): Promise<unknown | null> {
 
 export type ImportResult =
   | { ok: true; platform: "woocommerce" | "shopify"; site: string; products: ImportReviewItem[] }
-  | { ok: false; reason: "bad_url" | "unsupported" | "unreachable" };
+  | { ok: false; reason: "bad_url" | "unsupported" | "unreachable"; detail?: string };
 
 export async function importFromWebsite(input: string): Promise<ImportResult> {
   const origin = checkPublicUrl(input);
@@ -83,7 +83,7 @@ export async function importFromWebsite(input: string): Promise<ImportResult> {
     if (shop.length) return { ok: true, platform: "shopify", site: origin.host, products: toReviewItems(shop) };
 
     return { ok: false, reason: "unsupported" };
-  } catch {
-    return { ok: false, reason: "unreachable" };
+  } catch (e) {
+    return { ok: false, reason: "unreachable", detail: (e as Error).message?.slice(0, 200) };
   }
 }
