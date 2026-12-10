@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { DemoBanner } from "@/components/demo";
@@ -45,7 +46,7 @@ function LoginForm() {
         </label>
         {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
         <button className="btn primary block" type="submit" disabled={busy}>{busy ? "Sending…" : "Send me a code"}</button>
-        <p className="tiny">No password needed. Your phone number is how you log in.</p>
+        <p className="tiny">No password needed. Your phone number is how you log in. <Link href="/privacy" style={{ color: "var(--forest)" }}>How we use your details</Link>.</p>
       </form>
       </>
     );

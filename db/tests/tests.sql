@@ -443,4 +443,32 @@ begin
   if sp <> '[]'::jsonb then raise exception 'size prices should clear when the site drops them'; end if;
 end $$;
 
+-- 23. "Delete my account and data": a maker removes their shop, products and login; others untouched.
+do $$
+declare me uuid := gen_random_uuid(); other uuid := gen_random_uuid(); n int;
+begin
+  insert into auth.users (id, phone, phone_confirmed_at) values (me, '254700000888', now()), (other, '254700000889', now());
+  insert into makers (business_name, slug, area_id, approx_lat, approx_lng, terms_accepted_at, owner_id, data_origin)
+  values ('Delete Me Soaps', 'delete-me-soaps', (select id from areas where name = 'Kilimani'), -1.29, 36.78, now(), me, 'test'),
+         ('Keep Me Soaps', 'keep-me-soaps', (select id from areas where name = 'Kilimani'), -1.29, 36.78, now(), other, 'test');
+  insert into products (maker_id, name, price_kes) select id, 'Bar', 300 from makers where slug = 'delete-me-soaps';
+
+  perform set_config('request.jwt.claim.sub', me::text, true);
+  set local role authenticated;
+  perform public.delete_my_account();
+  reset role;
+
+  select count(*) into n from makers where slug = 'delete-me-soaps';
+  if n <> 0 then raise exception 'shop should be deleted'; end if;
+  select count(*) into n from auth.users where id = me;
+  if n <> 0 then raise exception 'login should be deleted'; end if;
+  select count(*) into n from profiles where id = me;
+  if n <> 0 then raise exception 'profile should be deleted'; end if;
+  select count(*) into n from makers where slug = 'keep-me-soaps';
+  if n <> 1 then raise exception 'other makers must be untouched'; end if;
+  -- (visitor access is checked on the real project: tests above grant every function to visitors)
+  delete from makers where slug = 'keep-me-soaps';
+  delete from auth.users where id = other;
+end $$;
+
 \echo 'All database tests passed.'

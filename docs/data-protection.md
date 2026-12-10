@@ -30,19 +30,20 @@ Google (login) and the routing service are **processors** or outside services th
 ## To do
 
 **Before inviting more real makers or testers**
-- [ ] **Privacy notice** page (s.29 duty to notify): who Asili is, what is collected and why, who receives it
+- [x] **Privacy notice** page at `/privacy` (s.29 duty to notify) — draft for lawyer review: who Asili is, what is collected and why, who receives it
       (Supabase, Vercel, Google, routing service; WhatsApp when a buyer sends an order), that it is stored outside
       Kenya (EU), how long it is kept, people's rights, and a contact. Link it from sign-up, login and the footer.
-      (Also required by Google before Google login can go public.)
-- [ ] **Clear notice/consent at sign-up**, including storage outside Kenya.
-- [ ] **Rights requests:** a contact for access/correction/deletion and a "Delete my account and data" option
-      (today only "Delete my test shop" exists).
+      (Also required by Google before Google login can go public.) Linked from the footer, login and sign-up.
+- [x] **Clear notice/consent at sign-up**: second tick box — 18 or over, read the privacy notice, details stored in
+      the EU and shown to buyers.
+- [x] **"Delete my account and data"** on the shop page (`delete_my_account()`): shop, products, pickup points and
+      logins deleted at once. Shops with orders or tax invoices are closed by Asili instead (records kept by law).
+- [ ] **Privacy contact:** an email or WhatsApp number for requests — set `NEXT_PUBLIC_PRIVACY_CONTACT` in Vercel;
+      the notice shows it automatically.
 - [ ] **Processor terms:** accept Supabase's and Vercel's data processing agreements (dashboard).
-- [ ] **Records:** simple record of processing and of transfers outside Kenya (basis: appropriate safeguards —
-      processor agreements, EU-hosted database).
-- [ ] **Breach plan (one page):** who decides, notify the Data Commissioner within 72 hours where there is real risk
-      of harm, tell affected people, processors to tell Asili quickly.
-- [ ] **Retention:** decide how long to keep inactive maker accounts and old products; delete on schedule.
+- [x] **Records** of processing and transfers outside Kenya — below.
+- [x] **Breach plan** — below.
+- [x] **Retention** — proposed below; confirm with the lawyer.
 
 **Before in-app orders, M-Pesa codes, eTIMS invoices or search "intelligence"**
 - [ ] **Data protection impact assessment** (s.31) — buyer names, phones, M-Pesa codes, KRA PINs and locations.
@@ -55,3 +56,37 @@ Google (login) and the routing service are **processors** or outside services th
       (e.g. direct marketing, transport, financial services, hospitality). Asili is likely exempt at first — confirm
       with a lawyer, and re-check if "Get it for me" deliveries or marketing messages start.
 - [ ] Production database starts empty; test personal data deleted.
+
+## Record of transfers outside Kenya
+
+| Recipient | Role | Data | Where | Basis (General Regulations, reg. 40) |
+|---|---|---|---|---|
+| Supabase | Processor: database, logins | All maker data above | Frankfurt, EU | Appropriate safeguards: processor agreement (DPA) + EU data protection law; makers told at sign-up |
+| Vercel | Processor: hosting, logs | Pages, short logs; passes data to Supabase | App functions in Frankfurt; global network | Appropriate safeguards: processor agreement (DPA) |
+| Google | Separate service the maker chooses | Email, name (Google login only) | Global | The maker's choice to log in with Google; named in the notice |
+| Routing service (OpenStreetMap, Germany) | Outside service | Rounded start and end points of a route | Germany | Necessary to give the directions the buyer asked for; not saved by Asili |
+| GitHub | Code hosting, scheduled checks | No personal data | Global | — |
+
+**Your step:** accept the data processing agreements in the Supabase and Vercel dashboards and keep a copy here.
+
+## Retention (proposed)
+
+| Data | Kept |
+|---|---|
+| Maker account, shop, products | Until the maker deletes it, or 12 months after the last login with no activity (warn first) |
+| Products removed from a maker's website | Hidden at once; deleted after 6 months |
+| Orders, invoices (when built) | As long as tax law requires (KRA records), then deleted |
+| Server logs | ~1 hour (free plan); set a short period on paid plans |
+| Test version data | Deleted before launch; never copied to production |
+
+## Breach plan (one page)
+
+1. **Spot it:** anyone who suspects personal data was exposed (wrong person saw it, key leaked, database opened)
+   tells the owner at once. Processors (Supabase, Vercel) must tell Asili without delay.
+2. **Contain it (same day):** change the exposed keys or tokens, switch off the affected feature, keep notes and times.
+3. **Assess:** what data, whose, how many people, could it harm them (identity, money, safety, reputation)?
+4. **Report:** if there's a real risk of harm, notify the **Office of the Data Protection Commissioner within
+   72 hours** of becoming aware (odpc.go.ke), with what happened, the data involved, what was done, and a contact.
+   If later than 72 hours, give the reasons.
+5. **Tell the people affected** in writing, in plain words, with what they can do (e.g. watch for scam messages).
+6. **Learn:** write down what happened and what changed so it doesn't happen again.

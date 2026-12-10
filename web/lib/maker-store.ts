@@ -387,6 +387,12 @@ const dbStore = {
     writeAuth(null);
     myShopId = null;
   },
+  /** Deletes this maker's account: shop, products, pickup points and every way of logging in. */
+  async deleteAccount() {
+    await rest("rpc/delete_my_account", { method: "POST", body: {} });
+    writeAuth(null);
+    myShopId = null;
+  },
 };
 
 // Local mode: the old browser-only demo, behind the same async interface.
@@ -421,6 +427,7 @@ const localStore = {
   setAvailability: async (id: string, a: Availability) => demo.setAvailability(id, a),
   confirmAll: async () => demo.confirmAll(),
   reset: async () => demo.reset(),
+  deleteAccount: async () => demo.reset(),
 };
 
 export const store: typeof dbStore = storeMode === "db" ? dbStore : (localStore as unknown as typeof dbStore);

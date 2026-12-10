@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
@@ -17,6 +18,7 @@ export default function StartShop() {
   const [website, setWebsite] = useState("");
   const [countrywide, setCountrywide] = useState(false);
   const [terms, setTerms] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -44,7 +46,7 @@ export default function StartShop() {
           if (name.trim().length < 2) return setError("Add your business name.");
           if (!wa) return setError("Add a Kenyan WhatsApp number, e.g. 0712 345 678.");
           if (!makes.length) return setError("Choose at least one thing you make.");
-          if (!terms) return setError("Please tick the last box to continue.");
+          if (!terms || !privacy) return setError("Please tick both boxes at the end to continue.");
           setBusy(true);
           setError("");
           try {
@@ -84,6 +86,13 @@ export default function StartShop() {
         <label className="row small" style={{ alignItems: "flex-start" }}>
           <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ marginTop: 3 }} />
           <span>My shop page is mine: I&apos;m responsible for my products and what my page says.</span>
+        </label>
+        <label className="row small" style={{ alignItems: "flex-start" }}>
+          <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>
+            I&apos;m 18 or over and I&apos;ve read <Link href="/privacy" target="_blank" style={{ color: "var(--forest)", fontWeight: 600 }}>how Asili uses my details</Link>,
+            including that they&apos;re stored in the European Union. My shop details will be shown to buyers.
+          </span>
         </label>
         {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
         <button className="btn primary block" type="submit" disabled={busy}>{busy ? "Creating…" : "Create my shop"}</button>

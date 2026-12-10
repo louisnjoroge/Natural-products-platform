@@ -80,6 +80,7 @@ export function DisclaimerFooter() {
         See a doctor for anything serious.
       </p>
       <Link href="/about-our-products" style={{ color: "var(--forest)", fontWeight: 600 }}>Read more about our products</Link>
+      <Link href="/privacy" style={{ color: "var(--forest)", fontWeight: 600 }}>Your privacy</Link>
     </footer>
   );
 }
