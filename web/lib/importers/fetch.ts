@@ -2,7 +2,7 @@
 // never local or private network addresses; small, time-limited reads.
 import { toReviewItems, type ImportReviewItem } from "./core";
 import { mapShopifyProducts } from "./shopify";
-import { mapWooProducts } from "./woocommerce";
+import { mapWooProducts, mapWooVariations } from "./woocommerce";
 
 const MAX_BYTES = 6_000_000;
 const TIMEOUT_MS = 12_000;
@@ -69,15 +69,28 @@ export async function importFromWebsite(input: string, { timeoutMs = TIMEOUT_MS 
   if (!origin) return { ok: false, reason: "bad_url" };
   try {
     // 1. WooCommerce
-    const woo = [];
+    const wooRaw: unknown[] = [];
     for (let page = 1; page <= MAX_PAGES; page++) {
       const data = await getJson(new URL(`/wp-json/wc/store/v1/products?per_page=100&page=${page}`, origin), 0, timeoutMs);
-      const mapped = mapWooProducts(data);
-      if (!mapped.length) break;
-      woo.push(...mapped);
-      if (mapped.length < 100) break;
+      if (!Array.isArray(data) || !mapWooProducts(data).length) break;
+      wooRaw.push(...data);
+      if (data.length < 100) break;
     }
-    if (woo.length) return { ok: true, platform: "woocommerce", site: origin.host, products: toReviewItems(woo) };
+    if (wooRaw.length) {
+      // Products in several sizes: read each size's own price (one extra read per 100 sizes).
+      const variationsRaw: unknown[] = [];
+      if (wooRaw.some((p) => (p as { type?: string })?.type === "variable")) {
+        for (let page = 1; page <= MAX_PAGES; page++) {
+          const data = await getJson(new URL(`/wp-json/wc/store/v1/products?type=variation&per_page=100&page=${page}`, origin), 0, timeoutMs)
+            .catch(() => null); // sizes are a bonus: never fail the whole import over them
+          if (!Array.isArray(data) || !data.length) break;
+          variationsRaw.push(...data);
+          if (data.length < 100) break;
+        }
+      }
+      const woo = mapWooProducts(wooRaw, mapWooVariations(variationsRaw));
+      return { ok: true, platform: "woocommerce", site: origin.host, products: toReviewItems(woo) };
+    }
 
     // 2. Shopify
     const shop = mapShopifyProducts(await getJson(new URL("/products.json?limit=250", origin), 0, timeoutMs), origin.origin);

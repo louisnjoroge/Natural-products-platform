@@ -3,6 +3,7 @@
 import { CATEGORIES, CONCERNS } from "../sample-data";
 import { detectConcerns } from "../search";
 import { findHealthClaims, suggestWording } from "../rules";
+import type { SizePrice } from "../types";
 
 export interface ImportedProduct {
   externalId: string;
@@ -10,6 +11,8 @@ export interface ImportedProduct {
   priceKes: number;
   priceMaxKes?: number;
   sizes: string[];
+  /** Each size's own price, when the website gives it. */
+  sizePrices?: SizePrice[];
   inStock: boolean;
   siteCategories: string[];
   description: string;

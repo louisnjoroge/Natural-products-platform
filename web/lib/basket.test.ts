@@ -38,3 +38,11 @@ test("one WhatsApp order per maker, with each item, total quantity and total amo
   assert.match(msg, /confirm the final total/);
   assert.match(orderMessage("Liafro", groups[1].lines), /Total: 1 item, KES 800\n/);
 });
+
+test("a size with its own price gives an exact total in the WhatsApp order", () => {
+  const line: BasketLine = { productId: "c1", name: "Clove Essential Oil", size: "30ml", priceKes: 1800, qty: 2, makerSlug: "mugzies", makerName: "Mugzie's", whatsapp: "1" };
+  const msg = orderMessage("Mugzie's", [line]);
+  assert.match(msg, /2 × Clove Essential Oil \(30ml\) — KES 3,600/);
+  assert.match(msg, /Total: 2 items, KES 3,600/);
+  assert.doesNotMatch(msg, /from|confirm the final total/);
+});

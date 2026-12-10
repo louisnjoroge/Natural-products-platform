@@ -7,7 +7,7 @@ import { Pill } from "@/components/ui";
 import { getCategories, getConcerns } from "@/lib/data";
 import { newId } from "@/lib/demo-store";
 import { store } from "@/lib/maker-store";
-import { priceLabel } from "@/lib/format";
+import { kes, priceLabel } from "@/lib/format";
 import type { ImportReviewItem } from "@/lib/importers/core";
 
 type Item = ImportReviewItem & { include: boolean; useSuggestion: boolean };
@@ -73,6 +73,7 @@ export default function ImportFromWebsite() {
         priceKes: p.priceKes,
         priceMaxKes: p.priceMaxKes,
         sizes: p.sizes,
+        sizePrices: p.sizePrices,
         description: p.useSuggestion && p.suggestedDescription ? p.suggestedDescription : p.description,
         ingredients: p.ingredients ?? "",
         freeFrom: [],
@@ -130,7 +131,7 @@ export default function ImportFromWebsite() {
                 <input type="checkbox" checked={p.include} onChange={(e) => update(i, { include: e.target.checked })} style={{ marginTop: 3 }} aria-label={`Include ${p.name}`} />
                 <span className="stack" style={{ gap: 2, flex: 1 }}>
                   <strong className="small">{p.name}</strong>
-                  <span className="tiny">{priceLabel(p)}{p.sizes.length ? ` · ${p.sizes.join(", ")}` : ""}</span>
+                  <span className="tiny">{p.sizePrices?.length ? p.sizePrices.map((s) => `${s.label} ${kes(s.priceKes)}`).join(" · ") : `${priceLabel(p)}${p.sizes.length ? ` · ${p.sizes.join(", ")}` : ""}`}</span>
                 </span>
                 <Pill a={p.inStock ? "available" : "out"} />
               </label>

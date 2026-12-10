@@ -423,4 +423,24 @@ begin
   delete from makers where slug = 'claim-me-soaps';
 end $$;
 
+-- 22. A price for each size, read from the maker's website; junk entries are dropped.
+do $$
+declare sp jsonb;
+begin
+  perform sync_maker_products('test-token', 'liafro', '[
+    {"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":990,"priceMaxKes":1800,"inStock":true,
+     "sizes":["15ml","30ml"],
+     "sizePrices":[{"label":"15ml","priceKes":1000,"inStock":true},{"label":"30ml","priceKes":1800,"inStock":false},
+                   {"label":"","priceKes":5},{"label":"bad","priceKes":"free"},"junk"]}
+  ]'::jsonb);
+  select size_prices into sp from catalog_products where id = 'liafro-1';
+  if sp <> '[{"label":"15ml","price_kes":1000,"in_stock":true},{"label":"30ml","price_kes":1800,"in_stock":false}]'::jsonb then
+    raise exception 'size prices should be kept in order and cleaned, got %', sp;
+  end if;
+  -- A later sync without size prices clears them.
+  perform sync_maker_products('test-token', 'liafro', '[{"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":990}]'::jsonb);
+  select size_prices into sp from catalog_products where id = 'liafro-1';
+  if sp <> '[]'::jsonb then raise exception 'size prices should clear when the site drops them'; end if;
+end $$;
+
 \echo 'All database tests passed.'

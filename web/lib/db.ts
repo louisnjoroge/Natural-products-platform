@@ -1,7 +1,7 @@
 // Tiny Supabase client for server code: plain HTTPS calls to the database's web API.
 // Uses only the PUBLIC (publishable) key; row-level security in the database decides what it may
 // read. The key goes in the `apikey` header only (new Supabase keys must not be sent as a Bearer token).
-import type { Availability, Maker, MakerLocation, Product } from "./types";
+import type { Availability, Maker, MakerLocation, Product, SizePrice } from "./types";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -41,6 +41,7 @@ export interface CatalogRow {
   price_kes: number | string;
   price_max_kes: number | string | null;
   sizes: string[] | null;
+  size_prices?: { label: string; price_kes: number | string; in_stock?: boolean }[] | null;
   image_url: string | null;
   source_url: string | null;
   availability: Availability;
@@ -62,6 +63,9 @@ export function rowToProduct(r: CatalogRow): Product {
     priceKes: Number(r.price_kes),
     priceMaxKes: max,
     sizes: r.sizes && r.sizes.length ? r.sizes : undefined,
+    sizePrices: r.size_prices && r.size_prices.length
+      ? r.size_prices.map((s) => ({ label: s.label, priceKes: Number(s.price_kes), inStock: s.in_stock !== false }))
+      : undefined,
     imageUrl: r.image_url ?? undefined,
     sourceUrl: r.source_url ?? undefined,
     availability: r.availability,
@@ -100,6 +104,7 @@ export interface SyncItem {
   priceKes: number;
   priceMaxKes?: number;
   sizes?: string[];
+  sizePrices?: SizePrice[];
   inStock: boolean;
   imageUrl?: string;
   url?: string;

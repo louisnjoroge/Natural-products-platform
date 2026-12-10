@@ -21,13 +21,18 @@ export function mapShopifyProducts(data: unknown, origin: string): ImportedProdu
     const max = prices.length ? Math.max(...prices) : 0;
     const full = stripHtml(p.body_html ?? "");
     const tags = Array.isArray(p.tags) ? p.tags : (p.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean);
-    const sizes = (p.variants ?? []).map((v) => v.title ?? "").filter((t) => t && t !== "Default Title");
+    const sizeVariants = (p.variants ?? []).filter((v) => v.title && v.title !== "Default Title" && Number.isFinite(Number(v.price)));
+    const sizes = sizeVariants.map((v) => v.title!);
+    const sizePrices = sizeVariants.length > 1
+      ? sizeVariants.map((v) => ({ label: v.title!.slice(0, 40), priceKes: Math.round(Number(v.price)), inStock: v.available !== false }))
+      : undefined;
     return {
       externalId: String(p.id),
       name: tidyName(stripHtml(p.title)),
       priceKes: Math.round(min),
       priceMaxKes: max > min ? Math.round(max) : undefined,
       sizes,
+      sizePrices,
       inStock: (p.variants ?? []).some((v) => v.available !== false),
       siteCategories: [p.product_type ?? "", ...tags].filter(Boolean),
       description: shorten(full),

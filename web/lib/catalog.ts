@@ -52,7 +52,7 @@ async function syncToDb(slug: string, site: string): Promise<boolean> {
     const items: SyncItem[] = res.products.map((p) => ({
       externalId: p.externalId, name: p.name, category: p.category, description: p.description,
       ingredients: p.ingredients, priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes,
-      inStock: p.inStock, imageUrl: p.imageUrl, url: p.url, concerns: p.concerns,
+      sizePrices: p.sizePrices, inStock: p.inStock, imageUrl: p.imageUrl, url: p.url, concerns: p.concerns,
     }));
     await dbRpc<number>("sync_maker_products", { p_token: token, p_maker: slug, p_products: items });
     dbCache = null;
@@ -109,7 +109,7 @@ async function legacySync(slug: string, site: string): Promise<Product[]> {
     const products: Product[] = res.products.map((p) => ({
       id: `${slug}-${p.externalId}`, makerSlug: slug, category: p.category, name: p.name,
       description: p.description, howToUse: "", ingredients: p.ingredients ?? "", freeFrom: [],
-      priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes, imageUrl: p.imageUrl, sourceUrl: p.url,
+      priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes, sizePrices: p.sizePrices, imageUrl: p.imageUrl, sourceUrl: p.url,
       availability: p.inStock ? "available" : "out", availabilityConfirmedAt: now, concerns: p.concerns,
     }));
     legacyCache.set(slug, { at: Date.now(), products });

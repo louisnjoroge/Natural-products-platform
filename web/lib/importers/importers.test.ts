@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { extractIngredients, shorten, stripHtml, suggestCategory, tidyName, toReviewItems } from "./core";
 import { mapShopifyProducts } from "./shopify";
-import { mapWooProducts } from "./woocommerce";
+import { mapWooProducts, mapWooVariations } from "./woocommerce";
 import { checkPublicUrl } from "./fetch";
 
 // Made-up sample shaped like a WooCommerce Store API response.
@@ -131,4 +131,37 @@ test("database rows become app products (numbers, empty lists, missing photos)",
   assert.equal(rowToProduct({ id: "x", maker_slug: "m", category: "c", name: "n", description: "", how_to_use: "",
     ingredients: "", free_from: [], price_kes: 950, price_max_kes: "1700.00", sizes: ["125g", "220g"], image_url: "https://i", source_url: null,
     availability: "low", availability_confirmed_at: "2026-12-10T00:00:00Z", concerns: [] }).priceMaxKes, 1700);
+});
+
+test("WooCommerce: each size keeps its own price (clove oil 15ml / 30ml)", () => {
+  const products = [{
+    id: 3441, name: "clove essential oil", type: "variable",
+    prices: { currency_minor_unit: 2, price: "100000", price_range: { min_amount: "100000", max_amount: "180000" } },
+    attributes: [{ name: "size", terms: [{ name: "15ml" }, { name: "30ml" }] }],
+    variations: [{ id: 3532 }, { id: 3533 }],
+  }];
+  const variations = [
+    { id: 3533, parent: 3441, type: "variation", prices: { currency_minor_unit: 2, price: "180000" }, is_in_stock: false, variation: "size: 30ml" },
+    { id: 3532, parent: 3441, type: "variation", prices: { currency_minor_unit: 2, price: "100000" }, variation: "size: 15ml" },
+    { id: 9, parent: 1, variation: "" },
+  ];
+  const [p] = mapWooProducts(products, mapWooVariations(variations));
+  assert.deepEqual(p.sizePrices, [
+    { label: "15ml", priceKes: 1000, inStock: true },
+    { label: "30ml", priceKes: 1800, inStock: false },
+  ]);
+  assert.deepEqual(p.sizes, ["15ml", "30ml"]);
+  assert.equal(p.priceKes, 1000);
+  assert.equal(p.priceMaxKes, 1800);
+  // Without the size list, the product still imports with its price range.
+  const [q] = mapWooProducts(products);
+  assert.equal(q.sizePrices, undefined);
+  assert.equal(q.priceMaxKes, 1800);
+});
+
+test("Shopify: each variant's price becomes a size price", () => {
+  const [p] = mapShopifyProducts({ products: [{ id: 1, title: "Rose Oil", variants: [
+    { title: "15ml", price: "900.00", available: true }, { title: "30ml", price: "1600.00", available: true },
+  ] }] }, "https://shop.example");
+  assert.deepEqual(p.sizePrices, [{ label: "15ml", priceKes: 900, inStock: true }, { label: "30ml", priceKes: 1600, inStock: true }]);
 });

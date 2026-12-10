@@ -4,7 +4,7 @@ import { AddToBasket } from "@/components/basket";
 import { Pill, ResultRow } from "@/components/ui";
 import { getCircleCover, getMakerBySlug, getProduct } from "@/lib/catalog";
 import { DEFAULT_AREA, getConcerns } from "@/lib/data";
-import { priceLabel } from "@/lib/format";
+import { kes, priceLabel } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           {m.tillNumber && <p className="small">M-Pesa Buy Goods Till: <strong>{m.tillNumber}</strong></p>}
           {m.whatsapp && (
             <AddToBasket
-              productId={p.id} name={p.name} priceKes={p.priceKes} priceMaxKes={p.priceMaxKes} sizes={p.sizes}
+              productId={p.id} name={p.name} priceKes={p.priceKes} priceMaxKes={p.priceMaxKes} sizes={p.sizes} sizePrices={p.sizePrices}
               makerSlug={m.slug} makerName={m.businessName} whatsapp={m.whatsapp}
             />
           )}
@@ -70,7 +70,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <p className="small">{p.description}</p>
         <p className="small"><strong>Ingredients:</strong> {p.ingredients}</p>
         {p.freeFrom.length > 0 && <div className="row wrap">{p.freeFrom.map((f) => <span key={f} className="chip">{f}</span>)}</div>}
-        {p.sizes && p.sizes.length > 0 && <p className="small"><strong>Sizes:</strong> {p.sizes.join(", ")}</p>}
+        {p.sizePrices && p.sizePrices.length > 0
+          ? <p className="small"><strong>Sizes:</strong> {p.sizePrices.map((s) => `${s.label} ${kes(s.priceKes)}${s.inStock === false ? " (sold out)" : ""}`).join(" · ")}</p>
+          : p.sizes && p.sizes.length > 0 && <p className="small"><strong>Sizes:</strong> {p.sizes.join(", ")}</p>}
         <p className="small"><strong>How to use:</strong> {p.howToUse}</p>
         {concerns.length > 0 && <p className="small"><strong>The maker lists it for:</strong> {concerns.map((c) => c.name.toLowerCase()).join(", ")}.</p>}
       </section>

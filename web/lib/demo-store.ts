@@ -3,7 +3,7 @@
 // It lets you test the maker flow before the real database is connected.
 // When Supabase is connected, these functions are replaced by database calls
 // with the same shapes (profiles, makers, products, product_concerns).
-import type { Availability, MakerLocation } from "./types";
+import type { Availability, MakerLocation, SizePrice } from "./types";
 
 export interface DemoSession {
   phone: string;
@@ -32,6 +32,7 @@ export interface DemoProduct {
   priceKes: number;
   priceMaxKes?: number;
   sizes?: string[];
+  sizePrices?: SizePrice[];
   description: string;
   ingredients: string;
   freeFrom: string[];

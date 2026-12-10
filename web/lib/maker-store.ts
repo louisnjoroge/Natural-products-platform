@@ -200,6 +200,7 @@ function shopFromRow(r: ShopRow): DemoShop {
 
 interface ProductRow {
   id: string; public_id: string; name: string; price_kes: number | string; price_max_kes: number | string | null; sizes: string[];
+  size_prices: { label: string; price_kes: number | string; in_stock?: boolean }[] | null;
   description: string | null; ingredients: string | null; free_from: string[]; availability: Availability;
   availability_confirmed_at: string; source: "manual" | "website" | "instagram" | "helper"; source_url: string | null; image_url: string | null;
   categories: { slug: string } | null; product_concerns: { concerns: { slug: string } }[];
@@ -209,6 +210,7 @@ function productFromRow(r: ProductRow): DemoProduct {
   return {
     id: r.id, name: r.name, category: r.categories?.slug ?? "", priceKes: Number(r.price_kes),
     priceMaxKes: r.price_max_kes == null ? undefined : Number(r.price_max_kes), sizes: r.sizes?.length ? r.sizes : undefined,
+    sizePrices: r.size_prices?.length ? r.size_prices.map((x) => ({ label: x.label, priceKes: Number(x.price_kes), inStock: x.in_stock !== false })) : undefined,
     description: r.description ?? "", ingredients: r.ingredients ?? "", freeFrom: r.free_from ?? [],
     concerns: r.product_concerns.map((c) => c.concerns.slug), availability: r.availability,
     availabilityConfirmedAt: r.availability_confirmed_at, source: r.source === "website" ? "website" : "manual",
@@ -344,7 +346,7 @@ const dbStore = {
     const id = await shopId().catch(() => null);
     if (!id) return [];
     const rows = await rest<ProductRow[]>(
-      `products?maker_id=eq.${id}&select=id,public_id,name,price_kes,price_max_kes,sizes,description,ingredients,free_from,availability,availability_confirmed_at,source,source_url,image_url,categories(slug),product_concerns(concerns(slug))&order=created_at`,
+      `products?maker_id=eq.${id}&select=id,public_id,name,price_kes,price_max_kes,sizes,size_prices,description,ingredients,free_from,availability,availability_confirmed_at,source,source_url,image_url,categories(slug),product_concerns(concerns(slug))&order=created_at`,
     );
     return rows.map(productFromRow);
   },
@@ -357,7 +359,9 @@ const dbStore = {
       body: ps.map((p) => ({
         maker_id: id, category_id: r.categories.get(p.category) ?? null, name: p.name, description: p.description || null,
         ingredients: p.ingredients || null, free_from: p.freeFrom, price_kes: p.priceKes, price_max_kes: p.priceMaxKes ?? null,
-        sizes: p.sizes ?? [], image_url: p.imageUrl ?? null, source_url: p.sourceUrl ?? null, availability: p.availability,
+        sizes: p.sizes ?? [],
+        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: x.label.slice(0, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
+        image_url: p.imageUrl ?? null, source_url: p.sourceUrl ?? null, availability: p.availability,
         is_published: true,
       })),
     });

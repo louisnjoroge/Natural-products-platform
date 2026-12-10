@@ -62,6 +62,12 @@ export interface Maker {
   dataOrigin?: "sample" | "test" | "live";
 }
 
+export interface SizePrice {
+  label: string;
+  priceKes: number;
+  inStock?: boolean;
+}
+
 export interface Product {
   id: string;
   makerSlug: string;
@@ -75,6 +81,8 @@ export interface Product {
   /** Highest size price, when sizes differ ("from KES X"). */
   priceMaxKes?: number;
   sizes?: string[];
+  /** Each size's own price, when the maker or their website gives it (e.g. 15ml KES 1,000, 30ml KES 1,800). */
+  sizePrices?: SizePrice[];
   imageUrl?: string;
   /** Product page on the maker's own website. */
   sourceUrl?: string;
