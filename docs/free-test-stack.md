@@ -13,6 +13,8 @@ Rule: while cash is tight, every part runs on a **free or sandbox version of the
 | Maker login | Supabase test numbers with fixed codes (no messages sent) | Same login screen and flow | Real codes | per message below |
 | Login codes by WhatsApp | Meta test number: real WhatsApp codes to up to 5 phones, no business verification | Yes, exactly | Verified Asili number | ~KSh 0.52 per delivered code |
 | SMS backup | Optional: own phone + SIM gateway (small bundle cost) | Partly (sender is a 07xx number) | Registered "ASILI" sender via licensed provider | ~KSh 1 per SMS |
+| Google login (makers) | Google Cloud project in testing mode (free, invited test users) | Yes, same button | Publish the consent screen (privacy policy + domain) | $0 |
+| Facebook login (makers) | Meta app in development mode (free, app roles/testers only) | Yes, same button | Meta app review, done with the WhatsApp verification | $0 |
 | Email codes | Parked (needs a domain + email service) | — | Optional later | free tiers exist |
 | Payments | M-Pesa code match, maker confirms | Yes — this *is* the commercial design | Same | $0 |
 | Automatic payment check (later) | Safaricom Daraja sandbox (free, no business account) | Yes, simulated payments | Maker's own Till via Daraja production | $0 to Asili |

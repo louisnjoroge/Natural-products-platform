@@ -24,6 +24,9 @@
   number reaches the "send code" step (`public.asili_send_code`, the Send SMS hook), which refuses politely for now;
   later it sends codes by WhatsApp with SMS as backup. A profile is created automatically; a confirmed phone is recorded
   on it, and a test shop made earlier with the old anonymous login moves to the verified account with the same number.
+  Makers can also log in with **Google** or **Facebook** (buttons appear only once switched on in Supabase), and can
+  connect several ways to one account from their shop page ("Ways to log in"), so phone, Google and Facebook all open
+  the same shop. Needs: Authentication → URL Configuration (site + `/auth/callback` redirect) and "Allow manual linking".
   Each account may create **one** shop and manage only its own shop, products and pickup points (row-level security).
   Status, verification, plan, label, sync and owner fields are set by the database (`makers_guard`, `products_guard`),
   never by the phone. Testers can delete their own test shop.

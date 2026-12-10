@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { DemoBanner } from "@/components/demo";
+import { ProviderButtons } from "@/components/login-buttons";
 import { Logo } from "@/components/ui";
 import { store, storeMode } from "@/lib/maker-store";
 import { DEMO_CODE, normalizeKenyanPhone } from "@/lib/rules";
@@ -17,6 +18,8 @@ function LoginForm() {
 
   if (!sentTo) {
     return (
+      <>
+      <ProviderButtons next={next} />
       <form
         className="stack"
         style={{ gap: 14 }}
@@ -44,6 +47,7 @@ function LoginForm() {
         <button className="btn primary block" type="submit" disabled={busy}>{busy ? "Sending…" : "Send me a code"}</button>
         <p className="tiny">No password needed. Your phone number is how you log in.</p>
       </form>
+      </>
     );
   }
 

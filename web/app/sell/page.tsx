@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { DemoBanner, useDemo } from "@/components/demo";
+import { LoginMethods } from "@/components/login-methods";
 import { Logo } from "@/components/ui";
 import { store, storeMode } from "@/lib/maker-store";
 import { AVAILABILITY_LABEL, priceLabel } from "@/lib/format";
@@ -88,6 +89,8 @@ export default function MyShop() {
           </div>
         ))}
       </div>
+
+      <LoginMethods />
 
       <button className="btn secondary block" onClick={async () => { if (window.confirm(storeMode === "db" ? "Delete your test shop, its products and pickup points? This can't be undone." : "Delete your demo shop and products from this phone?")) { await store.reset(); router.push("/"); } }}>
         {storeMode === "db" ? "Delete my test shop" : "Start the demo over"}
