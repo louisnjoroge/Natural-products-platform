@@ -53,6 +53,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           {(m.locations ?? []).map((l) => (
             <p key={l.name} className="small"><strong>{l.kind === "shop" ? "Shop" : "Pickup"}:</strong> {l.name}, {l.address}{l.hours ? ` (${l.hours})` : ""}</p>
           ))}
+          {(m.locations ?? []).length > 0 && <Link className="btn secondary block" href={`/m/${m.slug}#pickup`}>Get directions</Link>}
           {m.deliversCountrywide && <p className="small">Delivers countrywide by courier.</p>}
           <p className="tiny">In-app ordering with M-Pesa code confirmation is coming next.</p>
         </section>

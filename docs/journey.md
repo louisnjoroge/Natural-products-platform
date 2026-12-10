@@ -23,6 +23,8 @@ _Updated 9 Dec 2026_
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 10 Dec | Maps: Google, Petal (Huawei) or Microsoft instead of OpenStreetMap? | **Keep OpenStreetMap** — free, no account, no usage cap. Google: ~10k free map loads/month then paid; Petal: web map paid per load (monthly coupon for company accounts); Microsoft: Bing Maps retired, Azure Maps ~5k free/month. Map choice doesn't affect which phones work (it's a website) |
+| 10 Dec | Directions on our own map, like Google Maps | **Done** — "Directions" on each pickup point/shop: route line, time, distance, Drive/Walk, turn-by-turn steps; uses phone location only if allowed (else the buyer's area); "Navigate in my phone's map app" opens a chooser on Android (Google Maps, Petal Maps…). Free OpenStreetMap routing for testing (fair use); swap to paid/self-run routing at launch. Matatu routes not included |
 | 9 Dec | List everything, but only show body, face and hair care for now | **Done** — every category stays listed and synced; buyers only see soaps, bath & body, butters & creams, oils, essential oils, face, lips, beard and hair. Hidden for now: candles, herbal teas, snacks, gift sets, accessories (e.g. soap decks). One switch per category to show them later |
 | 9 Dec | Second test maker: Liafro (liafro.com) | **Done** — 51 products imported; pop-up shops at Village Market + Yaya Centre listed as shops; new category "Candles & home scents" and Gigiri area; importer fixes (candles, foot soaks, size options only for multi-size products). To confirm with Liafro: OK to list, WhatsApp number, shop hours |
 | 9 Dec | Mugzie's pickup point | Likely none — fine: they show by area (Nakuru) and in "Delivering countrywide" |

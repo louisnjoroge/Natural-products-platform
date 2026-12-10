@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DisclaimerFooter, LogoMark, Pill, ResultRow } from "@/components/ui";
 import { getMakerProducts, searchInMaker } from "@/lib/catalog";
-import { DEFAULT_AREA, getCirclePartners, getMaker } from "@/lib/data";
-import { ResultsMap } from "@/components/results-map";
+import { DEFAULT_AREA, getArea, getCirclePartners, getMaker } from "@/lib/data";
+import { DirectionsMap } from "@/components/directions-map";
 import { priceLabel, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -12,9 +12,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: m ? m.businessName : "Shop not found" };
 }
 
-export default async function Storefront({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string }> }) {
+export default async function Storefront({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; near?: string }> }) {
   const { slug } = await params;
-  const { q = "" } = await searchParams;
+  const { q = "", near } = await searchParams;
+  const buyerArea = near ? getArea(near) : DEFAULT_AREA;
   const m = getMaker(slug);
   if (!m) notFound();
   const products = await getMakerProducts(m.slug);
@@ -51,16 +52,10 @@ export default async function Storefront({ params, searchParams }: { params: Pro
         {m.syncedFrom && <div className="note green small">Products synced from {m.syncedFrom}. Prices and stock follow the maker&apos;s website.</div>}
 
         {m.locations && m.locations.length > 0 && (
-          <section className="stack" style={{ gap: 8 }}>
+          <section id="pickup" className="stack" style={{ gap: 8 }}>
             <h2 className="h2">Pickup &amp; shops</h2>
-            <ResultsMap center={{ lat: m.locations[0].lat, lng: m.locations[0].lng }} height={180}
-              pins={m.locations.map((l, i) => ({ id: `loc-${i}`, lat: l.lat, lng: l.lng, label: l.kind === "shop" ? "Shop" : "Pickup", title: `${l.name} · ${l.address}`, href: `/m/${m.slug}` }))} />
-            {m.locations.map((l) => (
-              <div key={l.name} className="card stack" style={{ gap: 2 }}>
-                <strong className="small">{l.kind === "shop" ? "Shop" : "Pickup point"}: {l.name}</strong>
-                <span className="tiny">{l.address} · {l.area}{l.hours ? ` · ${l.hours}` : ""}</span>
-              </div>
-            ))}
+            <DirectionsMap locations={m.locations} brandColor={m.brandColor}
+              fallback={{ lat: buyerArea.lat, lng: buyerArea.lng, name: buyerArea.name }} />
           </section>
         )}
 
