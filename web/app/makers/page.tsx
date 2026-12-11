@@ -9,7 +9,7 @@ const PROMISES: [string, string][] = [
   ["No website needed", "Your shop page comes with its own link to share on WhatsApp and Instagram. No hosting, no developer, no extra bills."],
   ["Found by the problems you solve", "Buyers often search \"dry, itchy scalp\", not a product name. Asili matches them to what you make."],
   ["Know your numbers", "Every sale in one place, even WhatsApp and market sales. Pro adds KRA eTIMS invoices."],
-  ["Free to leave", "Download your products and sales records whenever you like. Your customers follow you, not us."],
+  ["Free to leave", "Download your products whenever you like (sales records too, once orders are on Asili). Your customers follow you, not us."],
 ];
 
 export default function Makers() {

@@ -18,3 +18,14 @@ test("the buyer's location is rounded to about 100 m", async () => {
   assert.deepEqual(p, { lat: -1.292, lng: 36.822 });
   assert.ok(routeUrl("car", p, { lat: -1.3, lng: 36.8 }).includes("36.82200,-1.29200"));
 });
+
+test("product download: a spreadsheet file that opens safely", async () => {
+  const { productsCsv } = await import("./export");
+  const csv = productsCsv([{ id: "1", name: 'Shea "Gold" Butter', category: "butters-creams", priceKes: 950, description: "=HYPERLINK(\"x\")",
+    ingredients: "", freeFrom: [], concerns: ["very-dry-skin"], availability: "available", availabilityConfirmedAt: "", source: "manual",
+    sizePrices: [{ label: "125g", priceKes: 950, inStock: true }, { label: "220g", priceKes: 1700, inStock: false }] }]);
+  assert.ok(csv.startsWith("﻿\"Name\""));
+  assert.ok(csv.includes('"Shea ""Gold"" Butter"'));
+  assert.ok(csv.includes("125g 950; 220g 1700 (sold out)"));
+  assert.ok(csv.includes(`"'=HYPERLINK`), "formulas are shown as text, never run");
+});

@@ -10,6 +10,7 @@ import { store, storeMode } from "@/lib/maker-store";
 import { AVAILABILITY_LABEL, priceLabel } from "@/lib/format";
 import { effectiveAvailability } from "@/lib/search";
 import type { Availability } from "@/lib/types";
+import { productsCsv } from "@/lib/export";
 
 const STATES: Availability[] = ["available", "low", "out"];
 const COLORS: Record<string, string> = { available: "var(--forest)", low: "var(--low)", out: "var(--out)" };
@@ -60,6 +61,19 @@ export default function MyShop() {
         <Link href="/sell/add" className="btn primary">Add a product</Link>
         <button className="btn secondary" onClick={async () => { await store.confirmAll(); await refresh(); }} disabled={!products.length}>Nothing changed</button>
       </div>
+      {products.length > 0 && (
+        <button className="small" style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, color: "var(--forest)", fontWeight: 600, cursor: "pointer" }}
+          onClick={() => {
+            const url = URL.createObjectURL(new Blob([productsCsv(products)], { type: "text/csv;charset=utf-8" }));
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${shop.slug}-products.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}>
+          Download my products (spreadsheet) ↓
+        </button>
+      )}
 
       {stale > 0 && (
         <div className="note sand small">

@@ -569,4 +569,25 @@ begin
   delete from auth.users where id = me;
 end $$;
 
+-- 26. "Recommend a maker" (audit fix 18): visitors can send one (small), never read them.
+grant insert on recommendations to anon; -- Supabase gives visitors this by default
+set role anon;
+do $$
+declare n int; ok boolean := false;
+begin
+  insert into recommendations (maker_name, where_found, handle_or_link, makes) values ('Kanga Soaps', 'instagram', '@kangasoaps', '{Soaps}');
+  begin
+    insert into recommendations (maker_name) values (repeat('x', 500));
+  exception when check_violation then ok := true;
+  end;
+  if not ok then raise exception 'oversized recommendation must be refused'; end if;
+end $$;
+reset role;
+do $$
+declare n int;
+begin
+  select count(*) into n from recommendations where maker_name = 'Kanga Soaps' and not credit_me;
+  if n <> 1 then raise exception 'recommendation should be saved'; end if;
+end $$;
+
 \echo 'All database tests passed.'

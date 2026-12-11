@@ -35,7 +35,7 @@ export default async function Storefront({ params, searchParams }: { params: Pro
         <div className="row between" style={{ alignItems: "flex-end" }}>
           <div style={{ width: 68, height: 68, borderRadius: 20, background: brand, border: "4px solid var(--cream)", color: "#fff", display: "grid", placeItems: "center", font: "700 26px var(--display)" }}>{m.businessName[0]}</div>
           <div className="row">
-            <button className="btn primary" style={{ background: brand, minHeight: 40 }} disabled title="Following needs an account: coming next">Follow</button>
+            {/* "Follow" appears here once buyers can have accounts. */}
             {m.websiteUrl && <a className="btn secondary" style={{ minHeight: 40 }} href={m.websiteUrl} rel="noopener" target="_blank">Website</a>}
           </div>
         </div>

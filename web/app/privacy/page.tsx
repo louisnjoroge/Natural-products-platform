@@ -39,6 +39,8 @@ export default function Privacy() {
         <ul className="small muted" style={list}>
           <li>No account, name or phone number is needed to browse or order.</li>
           <li>Your basket is kept on your own phone, not by Asili.</li>
+          <li>If you recommend a maker, we keep only what you type about their business (name, public handle or link, what
+            they make), to invite them. Nothing about you is kept with it.</li>
           <li>When you send an order, it goes from your WhatsApp straight to the maker. Asili doesn&apos;t see it.</li>
           <li>Your location is used only if you allow it, only to draw a route to a pickup point or shop. It is rounded
             to about 100 metres and is not saved.</li>
