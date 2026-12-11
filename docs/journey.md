@@ -9,17 +9,18 @@ This file tracks how the idea has evolved. When a new concept comes in, it gets 
 **Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; its responsibility is the efficiency of the connection.
 
 ## Where we left off
-_Updated 10 Dec 2026_
+_Updated 11 Dec 2026_
 
 - **App online (test):** https://natural-products-platform.vercel.app
-- **Done (code):** buyer side (search by product or concern, storefronts, product pages); maker side in demo mode (phone login, sign-up, add product, stock, **website import**); towns outside Nairobi + "delivers countrywide"; suggest-only wording.
-- **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide; probably no pickup point — fine) and Liafro (Nairobi, pop-up shops at Village Market and Yaya Centre; shop hours still to get).
+- **Done (code):** buyer side (search by product or concern, best match first then nearest; storefronts; product pages with sizes and exact prices; basket and one WhatsApp order per maker); maker side on the real database (phone login with invited test numbers, Google login, start a shop, add/edit/remove products, sizes with their own prices, stock, pickup points, website import, "Show on Asili" for website products, "Download my products", delete account); privacy notice and terms (drafts for the lawyer).
+- **Code audit:** all 20 items fixed and live; architecture review #1–#5 done (one home each for prices/sizes, login, website sync, reference lists, search). 94 app checks + 26 database checks run on every change.
+- **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide) and Liafro (Nairobi pop-ups). New products on their sites now wait for an OK before buyers see them.
 - **Shown to buyers (for now):** body, face and hair care only; candles, teas, snacks, gift sets and accessories are listed but hidden.
 - **Database:** Supabase project live (Frankfurt, free plan); see docs/database.md.
 - **Rule:** free test options that mirror the commercial version (docs/free-test-stack.md).
-- **Next (code):** codes by WhatsApp (SMS backup, possibly from your own phone gateway during the pilot); in-app orders with M-Pesa code confirmation (orders need their update rules first).
-- **Waiting on you:** create the Meta developer app (free test number) and start Meta business verification.
-- **Next (business):** interview 5–10 makers; seed list of ~30 concerns (growing: 16 now); "Get it for me" fees + courier partner (later).
+- **Next (code):** codes by WhatsApp (SMS backup); in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing (needed when a website maker like Liafro claims their shop); "Get it for me" is only a placeholder.
+- **Waiting on you:** create the Meta developer app (free test number) and start Meta business verification; set a privacy contact (`NEXT_PUBLIC_PRIVACY_CONTACT` in Vercel); accept the Supabase and Vercel data processing agreements; Liafro: OK to list, WhatsApp number, shop hours, photo permission.
+- **Next (business):** interview 5–10 makers; grow the concern list (~30); "Get it for me" fees + courier partner (later).
 - **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
 
 ## Idea log (newest first)
