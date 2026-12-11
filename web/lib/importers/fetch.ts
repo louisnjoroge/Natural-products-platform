@@ -2,6 +2,7 @@
 // never local or private network addresses (checked on the name AND on the address it points to,
 // before every request and every redirect); small, time-limited reads.
 import { lookup } from "node:dns/promises";
+import type { Concern } from "../types";
 import { toReviewItems, type ImportReviewItem } from "./core";
 import { mapShopifyProducts } from "./shopify";
 import { mapWooProducts, mapWooVariations } from "./woocommerce";
@@ -142,7 +143,10 @@ async function readPages(
 }
 
 /** timeoutMs: per request. Background syncs can afford to wait longer than a maker watching the screen. */
-export async function importFromWebsite(input: string, { timeoutMs = TIMEOUT_MS }: { timeoutMs?: number } = {}): Promise<ImportResult> {
+export async function importFromWebsite(
+  input: string,
+  { timeoutMs = TIMEOUT_MS, concerns }: { timeoutMs?: number; concerns?: Concern[] } = {},
+): Promise<ImportResult> {
   const origin = checkPublicUrl(input);
   if (!origin) return { ok: false, reason: "bad_url" };
   try {
@@ -158,7 +162,7 @@ export async function importFromWebsite(input: string, { timeoutMs = TIMEOUT_MS 
           .catch(() => ({ all: [], complete: false }));
       }
       const products = mapWooProducts(woo.all, mapWooVariations(variations.all));
-      return { ok: true, platform: "woocommerce", site: origin.host, products: toReviewItems(products), complete: woo.complete && variations.complete };
+      return { ok: true, platform: "woocommerce", site: origin.host, products: toReviewItems(products, concerns), complete: woo.complete && variations.complete };
     }
 
     // 2. Shopify (the list comes wrapped: { products: [...] })
@@ -167,7 +171,7 @@ export async function importFromWebsite(input: string, { timeoutMs = TIMEOUT_MS 
       (raw) => (raw as { products?: unknown })?.products ?? null);
     if (shop.all.length) {
       const products = mapShopifyProducts({ products: shop.all }, origin.origin);
-      return { ok: true, platform: "shopify", site: origin.host, products: toReviewItems(products), complete: shop.complete };
+      return { ok: true, platform: "shopify", site: origin.host, products: toReviewItems(products, concerns), complete: shop.complete };
     }
 
     if (wooError) throw wooError;

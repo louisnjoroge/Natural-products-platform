@@ -3,16 +3,17 @@ import Link from "next/link";
 
 import { MakerLoading, useMakerPage } from "@/components/demo";
 import { LogoMark, Pill } from "@/components/ui";
-import { getConcerns } from "@/lib/data";
 import { priceLabel, whatsappLink } from "@/lib/format";
 import { effectiveAvailability } from "@/lib/search";
 import { siteUrl } from "@/lib/text";
+import { useReferenceLists } from "@/components/reference-lists";
 
 export default function MyShopPreview() {
   const { allowed, session, shop, products } = useMakerPage("shop", "/sell/shop");
+  const lists = useReferenceLists();
   if (!allowed || !session || !shop) return <MakerLoading />;
 
-  const concernName = new Map(getConcerns().map((c) => [c.slug, c.name]));
+  const concernName = new Map(lists.concerns.map((c) => [c.slug, c.name]));
   const wa = whatsappLink(shop.whatsapp, `Hi ${shop.businessName}, I found you on Asili.`);
 
   return (

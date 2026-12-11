@@ -4,7 +4,7 @@ import { CATEGORIES, CONCERNS } from "../sample-data";
 import { detectConcerns } from "../search";
 import { findHealthClaims, suggestWording } from "../rules";
 import { cleanText, clip, webUrl } from "../text";
-import type { SizePrice } from "../types";
+import type { Concern, SizePrice } from "../types";
 import { normalizePricing, okPrice } from "../pricing";
 
 export interface ImportedProduct {
@@ -115,11 +115,11 @@ export function cleanImported(p: ImportedProduct): ImportedProduct | null {
 }
 
 /** Turn imported products into review items with suggestions. */
-export function toReviewItems(products: ImportedProduct[]): ImportReviewItem[] {
+export function toReviewItems(products: ImportedProduct[], concernList: Concern[] = CONCERNS): ImportReviewItem[] {
   return products.map(cleanImported).filter((p): p is ImportedProduct => p !== null).map((p) => {
-    const concerns = detectConcerns(`${p.name}. ${p.description}`, CONCERNS).map((c) => c.slug);
+    const concerns = detectConcerns(`${p.name}. ${p.description}`, concernList).map((c) => c.slug);
     const claims = findHealthClaims(p.description);
-    const names = CONCERNS.filter((c) => concerns.includes(c.slug)).map((c) => c.name);
+    const names = concernList.filter((c) => concerns.includes(c.slug)).map((c) => c.name);
     return {
       ...p,
       category: suggestCategory(p.name, p.siteCategories),

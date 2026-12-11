@@ -4,14 +4,15 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { ProductForm } from "@/components/product-form";
-import { getCategories } from "@/lib/data";
 import type { DemoProduct } from "@/lib/demo-store";
 import { store } from "@/lib/maker-store";
+import { useReferenceLists } from "@/components/reference-lists";
 
 export default function EditProduct() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { allowed, session, shop } = useMakerPage("shop", `/sell/edit/${id}`);
+  const lists = useReferenceLists();
   const [product, setProduct] = useState<DemoProduct | null | undefined>(undefined);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -39,7 +40,7 @@ export default function EditProduct() {
       <DemoBanner />
       <ProductForm
         initial={product}
-        defaultCategory={shop.makes[0] ?? getCategories()[0].slug}
+        defaultCategory={shop.makes[0] ?? lists.categories[0].slug}
         saveLabel="Save changes"
         onSave={async (p) => {
           await store.updateProduct(p);

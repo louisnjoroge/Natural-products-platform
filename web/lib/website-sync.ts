@@ -11,6 +11,7 @@ import { dbRpc, dbSelect } from "./db";
 import { importFromWebsite } from "./importers/fetch";
 import { fromWebsite, websiteProduct } from "./importers/to-asili";
 import type { Product } from "./types";
+import { loadReferenceLists } from "./reference-lists";
 
 const HOUR = 60 * 60 * 1000;
 const RETRY_MS = 15 * 60 * 1000; // a site that failed is tried again at most every 15 minutes
@@ -31,7 +32,8 @@ async function syncToDb(slug: string, site: string): Promise<boolean> {
   syncing.add(slug);
   lastAttempt.set(slug, Date.now());
   try {
-    const res = await importFromWebsite(site, { timeoutMs: 25_000 }); // background: nobody is waiting
+    const { concerns } = await loadReferenceLists();
+    const res = await importFromWebsite(site, { timeoutMs: 25_000, concerns }); // background: nobody is waiting
     if (!res.ok || res.products.length === 0) {
       // Never wipe a maker because their site was down; keep what we have and try later.
       console.error(`website sync skipped for ${slug}: ${res.ok ? "no products found" : `${res.reason} ${res.detail ?? ""}`}`);
@@ -91,7 +93,7 @@ async function readLive(slug: string, site: string): Promise<Product[]> {
   const hit = memory.get(slug);
   if (hit && Date.now() - hit.at < HOUR) return hit.products;
   try {
-    const res = await importFromWebsite(site);
+    const res = await importFromWebsite(site, { concerns: (await loadReferenceLists()).concerns });
     if (!res.ok || (!res.complete && hit)) return hit?.products ?? [];
     const now = new Date().toISOString();
     const products = res.products.map((p) => websiteProduct(slug, fromWebsite(p), now));

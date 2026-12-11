@@ -1,7 +1,6 @@
 "use client";
 // The product form, shared by "Add a product" and "Edit product".
 import { useState } from "react";
-import { getCategories, getConcerns } from "@/lib/data";
 import { newId, type DemoProduct } from "@/lib/demo-store";
 import { AVAILABILITY_LABEL } from "@/lib/format";
 import { findHealthClaims, suggestWording } from "@/lib/rules";
@@ -9,6 +8,7 @@ import { parseKes } from "@/lib/price";
 import { buildSizePrices, MAX_SIZES, type SizeRow } from "@/lib/sizes";
 import type { Availability } from "@/lib/types";
 import { withSinglePrice, type Pricing } from "@/lib/pricing";
+import { useReferenceLists } from "@/components/reference-lists";
 
 const FREE_FROM = ["paraben-free", "sulphate-free", "fragrance-free", "vegan", "palm-oil free"];
 const STATES: Availability[] = ["available", "low", "out"];
@@ -28,6 +28,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
   saveLabel: string;
   onSave: (p: DemoProduct) => Promise<void>;
 }) {
+  const lists = useReferenceLists();
   const sized = (initial?.sizePrices?.length ?? 0) > 1;
   const [name, setName] = useState(initial?.name ?? "");
   const [price, setPrice] = useState(initial && !sized ? String(initial.priceKes) : "");
@@ -45,7 +46,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
   const [busy, setBusy] = useState(false);
 
   const claims = findHealthClaims(description);
-  const concernNames = getConcerns().filter((c) => concerns.includes(c.slug)).map((c) => c.name);
+  const concernNames = lists.concerns.filter((c) => concerns.includes(c.slug)).map((c) => c.name);
   const suggestion = claims.length ? suggestWording(description, concernNames) : "";
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -87,7 +88,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
         <label className="field">
           Category
           <select className="select" style={{ height: 46 }} value={category} onChange={(e) => setCategory(e.target.value)}>
-            {getCategories().map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            {lists.categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
           </select>
         </label>
         <fieldset className="stack" style={{ border: "none", margin: 0, padding: 0, gap: 8 }}>
@@ -141,7 +142,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
         </fieldset>
         <fieldset className="stack" style={{ border: "none", margin: 0, padding: 0 }}>
           <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Helps with (buyers searching these will find it)</legend>
-          <div className="row wrap">{getConcerns().map((c) => <button key={c.slug} type="button" className="chip" aria-pressed={concerns.includes(c.slug)} onClick={() => toggle(concerns, setConcerns, c.slug)} style={concerns.includes(c.slug) ? on : undefined}>{c.name}</button>)}</div>
+          <div className="row wrap">{lists.concerns.map((c) => <button key={c.slug} type="button" className="chip" aria-pressed={concerns.includes(c.slug)} onClick={() => toggle(concerns, setConcerns, c.slug)} style={concerns.includes(c.slug) ? on : undefined}>{c.name}</button>)}</div>
         </fieldset>
         <fieldset className="stack" style={{ border: "none", margin: 0, padding: 0 }}>
           <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Availability</legend>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { importFromWebsite } from "@/lib/importers/fetch";
+import { loadReferenceLists } from "@/lib/reference-lists";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -38,6 +39,6 @@ export async function POST(req: Request) {
   if (body.consent !== true) {
     return NextResponse.json({ ok: false, reason: "no_consent" }, { status: 400 });
   }
-  const result = await importFromWebsite(body.url);
+  const result = await importFromWebsite(body.url, { concerns: (await loadReferenceLists()).concerns });
   return NextResponse.json(result, { status: result.ok ? 200 : 422 });
 }

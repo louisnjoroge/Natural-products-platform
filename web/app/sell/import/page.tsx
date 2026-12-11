@@ -4,12 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { Pill } from "@/components/ui";
-import { getCategories, getConcerns } from "@/lib/data";
 import { newId } from "@/lib/demo-store";
 import { importAuthHeaders, store } from "@/lib/maker-store";
 import { priceLabel } from "@/lib/format";
 import type { ImportReviewItem } from "@/lib/importers/core";
 import { sizesText } from "@/lib/pricing";
+import { useReferenceLists } from "@/components/reference-lists";
 
 type Item = ImportReviewItem & { include: boolean; useSuggestion: boolean };
 const on = { background: "var(--forest)", color: "#fff", borderColor: "var(--forest)" };
@@ -24,6 +24,7 @@ const REASONS: Record<string, string> = {
 export default function ImportFromWebsite() {
   const router = useRouter();
   const { allowed, session, shop } = useMakerPage("shop", "/sell/import");
+  const lists = useReferenceLists();
   const [url, setUrl] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,8 +39,7 @@ export default function ImportFromWebsite() {
 
   if (!allowed || !session || !shop) return <MakerLoading />;
 
-  const categories = getCategories();
-  const concerns = getConcerns();
+  const { categories, concerns } = lists;
   const update = (i: number, patch: Partial<Item>) => setItems((list) => list && list.map((it, j) => (j === i ? { ...it, ...patch } : it)));
   const chosen = items?.filter((i) => i.include) ?? [];
 

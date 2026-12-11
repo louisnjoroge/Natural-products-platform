@@ -3,24 +3,26 @@ import Link from "next/link";
 
 import { useEffect, useState } from "react";
 import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
-import { getAreas } from "@/lib/data";
 import { store } from "@/lib/maker-store";
 import type { MakerLocation } from "@/lib/types";
+import { useReferenceLists } from "@/components/reference-lists";
+import { BUILT_IN_LISTS } from "@/lib/reference-lists";
 
 const on = { background: "var(--forest)", color: "#fff", borderColor: "var(--forest)" };
 
 export default function Locations() {
   const { allowed, session, shop, refresh } = useMakerPage("shop", "/sell/locations");
+  const lists = useReferenceLists();
   const [kind, setKind] = useState<"pickup" | "shop">("pickup");
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
-  const [area, setArea] = useState(getAreas()[0].name);
+  const [area, setArea] = useState(BUILT_IN_LISTS.areas[0].name);
   const [hours, setHours] = useState("");
   const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    if (shop) setArea((a) => (a === getAreas()[0].name ? shop.area : a));
+    if (shop) setArea((a) => (a === BUILT_IN_LISTS.areas[0].name ? shop.area : a));
   }, [shop]);
 
   if (!allowed || !session || !shop) return <MakerLoading />;
@@ -52,7 +54,7 @@ export default function Locations() {
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim().length < 2) return setMsg("Give it a name buyers will recognise.");
-          const a = getAreas().find((x) => x.name === area)!;
+          const a = lists.areas.find((x) => x.name === area) ?? lists.areas[0];
           const p = point ?? { lat: a.lat, lng: a.lng };
           save([...list, { kind, name: name.trim(), address: address.trim(), area, hours: hours.trim() || undefined, lat: p.lat, lng: p.lng }]);
           setName(""); setAddress(""); setHours(""); setPoint(null); setMsg("Added.");
@@ -68,8 +70,8 @@ export default function Locations() {
         <label className="field">
           Area
           <select className="select" style={{ height: 46 }} value={area} onChange={(e) => setArea(e.target.value)}>
-            {[...new Set(getAreas().map((a) => a.city))].map((city) => (
-              <optgroup key={city} label={city}>{getAreas().filter((a) => a.city === city).map((a) => <option key={a.name}>{a.name}</option>)}</optgroup>
+            {[...new Set(lists.areas.map((a) => a.city))].map((city) => (
+              <optgroup key={city} label={city}>{lists.areas.filter((a) => a.city === city).map((a) => <option key={a.name}>{a.name}</option>)}</optgroup>
             ))}
           </select>
         </label>

@@ -5,7 +5,8 @@
 // once. Without it (local tests, or if it can't be reached): the built-in sample data.
 import { getMakers } from "./data";
 import { dbConfigured, dbSelect, rowToMaker, rowToProduct, type CatalogRow, type MakerRow } from "./db";
-import { CATEGORIES, CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
+import { loadReferenceLists } from "./reference-lists";
+import { CIRCLES, PRODUCTS } from "./sample-data";
 import { circleCover, effectiveAvailability, searchProducts } from "./search";
 import type { Area, Category, Concern, Maker, Product } from "./types";
 import { nairobiDayIndex, pickFeatured } from "./featured";
@@ -77,31 +78,8 @@ export async function getAllProducts(): Promise<Product[]> {
 // Reference lists (categories, concerns): from the database when connected, so switching a
 // category on, or adding a concern, is one change in one place. Built-in lists otherwise.
 
-let refCache: { at: number; categories: Category[]; concerns: Concern[] } | null = null;
-const REF_CACHE_MS = 10 * 60 * 1000;
-
 export async function getReferenceLists(): Promise<{ categories: Category[]; concerns: Concern[] }> {
-  if (refCache && Date.now() - refCache.at < REF_CACHE_MS) return refCache;
-  if (dbConfigured()) {
-    try {
-      const [cats, cons] = await Promise.all([
-        dbSelect<{ slug: string; name: string; shown: boolean }[]>("categories?select=slug,name,shown&order=id"),
-        dbSelect<{ slug: string; name: string; synonyms: string[] | null; see_doctor_note: boolean }[]>(
-          "concerns?select=slug,name,synonyms,see_doctor_note&order=id"),
-      ]);
-      if (cats.length && cons.length) {
-        refCache = {
-          at: Date.now(),
-          categories: cats.map((c) => ({ slug: c.slug, name: c.name, shown: c.shown })),
-          concerns: cons.map((c) => ({ slug: c.slug, name: c.name, synonyms: c.synonyms ?? [], seeDoctorNote: c.see_doctor_note })),
-        };
-        return refCache;
-      }
-    } catch (e) {
-      console.error("database unavailable for categories/concerns, using built-in lists:", (e as Error).message);
-    }
-  }
-  return { categories: CATEGORIES, concerns: CONCERNS };
+  return loadReferenceLists();
 }
 export async function getLiveConcerns(): Promise<Concern[]> {
   return (await getReferenceLists()).concerns;

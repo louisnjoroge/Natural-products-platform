@@ -3,16 +3,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
-import { getAreas, getCategories } from "@/lib/data";
 import { store } from "@/lib/maker-store";
 import { normalizeKenyanPhone } from "@/lib/rules";
+import { useReferenceLists } from "@/components/reference-lists";
+import { BUILT_IN_LISTS } from "@/lib/reference-lists";
 
 export default function StartShop() {
   const router = useRouter();
   const { allowed, session } = useMakerPage("no-shop", "/sell/start");
+  const lists = useReferenceLists();
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
-  const [area, setArea] = useState(getAreas()[0].name);
+  const [area, setArea] = useState(BUILT_IN_LISTS.areas[0].name);
   const [whatsapp, setWhatsapp] = useState("");
   const [makes, setMakes] = useState<string[]>([]);
   const [website, setWebsite] = useState("");
@@ -60,9 +62,9 @@ export default function StartShop() {
         <label className="field">
           Where are you based?
           <select className="select" style={{ height: 46 }} value={area} onChange={(e) => setArea(e.target.value)}>
-            {[...new Set(getAreas().map((a) => a.city))].map((city) => (
+            {[...new Set(lists.areas.map((a) => a.city))].map((city) => (
               <optgroup key={city} label={city}>
-                {getAreas().filter((a) => a.city === city).map((a) => <option key={a.name}>{a.name}</option>)}
+                {lists.areas.filter((a) => a.city === city).map((a) => <option key={a.name}>{a.name}</option>)}
               </optgroup>
             ))}
           </select>
@@ -72,7 +74,7 @@ export default function StartShop() {
         <fieldset className="stack" style={{ border: "none", margin: 0, padding: 0 }}>
           <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>What do you make?</legend>
           <div className="row wrap">
-            {getCategories().map((c) => (
+            {lists.categories.map((c) => (
               <button key={c.slug} type="button" className="chip" aria-pressed={makes.includes(c.slug)} onClick={() => toggle(c.slug)}
                 style={makes.includes(c.slug) ? { background: "var(--forest)", color: "#fff", borderColor: "var(--forest)" } : undefined}>{c.name}</button>
             ))}
