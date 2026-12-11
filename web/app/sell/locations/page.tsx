@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+
 import { useEffect, useState } from "react";
-import { DemoBanner, useDemo } from "@/components/demo";
+import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { getAreas } from "@/lib/data";
 import { store } from "@/lib/maker-store";
 import type { MakerLocation } from "@/lib/types";
@@ -10,8 +10,7 @@ import type { MakerLocation } from "@/lib/types";
 const on = { background: "var(--forest)", color: "#fff", borderColor: "var(--forest)" };
 
 export default function Locations() {
-  const router = useRouter();
-  const { ready, session, shop, refresh } = useDemo();
+  const { allowed, session, shop, refresh } = useMakerPage("shop", "/sell/locations");
   const [kind, setKind] = useState<"pickup" | "shop">("pickup");
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -21,13 +20,10 @@ export default function Locations() {
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    if (!ready) return;
-    if (!session) router.replace("/login?next=/sell/locations");
-    else if (!shop) router.replace("/sell/start");
-    else setArea((a) => (a === getAreas()[0].name ? shop.area : a));
-  }, [ready, session, shop, router]);
+    if (shop) setArea((a) => (a === getAreas()[0].name ? shop.area : a));
+  }, [shop]);
 
-  if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!allowed || !session || !shop) return <MakerLoading />;
   const list = shop.locations ?? [];
   const save = async (locations: MakerLocation[]) => {
     try { await store.saveLocations(locations); await refresh(); } catch (err) { setMsg((err as Error).message); }

@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DemoBanner, useDemo } from "@/components/demo";
+import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { getAreas, getCategories } from "@/lib/data";
 import { store } from "@/lib/maker-store";
 import { normalizeKenyanPhone } from "@/lib/rules";
 
 export default function StartShop() {
   const router = useRouter();
-  const { ready, session, shop } = useDemo();
+  const { allowed, session } = useMakerPage("no-shop", "/sell/start");
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
   const [area, setArea] = useState(getAreas()[0].name);
@@ -23,13 +23,10 @@ export default function StartShop() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!ready) return;
-    if (!session) router.replace("/login?next=/sell/start");
-    else if (shop) router.replace("/sell");
-    else if (normalizeKenyanPhone(session.phone)) setWhatsapp(session.phone);
-  }, [ready, session, shop, router]);
+    if (allowed && session && normalizeKenyanPhone(session.phone)) setWhatsapp(session.phone);
+  }, [allowed, session]);
 
-  if (!ready || !session || shop) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!allowed || !session) return <MakerLoading />;
 
   const toggle = (slug: string) => setMakes((m) => (m.includes(slug) ? m.filter((x) => x !== slug) : [...m, slug]));
 

@@ -1,23 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { DemoBanner, useDemo } from "@/components/demo";
+
+import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { ProductForm } from "@/components/product-form";
 import { getCategories } from "@/lib/data";
 import { store } from "@/lib/maker-store";
 
 export default function AddProduct() {
   const router = useRouter();
-  const { ready, session, shop } = useDemo();
+  const { allowed, session, shop } = useMakerPage("shop", "/sell/add");
 
-  useEffect(() => {
-    if (!ready) return;
-    if (!session) router.replace("/login?next=/sell/add");
-    else if (!shop) router.replace("/sell/start");
-  }, [ready, session, shop, router]);
-
-  if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!allowed || !session || !shop) return <MakerLoading />;
 
   return (
     <main className="page">

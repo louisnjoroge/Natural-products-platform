@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useDemo } from "@/components/demo";
+
+import { MakerLoading, useMakerPage } from "@/components/demo";
 import { LogoMark, Pill } from "@/components/ui";
 import { getConcerns } from "@/lib/data";
 import { priceLabel, whatsappLink } from "@/lib/format";
@@ -10,12 +9,8 @@ import { effectiveAvailability } from "@/lib/search";
 import { siteUrl } from "@/lib/text";
 
 export default function MyShopPreview() {
-  const router = useRouter();
-  const { ready, session, shop, products } = useDemo();
-  useEffect(() => {
-    if (ready && (!session || !shop)) router.replace("/sell");
-  }, [ready, session, shop, router]);
-  if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
+  const { allowed, session, shop, products } = useMakerPage("shop", "/sell/shop");
+  if (!allowed || !session || !shop) return <MakerLoading />;
 
   const concernName = new Map(getConcerns().map((c) => [c.slug, c.name]));
   const wa = whatsappLink(shop.whatsapp, `Hi ${shop.businessName}, I found you on Asili.`);

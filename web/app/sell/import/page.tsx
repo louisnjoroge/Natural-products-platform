@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DemoBanner, useDemo } from "@/components/demo";
+import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { Pill } from "@/components/ui";
 import { getCategories, getConcerns } from "@/lib/data";
 import { newId } from "@/lib/demo-store";
@@ -23,7 +23,7 @@ const REASONS: Record<string, string> = {
 
 export default function ImportFromWebsite() {
   const router = useRouter();
-  const { ready, session, shop } = useDemo();
+  const { allowed, session, shop } = useMakerPage("shop", "/sell/import");
   const [url, setUrl] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,13 +33,10 @@ export default function ImportFromWebsite() {
   const [items, setItems] = useState<Item[] | null>(null);
 
   useEffect(() => {
-    if (!ready) return;
-    if (!session) router.replace("/login?next=/sell/import");
-    else if (!shop) router.replace("/sell/start");
-    else if (shop.website && !url) setUrl(shop.website);
-  }, [ready, session, shop, router, url]);
+    if (shop?.website && !url) setUrl(shop.website);
+  }, [shop, url]);
 
-  if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!allowed || !session || !shop) return <MakerLoading />;
 
   const categories = getCategories();
   const concerns = getConcerns();

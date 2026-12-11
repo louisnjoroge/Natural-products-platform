@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { DemoBanner, useDemo } from "@/components/demo";
+
+import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { DeleteAccount } from "@/components/delete-account";
 import { LoginMethods } from "@/components/login-methods";
 import { Logo } from "@/components/ui";
@@ -17,15 +17,9 @@ const COLORS: Record<string, string> = { available: "var(--forest)", low: "var(-
 
 export default function MyShop() {
   const router = useRouter();
-  const { ready, session, shop, products, refresh, error } = useDemo();
+  const { allowed, session, shop, products, refresh, error } = useMakerPage("shop", "/sell");
 
-  useEffect(() => {
-    if (!ready) return;
-    if (!session) router.replace("/login?next=/sell");
-    else if (!shop) router.replace("/sell/start");
-  }, [ready, session, shop, router]);
-
-  if (!ready || !session || !shop) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!allowed || !session || !shop) return <MakerLoading />;
 
   const stale = products.filter((p) => effectiveAvailability(p) === "ask").length;
 

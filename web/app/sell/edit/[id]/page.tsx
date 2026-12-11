@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DemoBanner, useDemo } from "@/components/demo";
+import { DemoBanner, MakerLoading, useMakerPage } from "@/components/demo";
 import { ProductForm } from "@/components/product-form";
 import { getCategories } from "@/lib/data";
 import type { DemoProduct } from "@/lib/demo-store";
@@ -11,20 +11,18 @@ import { store } from "@/lib/maker-store";
 export default function EditProduct() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
-  const { ready, session, shop } = useDemo();
+  const { allowed, session, shop } = useMakerPage("shop", `/sell/edit/${id}`);
   const [product, setProduct] = useState<DemoProduct | null | undefined>(undefined);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!ready) return;
-    if (!session) return router.replace(`/login?next=/sell/edit/${id}`);
-    if (!shop) return router.replace("/sell/start");
+    if (!allowed) return;
     store.getProducts().then((ps) => setProduct(ps.find((p) => p.id === id) ?? null), () => setProduct(null));
-  }, [ready, session, shop, id, router]);
+  }, [allowed, id]);
 
-  if (!ready || !session || !shop || product === undefined) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!allowed || !session || !shop || product === undefined) return <MakerLoading />;
   if (product === null) {
     return (
       <main className="page">
