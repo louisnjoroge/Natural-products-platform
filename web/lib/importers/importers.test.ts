@@ -224,3 +224,13 @@ test("shampoos and conditioners are hair care, even when named after soap or tea
   assert.equal(suggestCategory("Hibiscus Herbal Tea", []), "herbal-teas");
   assert.equal(suggestCategory("Black Soap", []), "soaps");
 });
+
+test("frankincense is not a candle; foods and herbs taken by mouth stay off the shown shelves", () => {
+  assert.equal(suggestCategory("Frankincense & Castor Oil Serum", []), "face");
+  assert.equal(suggestCategory("Glow Up Cleanser", []), "face");
+  assert.equal(suggestCategory("Celtic Sea Salt", []), "snacks");
+  assert.equal(suggestCategory("Cayenne Pepper", []), "snacks");
+  assert.equal(suggestCategory("Milk Thistle", []), "supplements");
+  assert.equal(suggestCategory("Dead Sea Bath Salt", []), "bath");
+  assert.equal(suggestCategory("Incense Sticks", []), "candles");
+});

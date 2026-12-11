@@ -66,13 +66,13 @@ export function extractIngredients(text: string): string | undefined {
 const CATEGORY_RULES: [RegExp, string][] = [
   [/soap deck|soap dish|soap holder|dispenser|\bcomb\b|brush|applicator bottle|spray bottle|bonnet|\bcap\b|scarf|headband|satin|durag/i, "accessories"],
   [/hamper|gift|bundle|\bset\b/i, "gift-sets"],
-  [/candle|diffuser|wax melt|incense|room spray/i, "candles"],
+  [/candle|diffuser|wax melt|\bincense|room spray/i, "candles"], // not "frankincense"
   [/lip/i, "lips"], // before scrubs: a lip scrub is for the lips
   [/foot soak|\bsoak\b|scrub/i, "bath"],
-  [/flour|cooking|baking|coffee|cocoa|jam\b|spice|seasoning/i, "snacks"], // food: listed, not shown yet
+  [/flour|cooking|baking|coffee|cocoa|jam\b|spice|seasoning|celtic sea salt|table salt|cayenne/i, "snacks"], // food: listed, not shown yet
   // Taken by mouth (powders, extracts, collagen…): listed, not shown. Face/hair powders such as
   // qasil, chebe, henna and clays stay body care.
-  [/^(?!.*(qasil|chebe|henna|clay|bentonite|face|facial|hair|scrub|mask|soap)).*(powder|extract|collagen|capsule|tablet|supplement|\bmaca\b|ashwagandha|shilajit|horny goat|gummies)/i, "supplements"],
+  [/^(?!.*(qasil|chebe|henna|clay|bentonite|face|facial|hair|scrub|mask|soap)).*(powder|extract|collagen|capsule|tablet|supplement|\bmaca\b|ashwagandha|shilajit|horny goat|gummies|milk thistle|sea moss)/i, "supplements"],
   // An essential oil on its own; a butter or soap that only contains one is filed as the butter or soap.
   [/^(?!.*(butter|cream|lotion|balm|soap|shampoo|conditioner)).*essential oil/i, "essential-oils"],
   [/lip/i, "lips"],
@@ -81,7 +81,7 @@ const CATEGORY_RULES: [RegExp, string][] = [
   [/shampoo|conditioner|leave[- ]in|hair custard|\bchebe\b/i, "hair-care"],
   [/soap/i, "soaps"],
   [/bath|salt|deodorant|shower gel|body wash/i, "bath"],
-  [/face|facial|mask|toner|rose water|serum/i, "face"],
+  [/face|facial|mask|toner|rose water|serum|cleanser/i, "face"],
   [/hair|scalp|edges|curl|afro/i, "hair-care"],
   [/butter|cream|lotion|balm/i, "butters-creams"],
   [/oil/i, "oils"],
