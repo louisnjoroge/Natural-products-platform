@@ -60,7 +60,7 @@ insert into concerns (slug, name, synonyms, see_doctor_note) values
 insert into makers (slug, business_name, tagline, area_id, approx_lat, approx_lng, whatsapp, instagram, website_url,
                     brand_color, till_number, status, plan, verified_at, delivers_countrywide, terms_accepted_at)
 select v.slug, v.name, v.tagline, a.id, a.lat + v.dlat, a.lng + v.dlng, v.wa, v.ig, v.web, v.color, v.till,
-       'active', v.plan::maker_plan, now(), v.countrywide, now()
+       'active', v.plan::maker_plan, null /* sample makers are never "Verified" */, v.countrywide, now()
 from (values
   ('veras-botanicals', 'Vera''s Botanicals', 'Small-batch soaps and butters, made in Kilimani.', 'Kilimani', 0.002, -0.001, '254700000001', 'verasbotanicals', 'https://verasbotanicals.example', '#5B2654', '000001', 'pro', false),
   ('wendys-naturals', 'Wendy''s Naturals', 'Gentle soaps for sensitive skin.', 'Ngong Road', -0.001, 0.002, '254700000002', 'wendysnaturals', null, '#C9772B', '000002', 'listing', false),

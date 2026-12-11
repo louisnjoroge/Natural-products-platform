@@ -227,6 +227,7 @@ interface ProductRow {
   size_prices: { label: string; price_kes: number | string; in_stock?: boolean }[] | null;
   description: string | null; ingredients: string | null; free_from: string[]; availability: Availability;
   availability_confirmed_at: string; source: "manual" | "website" | "instagram" | "helper"; source_url: string | null; image_url: string | null;
+  hidden_reason?: string | null;
   categories: { slug: string } | null; product_concerns: { concerns: { slug: string } }[];
 }
 
@@ -238,6 +239,7 @@ function productFromRow(r: ProductRow): DemoProduct {
     description: r.description ?? "", ingredients: r.ingredients ?? "", freeFrom: r.free_from ?? [],
     concerns: r.product_concerns.map((c) => c.concerns.slug), availability: r.availability,
     availabilityConfirmedAt: r.availability_confirmed_at, source: r.source === "website" ? "website" : "manual",
+    awaitingApproval: r.hidden_reason === "awaiting_approval" || undefined,
     sourceUrl: r.source_url ?? undefined, imageUrl: r.image_url ?? undefined,
   };
 }
@@ -379,7 +381,7 @@ const dbStore = {
     const id = await shopId().catch(() => null);
     if (!id) return [];
     const rows = await rest<ProductRow[]>(
-      `products?maker_id=eq.${id}&select=id,public_id,name,price_kes,price_max_kes,sizes,size_prices,description,ingredients,free_from,availability,availability_confirmed_at,source,source_url,image_url,categories(slug),product_concerns(concerns(slug))&order=created_at`,
+      `products?maker_id=eq.${id}&select=id,public_id,name,price_kes,price_max_kes,sizes,size_prices,description,ingredients,free_from,availability,availability_confirmed_at,source,source_url,image_url,hidden_reason,categories(slug),product_concerns(concerns(slug))&order=created_at`,
     );
     return rows.map(productFromRow);
   },
@@ -417,6 +419,7 @@ const dbStore = {
         sizes: p.sizes ?? [],
         size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: clip(x.label, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
         availability: p.availability, availability_confirmed_at: new Date().toISOString(),
+        concerns_by_maker: true, // from now on the "helps with" is the maker's, and the sync leaves it alone
       },
     });
     // Add the chosen concerns first, then remove the ones taken off: a failure never leaves it with none.
@@ -435,8 +438,12 @@ const dbStore = {
       await rest(`products?id=eq.${productId}`, { method: "DELETE" });
     } catch (e) {
       if ((e as { code?: string }).code !== "23503") throw e; // only "orders point at it" means hide instead
-      await rest(`products?id=eq.${productId}`, { method: "PATCH", body: { is_published: false } });
+      await rest(`products?id=eq.${productId}`, { method: "PATCH", body: { is_published: false, hidden_reason: "maker_hidden" } });
     }
+  },
+  /** A product read from my website: OK to show it to buyers. */
+  async approveProduct(productId: string) {
+    await rest(`products?id=eq.${productId}`, { method: "PATCH", body: { is_published: true, hidden_reason: null } });
   },
   async setAvailability(productId: string, availability: Availability) {
     await rest(`products?id=eq.${productId}`, { method: "PATCH", body: { availability, availability_confirmed_at: new Date().toISOString() } });
@@ -493,6 +500,10 @@ const localStore = {
   confirmAll: async () => demo.confirmAll(),
   reset: async () => demo.reset(),
   updateProduct: async (p: DemoProduct) => demo.updateProduct(p),
+  approveProduct: async (id: string) => {
+    const p = demo.getProducts().find((x) => x.id === id);
+    if (p) demo.updateProduct({ ...p, awaitingApproval: undefined });
+  },
   removeProduct: async (id: string) => demo.removeProduct(id),
   deleteAccount: async () => demo.reset(),
 };

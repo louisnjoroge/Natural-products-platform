@@ -116,7 +116,7 @@ async function legacySync(slug: string, site: string): Promise<Product[]> {
       id: `${slug}-${p.externalId}`, makerSlug: slug, category: p.category, name: p.name,
       description: p.description, howToUse: "", ingredients: p.ingredients ?? "", freeFrom: [],
       priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes, sizePrices: p.sizePrices, imageUrl: p.imageUrl, sourceUrl: p.url,
-      availability: p.inStock ? "available" : "out", availabilityConfirmedAt: now, concerns: p.concerns,
+      availability: p.inStock ? "available" : "out", availabilityConfirmedAt: now, concerns: p.concerns, concernsFromMaker: false,
     }));
     legacyCache.set(slug, { at: Date.now(), products });
     return products;

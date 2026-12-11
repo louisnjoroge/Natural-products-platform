@@ -256,6 +256,16 @@ begin
   end;
   if not ok then raise exception 'wrong token must be refused'; end if;
 
+  -- New products from a website wait for the maker's OK (audit fix 13)...
+  perform sync_maker_products('test-token', 'liafro', '[{"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":950}]'::jsonb);
+  select count(*) into n from catalog_products where id = 'liafro-1';
+  if n <> 0 then raise exception 'a new website product must wait for the maker''s OK'; end if;
+  select count(*) into n from products where public_id = 'liafro-1' and hidden_reason = 'awaiting_approval';
+  if n <> 1 then raise exception 'a new website product should be marked as waiting'; end if;
+  delete from products where public_id = 'liafro-1';
+  -- ...unless the maker chose to publish them automatically.
+  update makers set auto_publish_website = true where slug = 'liafro';
+
   n := sync_maker_products('test-token', 'liafro', '[
     {"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":950,"priceMaxKes":1700,"inStock":true,
      "sizes":["125g","220g"],"concerns":["very-dry-skin","stretch-marks"],"imageUrl":"https://x/1.jpg","url":"https://liafro.com/1"},
@@ -287,6 +297,25 @@ begin
 
   select count(*) into n from makers where slug = 'liafro' and last_synced_at is not null;
   if n <> 1 then raise exception 'last_synced_at should be set'; end if;
+
+  -- Audit fix 13: whose "helps with" it is, a maker's choices survive the sync, and a product
+  -- the maker hid stays hidden; a product back on the website comes back.
+  select count(*) into n from catalog_products where id = 'liafro-1' and concerns_from_maker = false;
+  if n <> 1 then raise exception 'Asili-guessed concerns should be marked as not the maker''s'; end if;
+  update products set concerns_by_maker = true where public_id = 'liafro-1';
+  delete from product_concerns where product_id = (select id from products where public_id = 'liafro-1');
+  update products set is_published = false, hidden_reason = 'maker_hidden' where public_id = 'liafro-2';
+  perform sync_maker_products('test-token', 'liafro', '[
+    {"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":990,"concerns":["very-dry-skin"]},
+    {"externalId":"2","name":"Soy Candle","category":"candles","priceKes":950},
+    {"externalId":"3","name":"Lip Balm","category":"lips","priceKes":300}
+  ]'::jsonb);
+  select count(*) into n from catalog_products where id = 'liafro-1' and concerns = '{}' and concerns_from_maker;
+  if n <> 1 then raise exception 'the sync must not change a maker''s own "helps with"'; end if;
+  select count(*) into n from products where public_id = 'liafro-2' and not is_published and hidden_reason = 'maker_hidden';
+  if n <> 1 then raise exception 'a product the maker hid must stay hidden'; end if;
+  select count(*) into n from catalog_products where id = 'liafro-3';
+  if n <> 1 then raise exception 'a product back on the website should come back'; end if;
 end $$;
 
 -- Visitors can read the catalogue but never the token fingerprints.
@@ -506,6 +535,38 @@ begin
   if n <> 1 then raise exception 'profile should be unchanged'; end if;
   delete from makers where slug = 'victim-soaps';
   delete from auth.users where id in (me, victim);
+end $$;
+
+-- 25. Audit fixes 14 and 20: sample makers aren't "Verified"; a suspended maker's products can't be
+--     read by visitors even from the base table; stock checks can't be dated in the future.
+do $$
+declare n int; me uuid := gen_random_uuid(); ts timestamptz; vid uuid;
+begin
+  select id into vid from makers where slug = 'veras-botanicals';
+  select count(*) into n from products where maker_id = vid and is_published;
+  if n = 0 then raise exception 'test needs a sample maker with products'; end if;
+  select count(*) into n from catalog_makers where data_origin = 'sample' and verified;
+  if n <> 0 then raise exception 'sample makers must not show as Verified'; end if;
+
+  update makers set status = 'suspended' where slug = 'veras-botanicals';
+  set local role anon;
+  select count(*) into n from products where maker_id = vid;
+  reset role;
+  if n <> 0 then raise exception 'visitors must not read a suspended maker''s products'; end if;
+  update makers set status = 'active' where slug = 'veras-botanicals';
+
+  insert into auth.users (id, phone, phone_confirmed_at) values (me, '254700000903', now());
+  insert into makers (business_name, slug, area_id, approx_lat, approx_lng, terms_accepted_at, owner_id, data_origin)
+  values ('Future Soaps', 'future-soaps', (select id from areas where name = 'Kilimani'), -1.29, 36.78, now(), me, 'test');
+  perform set_config('request.jwt.claim.sub', me::text, true);
+  set local role authenticated;
+  insert into products (maker_id, name, price_kes, availability_confirmed_at)
+    select id, 'Bar', 300, '2099-01-01' from makers where slug = 'future-soaps';
+  reset role;
+  select availability_confirmed_at into ts from products where name = 'Bar' and maker_id = (select id from makers where slug = 'future-soaps');
+  if ts > now() + interval '1 minute' then raise exception 'stock check must not be dated in the future'; end if;
+  delete from makers where slug = 'future-soaps';
+  delete from auth.users where id = me;
 end $$;
 
 \echo 'All database tests passed.'

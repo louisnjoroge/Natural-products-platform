@@ -90,6 +90,8 @@ export interface Product {
   /** ISO date the maker last confirmed availability. */
   availabilityConfirmedAt: string;
   concerns: string[];
+  /** false when the "helps with" list is Asili's guess from a website description, not the maker's own choice. */
+  concernsFromMaker?: boolean;
 }
 
 export interface SearchResult {

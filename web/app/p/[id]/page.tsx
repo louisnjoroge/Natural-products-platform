@@ -74,7 +74,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           ? <p className="small"><strong>Sizes:</strong> {p.sizePrices.map((s) => `${s.label} ${kes(s.priceKes)}${s.inStock === false ? " (sold out)" : ""}`).join(" · ")}</p>
           : p.sizes && p.sizes.length > 0 && <p className="small"><strong>Sizes:</strong> {p.sizes.join(", ")}</p>}
         <p className="small"><strong>How to use:</strong> {p.howToUse}</p>
-        {concerns.length > 0 && <p className="small"><strong>The maker lists it for:</strong> {concerns.map((c) => c.name.toLowerCase()).join(", ")}.</p>}
+        {concerns.length > 0 && (p.concernsFromMaker === false
+          ? <p className="small"><strong>May suit:</strong> {concerns.map((c) => c.name.toLowerCase()).join(", ")}. <span className="muted">(Asili&rsquo;s suggestion from the description on the maker&rsquo;s website.)</span></p>
+          : <p className="small"><strong>The maker lists it for:</strong> {concerns.map((c) => c.name.toLowerCase()).join(", ")}.</p>)}
       </section>
 
       <p className="tiny">

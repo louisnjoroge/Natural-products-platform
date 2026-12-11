@@ -42,6 +42,8 @@ export interface DemoProduct {
   source: "manual" | "website";
   sourceUrl?: string;
   imageUrl?: string;
+  /** Read from the maker's website and waiting for the maker's OK before buyers see it. */
+  awaitingApproval?: boolean;
 }
 
 const KEYS = { session: "asili.demo.session", shop: "asili.demo.shop", products: "asili.demo.products", owner: "asili.demo.owner" };

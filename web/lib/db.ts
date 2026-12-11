@@ -47,6 +47,7 @@ export interface CatalogRow {
   availability: Availability;
   availability_confirmed_at: string;
   concerns: string[] | null;
+  concerns_from_maker?: boolean | null;
 }
 
 export function rowToProduct(r: CatalogRow): Product {
@@ -71,6 +72,7 @@ export function rowToProduct(r: CatalogRow): Product {
     availability: r.availability,
     availabilityConfirmedAt: r.availability_confirmed_at,
     concerns: r.concerns ?? [],
+    concernsFromMaker: r.concerns_from_maker !== false,
   };
 }
 

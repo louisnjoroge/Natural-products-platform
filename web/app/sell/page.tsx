@@ -76,6 +76,12 @@ export default function MyShop() {
               <strong className="small">{p.name}</strong>
               <span className="small">{priceLabel(p)}</span>
             </div>
+            {p.awaitingApproval && (
+              <div className="note sand small row between" style={{ gap: 8, flexWrap: "wrap" }}>
+                <span>From your website. Buyers don&rsquo;t see it until you say OK.</span>
+                <button className="btn primary" style={{ minHeight: 40 }} onClick={async () => { await store.approveProduct(p.id); await refresh(); }}>Show on Asili</button>
+              </div>
+            )}
             <Link href={`/sell/edit/${p.id}`} className="small" style={{ color: "var(--forest)", fontWeight: 600, alignSelf: "flex-start" }}>
               Edit price, sizes or details →
             </Link>
