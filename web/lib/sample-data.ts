@@ -36,6 +36,7 @@ export const CATEGORIES: Category[] = [
   { slug: "candles", name: "Candles & home scents", shown: false },
   { slug: "snacks", name: "Snacks", shown: false },
   { slug: "accessories", name: "Accessories", shown: false },
+  { slug: "supplements", name: "Wellness & supplements", shown: false }, // taken by mouth: listed, not shown
 ];
 
 export const CONCERNS: Concern[] = [

@@ -33,11 +33,12 @@ insert into categories (slug, name) values
   ('gift-sets', 'Gift sets'),
   ('candles', 'Candles & home scents'),
   ('snacks', 'Snacks'),
-  ('accessories', 'Accessories');
+  ('accessories', 'Accessories'),
+  ('supplements', 'Wellness & supplements');
 
 -- For now buyers see body, face and hair care only; the rest stays listed.
 update categories set shown = false
-where slug in ('herbal-teas', 'gift-sets', 'candles', 'snacks', 'accessories');
+where slug in ('herbal-teas', 'gift-sets', 'candles', 'snacks', 'accessories', 'supplements');
 
 insert into concerns (slug, name, synonyms, see_doctor_note) values
   ('dry-itchy-scalp', 'Dry, itchy scalp', '{itchy scalp,dry scalp,flaky scalp,scalp itch,kichwa kuwasha,mba}', false),
@@ -151,7 +152,11 @@ from (values
   ('mugzies-naturals', 'Mugzie''s Naturals', 'Rooted in ancestral wisdom, made for you.', 'Nakuru', -0.3, 36.075, '254722283289', 'mugziesnaturals', 'https://mugziesnaturals.co.ke', '#7A4E2D', 'mugziesnaturals.co.ke'),
   ('liafro', 'Liafro', 'Handcrafted in small batches in Nairobi.', 'Kilimani', -1.2925, 36.7875, '254727412877', 'liafroproducts', 'https://liafro.com', '#A4652A', 'liafro.com'),
   -- Nairobi (no neighbourhood published yet, so the city centre); delivers across Kenya (shipping policy)
-  ('bahari-coconut', 'Bahari Coconut', 'Cold-pressed coconut oil, shea butter, soaps and baby care.', 'Nairobi CBD', -1.2864, 36.8235, '254733265139', 'baharicoconut', 'https://baharicoconut.co.ke', null, 'baharicoconut.co.ke')
+  ('bahari-coconut', 'Bahari Coconut', 'Cold-pressed coconut oil, shea butter, soaps and baby care.', 'Nairobi CBD', -1.2864, 36.8235, '254733265139', 'baharicoconut', 'https://baharicoconut.co.ke', null, 'baharicoconut.co.ke'),
+  ('double-c-products', 'Double C Products', 'Trusted skin & hair care products.', 'Nairobi CBD', -1.2838, 36.8275, '254743379362', 'double_c_products', 'https://doublecproducts.co.ke', null, 'doublecproducts.co.ke'),
+  ('julez-naturals', 'Julez Naturals', 'Organic solutions for radiant hair & skin.', 'Nairobi CBD', -1.2840, 36.8250, '254716628279', null, 'https://www.juleznaturals.co.ke', null, 'juleznaturals.co.ke'),
+  -- town not published; delivers countrywide (their site)
+  ('organic-cravings', 'Organic Cravings', 'Natural oils, herbs & wellness products.', 'Nairobi CBD', -1.2864, 36.8235, '254726216436', 'organiccravingske', 'https://organiccravings.net', null, 'organiccravings.net')
 ) as v(slug, name, tagline, area, lat, lng, wa, ig, web, color, site)
 join areas a on a.name = v.area;
 
@@ -164,9 +169,21 @@ from (values
 join makers m on m.slug = 'liafro'
 join areas a on a.name = v.area;
 
+insert into maker_locations (maker_id, kind, name, address, area_id, lat, lng, hours)
+select m.id, 'shop', v.name, v.address, a.id, v.lat, v.lng, v.hours
+from (values
+  ('double-c-products', 'Double C Products · Starmall', 'Starmall, Shop B11, 2nd Floor, Tom Mboya Street', -1.2838, 36.8275, null),
+  ('julez-naturals', 'Julez Naturals · Mithoo Biashara Centre', 'Mithoo Biashara Centre, 1st Floor, Shop F48, Moi Avenue', -1.2840, 36.8250, 'Mon–Sat 8am–7pm')
+) as v(slug, name, address, lat, lng, hours)
+join makers m on m.slug = v.slug
+join areas a on a.name = 'Nairobi CBD';
+
+-- Double C and Julez have shops in the CBD; they don't say they deliver countrywide.
+update makers set delivers_countrywide = false where slug in ('double-c-products', 'julez-naturals');
+
 -- Labels: the made-up demo makers are "sample"; Mugzie's and Liafro are "test" (real, testing with us).
 update makers set data_origin = 'sample' where synced_from is null and owner_id is null;
 update makers set data_origin = 'test' where synced_from is not null;
 -- Bahari Coconut was added for testing with nobody to tap "Show on Asili", so its website products
 -- publish automatically (the maker can switch this off once they claim the shop).
-update makers set auto_publish_website = true where slug = 'bahari-coconut';
+update makers set auto_publish_website = true where slug in ('bahari-coconut', 'double-c-products', 'julez-naturals', 'organic-cravings');

@@ -64,11 +64,15 @@ export function extractIngredients(text: string): string | undefined {
 }
 
 const CATEGORY_RULES: [RegExp, string][] = [
-  [/soap deck|soap dish|soap holder|dispenser/i, "accessories"],
+  [/soap deck|soap dish|soap holder|dispenser|\bcomb\b|brush|applicator bottle|spray bottle|bonnet|\bcap\b|scarf|headband|satin|durag/i, "accessories"],
   [/hamper|gift|bundle|\bset\b/i, "gift-sets"],
   [/candle|diffuser|wax melt|incense|room spray/i, "candles"],
+  [/lip/i, "lips"], // before scrubs: a lip scrub is for the lips
   [/foot soak|\bsoak\b|scrub/i, "bath"],
   [/flour|cooking|baking|coffee|cocoa|jam\b|spice|seasoning/i, "snacks"], // food: listed, not shown yet
+  // Taken by mouth (powders, extracts, collagen…): listed, not shown. Face/hair powders such as
+  // qasil, chebe, henna and clays stay body care.
+  [/^(?!.*(qasil|chebe|henna|clay|bentonite|face|facial|hair|scrub|mask|soap)).*(powder|extract|collagen|capsule|tablet|supplement|\bmaca\b|ashwagandha|shilajit|horny goat|gummies)/i, "supplements"],
   // An essential oil on its own; a butter or soap that only contains one is filed as the butter or soap.
   [/^(?!.*(butter|cream|lotion|balm|soap|shampoo|conditioner)).*essential oil/i, "essential-oils"],
   [/lip/i, "lips"],
@@ -154,7 +158,8 @@ export function shorten(text: string, max = 500): string {
 
 /** "hair butter |protein free" -> "Hair Butter · Protein Free" (only when the site used all lower case). */
 export function tidyName(name: string): string {
-  let n = name.replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " ").trim();
+  let n = name.replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " ").trim()
+    .replace(/(?:\s*\.)+$/, ""); // "Lip Balms." -> "Lip Balms" (a stray full stop, not "Co." style abbreviations mid-name)
   if (n === n.toLowerCase()) n = n.replace(/(^|[\s(\-–·&])([a-z])/g, (_m, pre: string, c: string) => pre + c.toUpperCase());
   return n;
 }

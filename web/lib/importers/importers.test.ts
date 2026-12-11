@@ -194,3 +194,22 @@ test("categories: soaps are Soaps, a butter with an essential oil is a butter, f
   assert.equal(suggestCategory("Bath Salts with Eucalyptus", []), "bath");
   assert.equal(suggestCategory("Mystery item", []), "bath", "unknown goes to the general shelf, not Soaps");
 });
+
+test("lip scrubs are for lips, hair tools are accessories, stray full stops go (Double C, Julez)", () => {
+  assert.equal(suggestCategory("Always Kiss Lip Scrub.", ["Lips"]), "lips");
+  assert.equal(suggestCategory("Spa In A Jar Foaming Body Scrub", ["Body"]), "bath");
+  for (const n of ["Detangling Brush", "Wide Tooth Comb", "Deep Conditioning Cap", "Applicator Bottle"]) assert.equal(suggestCategory(n, ["Hair Tools"]), "accessories", n);
+  assert.equal(suggestCategory("Deep Conditioner 500ml", ["Hair"]), "hair-care");
+  assert.equal(tidyName("Lip Balms."), "Lip Balms");
+  assert.equal(tidyName("Anti Dandruff Gel. "), "Anti Dandruff Gel");
+});
+
+test("supplements go to their own hidden shelf; face and hair powders stay body care (Organic Cravings)", () => {
+  for (const n of ["Moringa Powder", "Ashwagandha Powder", "Marine Collagen Extract", "Red Maca Root Extract", "Horny Goat Weed Extract", "Sea Moss Powder"]) {
+    assert.equal(suggestCategory(n, ["Immunity Boost"]), "supplements", n);
+  }
+  assert.equal(suggestCategory("Qasil powder", ["Face"]), "face");
+  assert.equal(suggestCategory("Chebe Powder", ["Haircare"]), "hair-care");
+  assert.equal(suggestCategory("Jojoba Oil – Skin Hydration & Hair Care", ["Organic Oils"]), "hair-care");
+  assert.equal(suggestCategory("Castor Oil & Pokeroot Blend", ["Organic Oils"]), "oils");
+});
