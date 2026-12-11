@@ -79,4 +79,4 @@ cd web && npm install && npm run dev      # app on http://localhost:3000
 npm test                                  # search logic tests
 PGHOST=... PGUSER=... bash db/tests/run.sh   # database tests (needs PostgreSQL 15+)
 ```
-Pages get all data through `web/lib/data.ts`; swap its internals for Supabase queries (`search_products`, `circle_cover`, `public_products`) when the database is connected.
+Buyer pages get their data through `web/lib/catalog.ts` (the database's `catalog_products` / `catalog_makers` views, or the built-in sample data); search runs in `web/lib/search.ts`; makers' websites are kept up to date by `web/lib/website-sync.ts`; prices and sizes follow `web/lib/pricing.ts`; a maker's login and shop live in `web/lib/maker/`.

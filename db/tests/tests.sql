@@ -6,45 +6,9 @@
 \set lat -1.2895
 \set lng 36.7850
 
--- 1. Concern search: "my scalp is dry and itchy" finds scalp products, concern matches first.
-do $$
-declare r record; n int;
-begin
-  select count(*) into n from search_products('my scalp is dry and itchy', -1.2895, 36.7850);
-  if n < 3 then raise exception 'concern search: expected >= 3 results, got %', n; end if;
-  select * into r from search_products('my scalp is dry and itchy', -1.2895, 36.7850) limit 1;
-  if r.matched_concern is distinct from 'Dry, itchy scalp' then
-    raise exception 'concern search: first result should match the concern, got %', r.matched_concern;
-  end if;
-end $$;
-
--- 2. Swahili / everyday phrasing is understood.
-do $$
-begin
-  if not exists (select 1 from detect_concerns('ngozi kavu sana') where slug = 'very-dry-skin') then
-    raise exception 'detect_concerns should map "ngozi kavu" to very dry skin';
-  end if;
-end $$;
-
--- 3. Product-word search still works and sold-out items are hidden.
-do $$
-declare n int;
-begin
-  select count(*) into n from search_products('goat milk soap', -1.2895, 36.7850)
-   where name = 'Goat Milk & Honey Bar';
-  if n <> 0 then raise exception 'sold-out product should not appear in search'; end if;
-  select count(*) into n from search_products('goat milk soap', -1.2895, 36.7850)
-   where name = 'Whipped Goat Milk & Shea Soap';
-  if n <> 1 then raise exception 'in-stock goat milk soap should appear'; end if;
-end $$;
-
--- 4. Typos still find things (trigram similarity).
-do $$
-begin
-  if not exists (select 1 from search_products('lavendar butter', -1.2895, 36.7850)) then
-    raise exception 'misspelt "lavendar" should still find Lavender Body Butter';
-  end if;
-end $$;
+-- 1–4 (search by concern, Swahili phrases, sold-out items hidden, typos) are now checked in the
+-- app's own search tests (web/lib/search.test.ts): the database's copy of search was never used
+-- and was removed (migration remove_unused_search).
 
 -- 5. Unconfirmed stock for 5+ days shows as "ask", never as available.
 do $$
@@ -163,31 +127,8 @@ begin
   end if;
 end $$;
 
--- 14. Makers far away who deliver countrywide still show up, after nearby makers.
-do $$
-declare r record; n int;
-begin
-  select count(*) into n from search_products('stretch marks', -1.2895, 36.7850) where maker_name = 'Rift Valley Botanicals';
-  if n <> 1 then raise exception 'countrywide maker in Nakuru should appear for a Nairobi buyer'; end if;
-  select * into r from search_products('lip balm', -1.2895, 36.7850) limit 1;
-  if not r.delivers_countrywide then raise exception 'expected the countrywide flag on the result'; end if;
-  -- A far maker who does NOT deliver countrywide stays hidden.
-  update makers set delivers_countrywide = false where slug = 'rift-valley-botanicals';
-  select count(*) into n from search_products('stretch marks', -1.2895, 36.7850) where maker_name = 'Rift Valley Botanicals';
-  if n <> 0 then raise exception 'far maker without countrywide delivery should be hidden'; end if;
-  update makers set delivers_countrywide = true where slug = 'rift-valley-botanicals';
-end $$;
-
--- 15. New concerns work (stretch marks, chapped lips) incl. Swahili.
-do $$
-begin
-  if not exists (select 1 from detect_concerns('michirizi tumboni') where slug = 'stretch-marks') then
-    raise exception 'michirizi should map to stretch marks';
-  end if;
-  if not exists (select 1 from detect_concerns('my lips are cracked') where slug = 'chapped-lips') then
-    raise exception 'cracked lips should map to chapped lips';
-  end if;
-end $$;
+-- 14–15 (countrywide makers in search, new concerns incl. Swahili) are checked in the app's own
+-- search tests (web/lib/search.test.ts).
 
 -- 16. Distance uses the nearest of a maker's area point, pickup points and shops.
 do $$
@@ -210,15 +151,15 @@ begin
   if n = 0 then raise exception 'herbal tea should still be listed'; end if;
   select count(*) into n from public_products pp join categories c on c.id = pp.category_id where c.slug = 'herbal-teas';
   if n <> 0 then raise exception 'herbal tea should not be shown to buyers'; end if;
-  select count(*) into n from search_products('hibiscus', -1.2895, 36.7850) where name like 'Hibiscus%';
-  if n <> 0 then raise exception 'search should not return hidden categories'; end if;
+  select count(*) into n from catalog_products where category = 'herbal-teas';
+  if n <> 0 then raise exception 'buyer pages should not get hidden categories'; end if;
   update categories set shown = true where slug = 'herbal-teas';
-  select count(*) into n from search_products('hibiscus', -1.2895, 36.7850) where name like 'Hibiscus%';
+  select count(*) into n from catalog_products where category = 'herbal-teas';
   if n = 0 then raise exception 'switching the category on should show it'; end if;
   update categories set shown = false where slug = 'herbal-teas';
 end $$;
 
--- 18. As an anonymous visitor (a buyer's phone): search works through row-level security,
+-- 18. As an anonymous visitor (a buyer's phone): buyer pages work through row-level security,
 --     unpublished products stay hidden, and the private Circles helper reveals nothing.
 -- (Supabase grants these to anon itself; plain PostgreSQL needs them for the test.)
 grant usage on schema public, extensions to anon;
@@ -229,8 +170,8 @@ set role anon;
 do $$
 declare n int;
 begin
-  select count(*) into n from search_products('dry skin', -1.2895, 36.7850);
-  if n = 0 then raise exception 'anon search should find dry-skin products'; end if;
+  select count(*) into n from catalog_products where 'very-dry-skin' = any(concerns);
+  if n = 0 then raise exception 'a visitor should see products listed for very dry skin'; end if;
   select count(*) into n from public_products where name = 'Charcoal & Tea Tree Bar';
   if n <> 0 then raise exception 'unpublished product visible to anon via view'; end if;
   select count(*) into n from products where name = 'Charcoal & Tea Tree Bar';
