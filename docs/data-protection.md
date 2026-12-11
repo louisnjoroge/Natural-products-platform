@@ -14,11 +14,12 @@ Google (login) and the routing service are **processors** or outside services th
 | Makers | Business name, WhatsApp number, area, pickup points / shops they choose to show | Supabase (public on their shop page) | Buyers find and contact them |
 | Makers | Approximate map point (area centre, shifted slightly) | Supabase | Distance search without showing a home |
 | Buyers | Nothing stored by Asili: no account; basket kept on their own phone | Buyer's phone | Basket, WhatsApp order |
-| Buyers | Location, only if they allow it, only to draw a route | Sent (rounded) to the routing service in Germany via our server; not saved or logged | Directions |
+| Buyers | Location, only if they allow it, only to draw a route | Rounded to ~100 m on the phone, then sent to the routing service in Germany via our server; not saved or logged | Directions |
+| Recommended makers | Business name, public handle or link, what they make (typed by a buyer; nothing about the buyer kept) | Supabase; readable only by Asili | Inviting the business to join |
 | Everyone | Server logs (address, page) | Vercel, kept about 1 hour on the free plan | Running the site |
 
 ## Measures already in place
-- **Data minimisation:** buyers need no account; basket stays on the phone; route requests rounded to ~100 m, not saved.
+- **Data minimisation:** buyers need no account; basket stays on the phone; route requests rounded to ~100 m on the phone, not saved; fonts served from Asili's own address (no third-party font requests).
 - **Privacy by design:** a maker's home is never shown; only pickup points and shops they add are exact.
 - **Access control:** row-level security — each maker sees and changes only their own shop; protected fields
   (status, verification, owner, labels) are set by the database, never by the phone.
