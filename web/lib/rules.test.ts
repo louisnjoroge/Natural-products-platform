@@ -8,6 +8,16 @@ test("Kenyan phone numbers are normalised", () => {
   assert.equal(normalizeKenyanPhone("712345678"), "+254712345678");
   assert.equal(normalizeKenyanPhone("0812345678"), null);
   assert.equal(normalizeKenyanPhone("12345"), null);
+  // audit: typos and other countries are refused instead of turned into a wrong Kenyan number
+  assert.equal(normalizeKenyanPhone("07l2345678 call me 0"), null);
+  assert.equal(normalizeKenyanPhone("+255 712 345 678"), null);
+  assert.equal(normalizeKenyanPhone("+1 712 345 6789"), null);
+  assert.equal(normalizeKenyanPhone("0123456789"), null);
+  assert.equal(normalizeKenyanPhone("+254 0712 345 678"), "+254712345678");
+  assert.equal(normalizeKenyanPhone("00254712345678"), "+254712345678");
+  assert.equal(normalizeKenyanPhone("254712345678"), "+254712345678");
+  assert.equal(normalizeKenyanPhone("0110 123 456"), "+254110123456");
+  assert.equal(normalizeKenyanPhone("(0712) 345-678"), "+254712345678");
 });
 
 test("shop links are unique and URL-safe", () => {

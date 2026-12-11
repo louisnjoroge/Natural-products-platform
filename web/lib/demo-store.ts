@@ -44,7 +44,7 @@ export interface DemoProduct {
   imageUrl?: string;
 }
 
-const KEYS = { session: "asili.demo.session", shop: "asili.demo.shop", products: "asili.demo.products" };
+const KEYS = { session: "asili.demo.session", shop: "asili.demo.shop", products: "asili.demo.products", owner: "asili.demo.owner" };
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -65,7 +65,20 @@ function write(key: string, value: unknown) {
 
 export const demo = {
   getSession: () => read<DemoSession | null>(KEYS.session, null),
-  signIn: (phone: string) => write(KEYS.session, { phone, since: new Date().toISOString() } satisfies DemoSession),
+  signIn: (phone: string) => {
+    // A different number on the same phone starts fresh: never show someone else's demo shop.
+    const owner = read<string | null>(KEYS.owner, null);
+    if (owner !== phone) {
+      try {
+        window.localStorage.removeItem(KEYS.shop);
+        window.localStorage.removeItem(KEYS.products);
+      } catch {
+        /* ignore */
+      }
+    }
+    write(KEYS.owner, phone);
+    write(KEYS.session, { phone, since: new Date().toISOString() } satisfies DemoSession);
+  },
   signOut: () => {
     try {
       window.localStorage.removeItem(KEYS.session);

@@ -46,3 +46,15 @@ test("a size with its own price gives an exact total in the WhatsApp order", () 
   assert.match(msg, /Total: 2 items, KES 3,600/);
   assert.doesNotMatch(msg, /from|confirm the final total/);
 });
+
+test("a damaged basket on the phone is cleaned, never crashes", async () => {
+  const { cleanLine, setQty: sq } = await import("./basket");
+  const good = { productId: "p1", name: "Soap", priceKes: 450, qty: 2, makerSlug: "m", makerName: "M", whatsapp: "254700000000" };
+  for (const bad of [null, "x", 5, {}, { ...good, qty: "2" }, { ...good, qty: -3 }, { ...good, priceKes: "450" },
+    { ...good, priceKes: Infinity }, { ...good, priceKes: 1e12 }, { ...good, name: 7 }]) {
+    assert.equal(cleanLine(bad), null, JSON.stringify(bad));
+  }
+  assert.equal(cleanLine({ ...good, qty: 5000 })!.qty, 99);
+  assert.equal(cleanLine({ ...good, name: "Soap \uD83D" })!.name, "Soap �");
+  assert.deepEqual(sq([cleanLine(good)!], "p1", undefined, NaN), []);
+});

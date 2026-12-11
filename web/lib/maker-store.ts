@@ -13,6 +13,7 @@ import { demo, type DemoProduct, type DemoSession, type DemoShop } from "./demo-
 import { DEMO_CODE } from "./rules";
 import type { Availability, MakerLocation } from "./types";
 import { safeNext } from "./safe-next";
+import { clip } from "./text";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -52,10 +53,13 @@ function writeAuth(a: AuthRecord | null) {
 }
 
 /** Plain-language messages for the login errors makers can actually hit. */
-export function friendlyAuthError(msg: string, status = 0): string {
+/** step: "verify" = checking a code the maker typed; "send" = asking for a code; "other" = anything else. */
+export function friendlyAuthError(msg: string, status = 0, step: "send" | "verify" | "other" = "verify"): string {
   if (/still being tested|invited test numbers/i.test(msg)) return "Asili is still being tested, so only invited test numbers can log in for now.";
-  if (/expired|invalid|token has|otp/i.test(msg) && status !== 429) return "That code doesn't match or has expired. Check it and try again.";
-  if (status === 429 || /rate|seconds|too many/i.test(msg)) return "Please wait a minute before asking for another code.";
+  if (status === 429 || /rate limit|seconds|too many/i.test(msg)) return "Please wait a minute before asking for another code.";
+  if (step === "verify" && /expired|invalid|token has|otp/i.test(msg)) return "That code doesn't match or has expired. Check it and try again.";
+  if (step === "send" && /otp|sms|send/i.test(msg)) return "Couldn't send a code just now. Please try again in a minute.";
+  if (step === "other" && (status === 401 || /jwt|expired|invalid.*token|refresh token/i.test(msg))) return "Your login has expired. Please log in again.";
   if (/phone.*(disabled|not enabled)|unsupported phone provider|sms provider/i.test(msg)) return "Phone login isn't switched on yet. Please try again shortly.";
   if (/manual linking/i.test(msg)) return "Connecting other logins isn't switched on yet. Please try again shortly.";
   if (/already (been )?registered|already exists|identity.*already|already linked/i.test(msg)) return "That login already belongs to another Asili account. Log in with it, or use a different one.";
@@ -89,7 +93,7 @@ function recordFrom(t: TokenResponse, phone: string, since: string): AuthRecord 
 export type LoginProvider = "google" | "facebook";
 export const PROVIDER_LABEL: Record<LoginProvider, string> = { google: "Google", facebook: "Facebook" };
 
-async function authFetch<T>(path: string, init: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
+async function authFetch<T>(path: string, init: { method?: string; body?: unknown; token?: string; step?: "send" | "verify" | "other" } = {}): Promise<T> {
   const res = await fetch(`${URL_}/auth/v1/${path}`, {
     method: init.method ?? "GET",
     headers: {
@@ -100,7 +104,7 @@ async function authFetch<T>(path: string, init: { method?: string; body?: unknow
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(friendlyAuthError(String(json.msg ?? json.message ?? json.error_description ?? res.status), res.status));
+  if (!res.ok) throw new Error(friendlyAuthError(String(json.msg ?? json.message ?? json.error_description ?? res.status), res.status, init.step ?? "other"));
   return json as T;
 }
 
@@ -132,7 +136,16 @@ async function accessToken(): Promise<string> {
   const a = readAuth();
   if (!a || a.signedOut) throw new Error("Please log in again.");
   if (Date.now() < a.expiresAt) return a.accessToken;
-  const t = await authCall("token?grant_type=refresh_token", { refresh_token: a.refreshToken });
+  let t: TokenResponse;
+  try {
+    t = await authCall("token?grant_type=refresh_token", { refresh_token: a.refreshToken });
+  } catch (e) {
+    if (e instanceof TypeError) throw new Error("Couldn't reach Asili. Check your connection and try again.");
+    // The login has expired or was ended elsewhere: clear it on this phone too.
+    writeAuth({ ...a, accessToken: "", refreshToken: "", signedOut: true });
+    myShopId = null;
+    throw new Error("Your login has expired. Please log in again.");
+  }
   const next = { ...recordFrom(t, a.phone, a.since) };
   writeAuth(next);
   return next.accessToken;
@@ -165,7 +178,7 @@ async function rest<T>(path: string, init: { method?: string; body?: unknown; pr
   });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
-    throw new Error(String(j.message ?? `Couldn't save (${res.status}).`));
+    throw Object.assign(new Error(String(j.message ?? `Couldn't save (${res.status}).`)), { code: String(j.code ?? res.status) });
   }
   const text = await res.text();
   return (text ? JSON.parse(text) : null) as T;
@@ -250,7 +263,7 @@ const dbStore = {
     });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
-      throw new Error(friendlyAuthError(String(j.msg ?? j.message ?? j.error_description ?? res.status), res.status));
+      throw new Error(friendlyAuthError(String(j.msg ?? j.message ?? j.error_description ?? res.status), res.status, "send"));
     }
   },
   /** Step 2: check the code; the account (and its shop) is the same on every phone. */
@@ -303,7 +316,7 @@ const dbStore = {
   },
   /** Add a phone login to an account made with Google/Facebook: step 1, ask for a code. */
   async addPhoneSendCode(phone: string) {
-    await authFetch("user", { method: "PUT", body: { phone }, token: await accessToken() });
+    await authFetch("user", { method: "PUT", body: { phone }, token: await accessToken(), step: "send" });
   },
   /** Step 2: confirm the code; the phone then works as a login for the same shop. */
   async addPhoneConfirm(phone: string, code: string) {
@@ -311,9 +324,15 @@ const dbStore = {
     const prev = readAuth();
     writeAuth(recordFrom(t, phone, prev?.since ?? new Date().toISOString()));
   },
+  /** Log out: ends the login on Asili's side too, and forgets the keys on this phone. */
   async signOut() {
     const a = readAuth();
-    if (a) writeAuth({ ...a, signedOut: true });
+    if (a?.accessToken && !a.signedOut) {
+      await fetch(`${URL_}/auth/v1/logout?scope=local`, {
+        method: "POST", headers: { apikey: KEY!, Authorization: `Bearer ${a.accessToken}` },
+      }).catch(() => undefined); // offline: the keys are still forgotten below
+    }
+    if (a) writeAuth({ ...a, accessToken: "", refreshToken: "", signedOut: true }); // keeps only "member since"
     myShopId = null;
   },
   async getShop(): Promise<DemoShop | null> {
@@ -340,18 +359,21 @@ const dbStore = {
     return (await dbStore.getShop())!;
   },
   async saveLocations(locations: MakerLocation[]) {
+    // New list first, then remove the old ones: if anything fails, the maker's pickup points are never lost.
     const id = await shopId();
     const r = await refs();
-    await rest(`maker_locations?maker_id=eq.${id}`, { method: "DELETE" });
+    let keep: string[] = [];
     if (locations.length) {
-      await rest("maker_locations", {
-        method: "POST",
+      const rows = await rest<{ id: string }[]>("maker_locations?select=id", {
+        method: "POST", prefer: "return=representation",
         body: locations.map((l) => ({
           maker_id: id, kind: l.kind, name: l.name, address: l.address || null, area_id: r.areas.get(l.area) ?? null,
           lat: l.lat, lng: l.lng, hours: l.hours ?? null,
         })),
       });
+      keep = rows.map((x) => x.id);
     }
+    await rest(`maker_locations?maker_id=eq.${id}${keep.length ? `&id=not.in.(${keep.join(",")})` : ""}`, { method: "DELETE" });
   },
   async getProducts(): Promise<DemoProduct[]> {
     const id = await shopId().catch(() => null);
@@ -371,7 +393,7 @@ const dbStore = {
         maker_id: id, category_id: r.categories.get(p.category) ?? null, name: p.name, description: p.description || null,
         ingredients: p.ingredients || null, free_from: p.freeFrom, price_kes: p.priceKes, price_max_kes: p.priceMaxKes ?? null,
         sizes: p.sizes ?? [],
-        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: x.label.slice(0, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
+        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: clip(x.label, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
         image_url: p.imageUrl ?? null, source_url: p.sourceUrl ?? null, availability: p.availability,
         is_published: true,
       })),
@@ -393,20 +415,26 @@ const dbStore = {
         category_id: r.categories.get(p.category) ?? null, name: p.name, description: p.description || null,
         ingredients: p.ingredients || null, free_from: p.freeFrom, price_kes: p.priceKes, price_max_kes: p.priceMaxKes ?? null,
         sizes: p.sizes ?? [],
-        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: x.label.slice(0, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
+        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: clip(x.label, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
         availability: p.availability, availability_confirmed_at: new Date().toISOString(),
       },
     });
-    await rest(`product_concerns?product_id=eq.${p.id}`, { method: "DELETE" });
-    const tags = p.concerns.map((slug) => r.concerns.get(slug)).filter((c): c is number => c != null)
-      .map((concern_id) => ({ product_id: p.id, concern_id }));
-    if (tags.length) await rest("product_concerns", { method: "POST", body: tags });
+    // Add the chosen concerns first, then remove the ones taken off: a failure never leaves it with none.
+    const ids = [...new Set(p.concerns.map((slug) => r.concerns.get(slug)).filter((c): c is number => c != null))];
+    if (ids.length) {
+      await rest("product_concerns?on_conflict=product_id,concern_id", {
+        method: "POST", prefer: "resolution=ignore-duplicates",
+        body: ids.map((concern_id) => ({ product_id: p.id, concern_id })),
+      });
+    }
+    await rest(`product_concerns?product_id=eq.${p.id}${ids.length ? `&concern_id=not.in.(${ids.join(",")})` : ""}`, { method: "DELETE" });
   },
   /** Remove one of my products. If orders point at it, it's hidden instead (records are kept). */
   async removeProduct(productId: string) {
     try {
       await rest(`products?id=eq.${productId}`, { method: "DELETE" });
-    } catch {
+    } catch (e) {
+      if ((e as { code?: string }).code !== "23503") throw e; // only "orders point at it" means hide instead
       await rest(`products?id=eq.${productId}`, { method: "PATCH", body: { is_published: false } });
     }
   },

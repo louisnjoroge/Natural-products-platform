@@ -17,6 +17,11 @@ export interface Route {
 /** Free public OSRM servers run by FOSSGIS (fair use: max 1 request/second, no heavy use). */
 export const ROUTER_BASE = process.env.ROUTER_BASE || "https://routing.openstreetmap.de";
 
+/** The buyer's position, rounded to about 100 m before it leaves the phone (privacy notice). */
+export function roundForPrivacy(p: LatLng): LatLng {
+  return { lat: Math.round(p.lat * 1000) / 1000, lng: Math.round(p.lng * 1000) / 1000 };
+}
+
 export function routeUrl(mode: TravelMode, from: LatLng, to: LatLng, base = ROUTER_BASE): string {
   const profile = mode === "foot" ? "routed-foot" : "routed-car";
   const pts = `${from.lng.toFixed(5)},${from.lat.toFixed(5)};${to.lng.toFixed(5)},${to.lat.toFixed(5)}`;

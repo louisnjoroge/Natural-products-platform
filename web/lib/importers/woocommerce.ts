@@ -3,6 +3,7 @@
 // listed at /wp-json/wc/store/v1/products?type=variation.
 import { extractIngredients, shorten, stripHtml, tidyName, type ImportedProduct } from "./core";
 import type { SizePrice } from "../types";
+import { clip } from "../text";
 
 interface WooPrice { price?: string; regular_price?: string; currency_minor_unit?: number; price_range?: { min_amount?: string; max_amount?: string } | null }
 interface WooProduct {
@@ -51,7 +52,7 @@ export function mapWooVariations(data: unknown): Map<string, (SizePrice & { id: 
     const label = variationLabel(v.variation);
     if (!label || !Number.isFinite(price)) continue;
     const list = byParent.get(String(v.parent)) ?? [];
-    list.push({ id: String(v.id), label: label.slice(0, 40), priceKes: Math.round(price), inStock: v.is_in_stock !== false });
+    list.push({ id: String(v.id), label: clip(label, 40), priceKes: Math.round(price), inStock: v.is_in_stock !== false });
     byParent.set(String(v.parent), list);
   }
   return byParent;
@@ -72,7 +73,7 @@ export function mapWooProducts(data: unknown, variations: Map<string, (SizePrice
       let sizes = hasOptions
         ? (p.attributes ?? [])
             .filter((a) => /size|weight|volume|ml|capacity/i.test(a.name ?? ""))
-            .flatMap((a) => (a.terms ?? []).map((t) => t.name))
+            .flatMap((a) => (a.terms ?? []).map((t) => stripHtml(t?.name)).filter(Boolean))
         : [];
 
       // Each size's own price, in the order the shop lists its sizes.
@@ -97,7 +98,7 @@ export function mapWooProducts(data: unknown, variations: Map<string, (SizePrice
         sizes,
         sizePrices,
         inStock: p.is_in_stock !== false,
-        siteCategories: (p.categories ?? []).map((c) => stripHtml(c.name)),
+        siteCategories: (Array.isArray(p.categories) ? p.categories : []).map((c) => stripHtml(c?.name)).filter(Boolean),
         description: shorten(full),
         ingredients: extractIngredients(full),
         url: p.permalink,

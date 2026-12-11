@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { parseLatLng, parseOsrm, routeUrl, type Route, type TravelMode } from "@/lib/directions";
+import { parseLatLng, parseOsrm, roundForPrivacy, routeUrl, type Route, type TravelMode } from "@/lib/directions";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -15,7 +15,8 @@ let lastCall = 0;
 
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
-  const from = parseLatLng(sp.get("from"));
+  const raw = parseLatLng(sp.get("from"));
+  const from = raw && roundForPrivacy(raw); // even if an older page sends more detail
   const to = parseLatLng(sp.get("to"));
   const mode: TravelMode = sp.get("mode") === "foot" ? "foot" : "car";
   if (!from || !to) return NextResponse.json({ ok: false, reason: "bad_points" }, { status: 400 });
@@ -25,9 +26,12 @@ export async function GET(req: Request) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return NextResponse.json({ ok: true, route: hit.route });
 
-  const wait = lastCall + 1100 - Date.now();
-  if (wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait, 3000)));
-  lastCall = Date.now();
+  // Book the next free one-second slot before waiting, so requests arriving together queue up
+  // instead of all hitting the free routing server at once.
+  const slot = Math.max(Date.now(), lastCall + 1100);
+  if (slot - Date.now() > 3000) return NextResponse.json({ ok: false, reason: "busy" }, { status: 503 });
+  lastCall = slot;
+  if (slot > Date.now()) await new Promise((r) => setTimeout(r, slot - Date.now()));
 
   try {
     const res = await fetch(routeUrl(mode, from, to), {

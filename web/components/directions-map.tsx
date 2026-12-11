@@ -4,7 +4,7 @@
 // Uses the phone's location only when the buyer allows it; otherwise starts from their chosen area.
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
-import { formatDistance, formatDuration, phoneMapsLink, type LatLng, type Route, type TravelMode } from "@/lib/directions";
+import { formatDistance, formatDuration, phoneMapsLink, type LatLng, type Route, type TravelMode, roundForPrivacy } from "@/lib/directions";
 import type { MakerLocation } from "@/lib/types";
 
 type Start = LatLng & { label: string; exact: boolean };
@@ -21,9 +21,10 @@ function getPosition(): Promise<LatLng | null> {
   return new Promise((resolve) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return resolve(null);
     navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      // Rounded to about 100 m on the phone: a route doesn't need more, and nothing finer is ever sent.
+      (p) => resolve(roundForPrivacy({ lat: p.coords.latitude, lng: p.coords.longitude })),
       () => resolve(null),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60_000 },
     );
   });
 }

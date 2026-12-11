@@ -18,3 +18,10 @@ test("tokens coming back from Google/Facebook are read from the link", async () 
   assert.match(friendlyAuthError("Manual linking is disabled", 404), /isn't switched on yet/);
   assert.match(friendlyAuthError("Identity is already linked to another user", 422), /already belongs/);
 });
+
+test("each login step gets its own message (audit)", () => {
+  assert.match(friendlyAuthError("Error sending otp to provider", 500, "send"), /Couldn't send a code/);
+  assert.doesNotMatch(friendlyAuthError("Error sending otp to provider", 500, "send"), /doesn't match/);
+  assert.match(friendlyAuthError("Invalid Refresh Token: Refresh Token Not Found", 400, "other"), /login has expired/);
+  assert.match(friendlyAuthError("Token has expired or is invalid", 403, "verify"), /doesn't match/);
+});

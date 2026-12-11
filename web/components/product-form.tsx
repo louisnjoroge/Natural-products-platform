@@ -5,12 +5,21 @@ import { getCategories, getConcerns } from "@/lib/data";
 import { newId, type DemoProduct } from "@/lib/demo-store";
 import { AVAILABILITY_LABEL } from "@/lib/format";
 import { findHealthClaims, suggestWording } from "@/lib/rules";
+import { parseKes } from "@/lib/price";
 import { buildSizePrices, MAX_SIZES, type SizeRow } from "@/lib/sizes";
 import type { Availability } from "@/lib/types";
 
 const FREE_FROM = ["paraben-free", "sulphate-free", "fragrance-free", "vegan", "palm-oil free"];
 const STATES: Availability[] = ["available", "low", "out"];
 const on = { background: "var(--forest)", color: "#fff", borderColor: "var(--forest)" };
+
+/** Database wording never reaches the maker. */
+function friendlySaveError(err: unknown): string {
+  const m = (err as Error)?.message ?? "";
+  if (/log in/i.test(m)) return m;
+  if (/^(database|\d{3}\b)|violates|numeric|overflow|syntax|PGRST|duplicate key/i.test(m)) return "Couldn't save just now. Please check the details and try again.";
+  return m || "Couldn't save just now. Please try again.";
+}
 
 export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
   initial?: DemoProduct;
@@ -29,7 +38,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
   const [availability, setAvailability] = useState<Availability>(initial?.availability ?? "available");
   const [hasSizes, setHasSizes] = useState(sized);
   const [sizeRows, setSizeRows] = useState<SizeRow[]>(
-    sized ? initial!.sizePrices!.map((s) => ({ label: s.label, price: String(s.priceKes) })) : [{ label: "", price: "" }, { label: "", price: "" }],
+    sized ? initial!.sizePrices!.map((s) => ({ label: s.label, price: String(s.priceKes), inStock: s.inStock })) : [{ label: "", price: "" }, { label: "", price: "" }],
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,13 +61,17 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
             if (!r.ok) return setError(r.error);
             pricing = { priceKes: r.priceKes, priceMaxKes: r.priceMaxKes, sizes: r.sizes, sizePrices: r.sizePrices };
           } else {
-            const kes = Number(price.replace(/[^\d.]/g, ""));
-            if (!kes || kes < 0) return setError("Add a price in KES.");
+            const p = parseKes(price);
+            if (!p.ok) return setError(p.error);
+            const kes = p.kes;
+            const one = initial?.sizePrices?.length === 1 ? initial.sizePrices[0] : undefined;
             // Sizes read from a website without their own prices stay as they were.
             const keep = initial && !initial.sizePrices?.length && initial.sizes?.length;
-            pricing = keep
-              ? { priceKes: kes, priceMaxKes: initial!.priceMaxKes && initial!.priceMaxKes > kes ? initial!.priceMaxKes : undefined, sizes: initial!.sizes }
-              : { priceKes: kes };
+            pricing = one
+              ? { priceKes: kes, sizes: [one.label], sizePrices: [{ ...one, priceKes: kes }] } // a single named size keeps its name and stock
+              : keep
+                ? { priceKes: kes, priceMaxKes: initial!.priceMaxKes && initial!.priceMaxKes > kes ? initial!.priceMaxKes : undefined, sizes: initial!.sizes }
+                : { priceKes: kes };
           }
           const now = new Date().toISOString();
           setBusy(true);
@@ -72,7 +85,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
               availabilityConfirmedAt: now,
             });
           } catch (err) {
-            setError((err as Error).message);
+            setError(friendlySaveError(err));
             setBusy(false);
           }
         }}

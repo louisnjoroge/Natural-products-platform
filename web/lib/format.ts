@@ -1,3 +1,4 @@
+import { cleanText } from "./text";
 import type { Availability } from "./types";
 
 export const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
@@ -16,7 +17,7 @@ export const AVAILABILITY_LABEL: Record<Availability, string> = {
 /** wa.me link with a friendly first message. */
 export function whatsappLink(number: string | undefined, text: string): string | undefined {
   if (!number) return undefined;
-  return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(cleanText(text))}`;
 }
 
 /** Contrast between two #rrggbb colours (WCAG). */

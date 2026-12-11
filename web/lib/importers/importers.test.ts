@@ -165,3 +165,22 @@ test("Shopify: each variant's price becomes a size price", () => {
   ] }] }, "https://shop.example");
   assert.deepEqual(p.sizePrices, [{ label: "15ml", priceKes: 900, inStock: true }, { label: "30ml", priceKes: 1600, inStock: true }]);
 });
+
+test("one odd product never stops a whole shop from syncing", async () => {
+  const { cleanImported } = await import("./core");
+  assert.equal(stripHtml("Soap &#99999999; bar &#0; ok"), "Soap bar ok");
+  const woo = mapWooProducts([
+    { id: 1, name: "Good Soap", prices: { price: "45000", currency_minor_unit: 2 }, categories: [{ name: 42 }, null], permalink: "javascript:alert(1)",
+      images: [{ src: "javascript:alert(1)" }] },
+    { id: 2, name: "Bad\u0000 Name \uD83D", prices: { price: "45000", currency_minor_unit: 2 }, categories: [] },
+  ]);
+  const items = toReviewItems(woo);
+  assert.equal(items.length, 2);
+  assert.equal(items[0].url, undefined);
+  assert.equal(items[0].imageUrl, undefined);
+  assert.equal(items[1].name, "Bad Name �");
+  assert.equal(cleanImported({ ...woo[0], priceKes: 1e9 }), null); // a silly price is skipped, not saved
+  const label = "Big jar " + "🌿".repeat(40);
+  const shop = mapShopifyProducts({ products: [{ id: 9, title: "Jar", variants: [{ title: label, price: "500" }, { title: "Small", price: "300" }] }] }, "https://x.example");
+  assert.ok(shop[0].sizePrices!.every((s) => !/[\uD800-\uDBFF]$/.test(s.label)));
+});

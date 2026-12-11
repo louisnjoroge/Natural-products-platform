@@ -2,12 +2,21 @@
 
 /** Kenyan phone numbers to +2547XXXXXXXX / +2541XXXXXXXX form, or null if not valid. */
 export function normalizeKenyanPhone(input: string): string | null {
-  const digits = input.replace(/\D/g, "");
-  let local: string | null = null;
-  if (/^0[17]\d{8}$/.test(digits)) local = digits.slice(1);
-  else if (/^254[17]\d{8}$/.test(digits)) local = digits.slice(3);
-  else if (/^[17]\d{8}$/.test(digits)) local = digits;
-  return local ? `+254${local}` : null;
+  const t = input.trim();
+  // Only digits and the usual separators: a typo like "07l2…" or extra words is refused, not guessed.
+  if (!/^\+?[\d\s().-]+$/.test(t)) return null;
+  let digits = t.replace(/\D/g, "");
+  if (t.startsWith("+") || digits.startsWith("00")) {
+    digits = digits.replace(/^00/, "");
+    if (!digits.startsWith("254")) return null; // another country's number
+    digits = digits.slice(3).replace(/^0/, ""); // "+254 0712…" is common
+  } else if (digits.startsWith("254") && digits.length === 12) {
+    digits = digits.slice(3);
+  } else if (digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  // Kenyan mobile numbers: 7xx xxx xxx, 10x/11x xxx xxx.
+  return /^(7\d{8}|1[01]\d{7})$/.test(digits) ? `+254${digits}` : null;
 }
 
 /** Unique, URL-safe shop link from a business name ("Vera's Botanicals" -> "veras-botanicals"). */

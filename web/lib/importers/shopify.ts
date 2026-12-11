@@ -1,4 +1,5 @@
 // Shopify shops publish their catalogue at /products.json (public, read-only).
+import { clip } from "../text";
 import { extractIngredients, shorten, stripHtml, tidyName, type ImportedProduct } from "./core";
 
 interface ShopifyProduct {
@@ -20,11 +21,11 @@ export function mapShopifyProducts(data: unknown, origin: string): ImportedProdu
     const min = prices.length ? Math.min(...prices) : 0;
     const max = prices.length ? Math.max(...prices) : 0;
     const full = stripHtml(p.body_html ?? "");
-    const tags = Array.isArray(p.tags) ? p.tags : (p.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean);
-    const sizeVariants = (p.variants ?? []).filter((v) => v.title && v.title !== "Default Title" && Number.isFinite(Number(v.price)));
-    const sizes = sizeVariants.map((v) => v.title!);
+    const tags = (Array.isArray(p.tags) ? p.tags : typeof p.tags === "string" ? p.tags.split(",") : []).map((t) => String(t).trim()).filter(Boolean);
+    const sizeVariants = (p.variants ?? []).filter((v) => typeof v.title === "string" && v.title && v.title !== "Default Title" && Number.isFinite(Number(v.price)));
+    const sizes = sizeVariants.map((v) => clip(v.title!, 40));
     const sizePrices = sizeVariants.length > 1
-      ? sizeVariants.map((v) => ({ label: v.title!.slice(0, 40), priceKes: Math.round(Number(v.price)), inStock: v.available !== false }))
+      ? sizeVariants.map((v) => ({ label: clip(v.title!, 40), priceKes: Math.round(Number(v.price)), inStock: v.available !== false }))
       : undefined;
     return {
       externalId: String(p.id),
@@ -34,7 +35,7 @@ export function mapShopifyProducts(data: unknown, origin: string): ImportedProdu
       sizes,
       sizePrices,
       inStock: (p.variants ?? []).some((v) => v.available !== false),
-      siteCategories: [p.product_type ?? "", ...tags].filter(Boolean),
+      siteCategories: [typeof p.product_type === "string" ? p.product_type : "", ...tags].filter(Boolean),
       description: shorten(full),
       ingredients: extractIngredients(full),
       url: p.handle ? `${origin}/products/${p.handle}` : undefined,

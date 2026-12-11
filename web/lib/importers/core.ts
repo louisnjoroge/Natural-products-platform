@@ -3,6 +3,8 @@
 import { CATEGORIES, CONCERNS } from "../sample-data";
 import { detectConcerns } from "../search";
 import { findHealthClaims, suggestWording } from "../rules";
+import { MAX_PRICE_KES } from "../price";
+import { cleanText, clip, webUrl } from "../text";
 import type { SizePrice } from "../types";
 
 export interface ImportedProduct {
@@ -36,14 +38,16 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 
 /** Plain text from HTML: block tags become line breaks, tags removed, entities decoded. */
 export function stripHtml(html: string): string {
-  return (html || "")
+  return (typeof html === "string" ? html : "")
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
     .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+\d*);/gi, (m, e: string) => {
       if (e[0] === "#") {
         const code = e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-        return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+        // Only real, visible characters; a broken code (e.g. &#99999999;) is dropped, not fatal.
+        return Number.isFinite(code) && code >= 0x20 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) && code !== 0x7f
+          ? String.fromCodePoint(code) : "";
       }
       return ENTITIES[e.toLowerCase()] ?? m;
     })
@@ -85,9 +89,37 @@ export function suggestCategory(name: string, siteCategories: string[]): string 
   return CATEGORIES[0].slug;
 }
 
+const okPrice = (n: unknown) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= MAX_PRICE_KES;
+
+/**
+ * Last check on everything a website gave us, so one odd product (broken characters, a silly price,
+ * a non-web link) is cleaned or skipped instead of stopping the whole shop from syncing.
+ */
+export function cleanImported(p: ImportedProduct): ImportedProduct | null {
+  const name = clip(cleanText(p.name).trim(), 200);
+  if (!name || !okPrice(p.priceKes)) return null;
+  const sizePrices = (p.sizePrices ?? [])
+    .map((s) => ({ label: clip(cleanText(s?.label).trim(), 40), priceKes: s?.priceKes, inStock: s?.inStock !== false }))
+    .filter((s) => s.label && okPrice(s.priceKes)) as SizePrice[];
+  return {
+    externalId: clip(cleanText(p.externalId), 100),
+    name,
+    priceKes: Math.round(p.priceKes),
+    priceMaxKes: okPrice(p.priceMaxKes) && p.priceMaxKes! > p.priceKes ? Math.round(p.priceMaxKes!) : undefined,
+    sizes: (Array.isArray(p.sizes) ? p.sizes : []).map((s) => clip(cleanText(s).trim(), 40)).filter(Boolean).slice(0, 30),
+    sizePrices: sizePrices.length ? sizePrices.slice(0, 30) : undefined,
+    inStock: p.inStock !== false,
+    siteCategories: (Array.isArray(p.siteCategories) ? p.siteCategories : []).map((c) => clip(cleanText(c), 100)).filter(Boolean),
+    description: clip(cleanText(p.description), 2000),
+    ingredients: p.ingredients ? clip(cleanText(p.ingredients), 400) || undefined : undefined,
+    url: webUrl(p.url),
+    imageUrl: webUrl(p.imageUrl),
+  };
+}
+
 /** Turn imported products into review items with suggestions. */
 export function toReviewItems(products: ImportedProduct[]): ImportReviewItem[] {
-  return products.map((p) => {
+  return products.map(cleanImported).filter((p): p is ImportedProduct => p !== null).map((p) => {
     const concerns = detectConcerns(`${p.name}. ${p.description}`, CONCERNS).map((c) => c.slug);
     const claims = findHealthClaims(p.description);
     const names = CONCERNS.filter((c) => concerns.includes(c.slug)).map((c) => c.name);
