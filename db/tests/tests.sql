@@ -407,9 +407,11 @@ begin
 
   insert into auth.users (id, phone) values (real_id, '254700000777');
   select * into m from makers where slug = 'claim-me-soaps';
-  if m.owner_id <> real_id then raise exception 'verified phone should take over the test shop'; end if;
+  if m.owner_id <> anon_id then raise exception 'an unconfirmed phone must not take over the test shop'; end if;
 
   update auth.users set phone_confirmed_at = now() where id = real_id;
+  select * into m from makers where slug = 'claim-me-soaps';
+  if m.owner_id <> real_id then raise exception 'confirmed phone should take over the test shop'; end if;
   select count(*) into n from profiles where id = real_id and phone = '+254700000777';
   if n <> 1 then raise exception 'confirmed phone should be recorded on the profile'; end if;
 
@@ -469,6 +471,41 @@ begin
   -- (visitor access is checked on the real project: tests above grant every function to visitors)
   delete from makers where slug = 'keep-me-soaps';
   delete from auth.users where id = other;
+end $$;
+
+-- 24. Audit fixes: users can't change their profile's phone or role, can't delete their profile,
+--     and can't create orders (fake orders would block a maker's "Delete my account").
+do $$
+declare me uuid := gen_random_uuid(); victim uuid := gen_random_uuid(); n int; ok boolean;
+begin
+  insert into auth.users (id, phone, phone_confirmed_at) values (me, '254700000901', now());
+  insert into auth.users (id, phone, phone_confirmed_at) values (victim, '254700000902', now());
+  insert into makers (business_name, slug, area_id, approx_lat, approx_lng, terms_accepted_at, owner_id, data_origin, status)
+  values ('Victim Soaps', 'victim-soaps', (select id from areas where name = 'Kilimani'), -1.29, 36.78, now(), victim, 'test', 'active');
+
+  perform set_config('request.jwt.claim.sub', me::text, true);
+  set local role authenticated;
+  select count(*) into n from profiles where id = me;
+  if n <> 1 then raise exception 'a user should still see their own profile'; end if;
+  update profiles set role = 'admin', phone = '+254711000000' where id = me;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'a user must not change their profile phone or role'; end if;
+  delete from profiles where id = me;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'a user must not delete their profile'; end if;
+  ok := false;
+  begin
+    insert into orders (buyer_id, maker_id, status, total_kes)
+    values (me, (select id from makers where slug = 'victim-soaps'), 'confirmed', 1);
+  exception when insufficient_privilege then ok := true;
+  end;
+  if not ok then raise exception 'a user must not create orders directly'; end if;
+  reset role;
+
+  select count(*) into n from profiles where id = me and role = 'maker' and phone = '+254700000901';
+  if n <> 1 then raise exception 'profile should be unchanged'; end if;
+  delete from makers where slug = 'victim-soaps';
+  delete from auth.users where id in (me, victim);
 end $$;
 
 \echo 'All database tests passed.'

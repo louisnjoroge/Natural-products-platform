@@ -49,6 +49,12 @@ async function syncToDb(slug: string, site: string): Promise<boolean> {
       console.error(`website sync skipped for ${slug}: ${res.ok ? "no products found" : `${res.reason} ${res.detail ?? ""}`}`);
       return false;
     }
+    if (!res.complete) {
+      // Part of the site didn't answer (or it has more than we read). Saving now would hide the
+      // products we didn't get to, so keep what we have and try again later.
+      console.error(`website sync skipped for ${slug}: only part of the site could be read (${res.products.length} products)`);
+      return false;
+    }
     const items: SyncItem[] = res.products.map((p) => ({
       externalId: p.externalId, name: p.name, category: p.category, description: p.description,
       ingredients: p.ingredients, priceKes: p.priceKes, priceMaxKes: p.priceMaxKes, sizes: p.sizes,
@@ -104,7 +110,7 @@ async function legacySync(slug: string, site: string): Promise<Product[]> {
   if (hit && Date.now() - hit.at < HOUR) return hit.products;
   try {
     const res = await importFromWebsite(site);
-    if (!res.ok) return hit?.products ?? [];
+    if (!res.ok || (!res.complete && hit)) return hit?.products ?? [];
     const now = new Date().toISOString();
     const products: Product[] = res.products.map((p) => ({
       id: `${slug}-${p.externalId}`, makerSlug: slug, category: p.category, name: p.name,

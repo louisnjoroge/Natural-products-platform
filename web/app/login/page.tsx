@@ -7,10 +7,11 @@ import { ProviderButtons } from "@/components/login-buttons";
 import { Logo } from "@/components/ui";
 import { store, storeMode } from "@/lib/maker-store";
 import { DEMO_CODE, normalizeKenyanPhone } from "@/lib/rules";
+import { safeNext } from "@/lib/safe-next";
 
 function LoginForm() {
   const router = useRouter();
-  const next = useSearchParams().get("next") || "/sell";
+  const next = safeNext(useSearchParams().get("next"));
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");

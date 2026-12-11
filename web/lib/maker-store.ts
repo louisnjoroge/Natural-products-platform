@@ -12,6 +12,7 @@
 import { demo, type DemoProduct, type DemoSession, type DemoShop } from "./demo-store";
 import { DEMO_CODE } from "./rules";
 import type { Availability, MakerLocation } from "./types";
+import { safeNext } from "./safe-next";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -114,7 +115,7 @@ function labelFor(u: AuthUser): string {
 }
 
 function callbackUrl(next: string): string {
-  return `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  return `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext(next))}`;
 }
 
 /** Reads the tokens Supabase puts after "#" when coming back from Google/Facebook. */
@@ -135,6 +136,16 @@ async function accessToken(): Promise<string> {
   const next = { ...recordFrom(t, a.phone, a.since) };
   writeAuth(next);
   return next.accessToken;
+}
+
+/** Headers that prove to Asili's own server that a maker is logged in (website import). */
+export async function importAuthHeaders(): Promise<Record<string, string>> {
+  if (storeMode !== "db") return {};
+  try {
+    return { Authorization: `Bearer ${await accessToken()}` };
+  } catch {
+    return {};
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

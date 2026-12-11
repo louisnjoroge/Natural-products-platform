@@ -6,7 +6,7 @@ import { DemoBanner, useDemo } from "@/components/demo";
 import { Pill } from "@/components/ui";
 import { getCategories, getConcerns } from "@/lib/data";
 import { newId } from "@/lib/demo-store";
-import { store } from "@/lib/maker-store";
+import { importAuthHeaders, store } from "@/lib/maker-store";
 import { kes, priceLabel } from "@/lib/format";
 import type { ImportReviewItem } from "@/lib/importers/core";
 
@@ -17,6 +17,7 @@ const REASONS: Record<string, string> = {
   unsupported: "We couldn't read products from this site automatically. You can add them by hand, or use the listing helper.",
   unreachable: "We couldn't reach the site just now. Check the address and try again.",
   no_consent: "Please tick the box to give permission first.",
+  login: "Please log in again, then try once more.",
 };
 
 export default function ImportFromWebsite() {
@@ -27,6 +28,7 @@ export default function ImportFromWebsite() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [site, setSite] = useState("");
+  const [partial, setPartial] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
 
   useEffect(() => {
@@ -48,10 +50,13 @@ export default function ImportFromWebsite() {
     if (!consent) return setError(REASONS.no_consent);
     setBusy(true);
     try {
-      const res = await fetch("/api/import", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, consent: true }) });
+      const res = await fetch("/api/import", {
+        method: "POST", headers: { "content-type": "application/json", ...(await importAuthHeaders()) }, body: JSON.stringify({ url, consent: true }),
+      });
       const data = await res.json();
       if (!data.ok) return setError(REASONS[data.reason] ?? REASONS.unreachable);
       setSite(data.site);
+      setPartial(data.complete === false);
       setItems((data.products as ImportReviewItem[]).map((p) => ({ ...p, include: p.inStock, useSuggestion: false })));
     } catch {
       setError(REASONS.unreachable);
@@ -121,6 +126,7 @@ export default function ImportFromWebsite() {
       {items && (
         <div className="stack" style={{ gap: 12 }}>
           <div className="note green small">Found <strong>{items.length} products</strong> on {site}. Choose what to show on Asili. Everything stays editable later.</div>
+          {partial && <div className="note small">Part of your site didn't answer, so some products may be missing. You can add these now and try again later for the rest.</div>}
           <div className="row between">
             <button className="btn secondary" style={{ minHeight: 36, fontSize: 13 }} onClick={() => setItems(items.map((i) => ({ ...i, include: true })))}>Select all</button>
             <button className="btn secondary" style={{ minHeight: 36, fontSize: 13 }} onClick={() => setItems(items.map((i) => ({ ...i, include: false })))}>Select none</button>
