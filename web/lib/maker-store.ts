@@ -13,7 +13,7 @@ import { demo, type DemoProduct, type DemoSession, type DemoShop } from "./demo-
 import { DEMO_CODE } from "./rules";
 import type { Availability, MakerLocation } from "./types";
 import { safeNext } from "./safe-next";
-import { clip } from "./text";
+import { clip, siteUrl } from "./text";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -353,7 +353,7 @@ const dbStore = {
       method: "POST", prefer: "return=representation",
       body: {
         business_name: s.businessName, tagline: s.tagline || null, area_id: areaId, approx_lat: 0, approx_lng: 0,
-        whatsapp: s.whatsapp, makes: s.makes, website_url: s.website ?? null, delivers_countrywide: s.deliversCountrywide,
+        whatsapp: s.whatsapp, makes: s.makes, website_url: siteUrl(s.website) ?? null, delivers_countrywide: s.deliversCountrywide,
         terms_accepted_at: s.termsAcceptedAt,
       },
     });

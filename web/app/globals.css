@@ -16,8 +16,8 @@
   --out: #8a2c1e;
   --out-tint: #f6deda;
   --radius: 14px;
-  --display: "Bricolage Grotesque", system-ui, sans-serif;
-  --body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: var(--font-display), "Bricolage Grotesque", system-ui, sans-serif;
+  --body: var(--font-body), Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--cream); color: var(--soil); font-family: var(--body); }

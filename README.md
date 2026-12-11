@@ -54,7 +54,7 @@ What works now:
 - Maker storefront with search inside the shop, Circle partners, WhatsApp / Instagram / website links
 - Product page with "How to buy" (pay the maker's Till directly / WhatsApp) and Circle cover when sold out
 - Recommend a maker, About our products (disclaimer), For makers page
-- **Maker side (demo mode):** phone login (code shown on screen: 123456), start your shop (incl. "delivers countrywide"), **bring in products from your website** (WooCommerce / Shopify), add products with an optional "helps with" wording tip, one-tap stock (Available / Low / Out), "Nothing changed", preview your shop. Saved only on that phone until the database is connected.
+- **Maker side (demo mode):** phone login (code shown on screen: 123456), start your shop (incl. "delivers countrywide"), **bring in products from your website** (the two most common online-shop builders), add products with an optional "helps with" wording tip, one-tap stock (Available / Low / Out), "Nothing changed", preview your shop. Saved only on that phone until the database is connected.
 - Installable on the phone's home screen
 - "Get it for me" is **switched off** (`web/lib/features.ts`)
 

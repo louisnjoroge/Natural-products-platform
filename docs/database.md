@@ -6,7 +6,7 @@
 - **Keys in Vercel (all environments):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
   Both are public by design (they ship inside the app); data is protected by row-level security.
   No secret/admin key is stored in the code or in Vercel.
-- **Migrations applied (same files as `supabase/migrations/`):** `init`, `shown_categories`, `supabase_hardening`, `synced_makers`, `maker_accounts`, `phone_login`, `size_prices`, `delete_my_account`, `security_fixes` (audit: profiles read-only for users, test shop moves only after a confirmed phone, no direct order creation).
+- **Migrations applied (same files as `supabase/migrations/`):** `init`, `shown_categories`, `supabase_hardening`, `synced_makers`, `maker_accounts`, `phone_login`, `size_prices`, `delete_my_account`, `security_fixes` (audit: profiles read-only for users, test shop moves only after a confirmed phone, no direct order creation), `maker_approval` (website products wait for the maker's OK; whose "helps with" it is; sample makers not verified; suspended makers' products hidden), `recommendations_limits`.
 - **Website sync:** Mugzie's and Liafro are makers in the database (`synced_from`). The app reads products from the
   `catalog_products` view; when a synced maker is older than an hour it refreshes from their website **after** the page
   is sent (Next.js `after`). Writes go through `sync_maker_products(token, maker, products)`, which only accepts the

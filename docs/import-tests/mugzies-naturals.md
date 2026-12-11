@@ -5,7 +5,7 @@ _Before anything goes live on Asili, the maker must give consent and approve eac
 
 ## Result: import works
 
-- **Site type:** WordPress + WooCommerce. Its standard public product list (`/wp-json/wc/store/v1/products`) returns the full catalogue in one read.
+- **Site type:** a common online-shop builder. Its standard public product list (`/wp-json/wc/store/v1/products`) returns the full catalogue in one read.
 - **Products found:** about 47 (including gift hampers and size variants).
 - **What comes through cleanly:** names, prices (including size ranges and sale prices), in-stock / out-of-stock, categories, full descriptions with ingredients, product links.
 - **Maker details on the site:** Nakuru County; WhatsApp +254 722 283 289; Instagram / Facebook @mugziesnaturals; delivers countrywide by courier.
@@ -67,5 +67,5 @@ Traditional African black soap (small and large) are out of stock on the site; t
 
 ## Next steps
 1. Confirm the maker's consent to list on Asili (and to use their product photos).
-2. Build the real importer for WooCommerce sites (this test shows the data is all there).
+2. Build the real importer for this type of shop site (this test shows the data is all there).
 3. Add the new categories, concerns and towns above.

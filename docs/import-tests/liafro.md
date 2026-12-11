@@ -2,7 +2,7 @@
 
 _9 Dec 2026_
 
-- **Platform:** WooCommerce. All **51 products** read, with photos, prices and price ranges.
+- **Platform:** a common online-shop builder (same type as Mugzie's). All **51 products** read, with photos, prices and price ranges.
 - **Base:** Nairobi. Ships within Kenya at a flat rate (their shipping policy), so listed as "Delivers countrywide".
 - **Physical shops (pop-ups):** Village Market, Ground Floor, Old Wing (Gigiri); Yaya Centre, 2nd Floor (Kilimani). Hours not published.
 - **Contact:** (+254) 727 412877 (used as WhatsApp; to confirm), Instagram @liafroproducts.

@@ -29,3 +29,11 @@ test("product download: a spreadsheet file that opens safely", async () => {
   assert.ok(csv.includes("125g 950; 220g 1700 (sold out)"));
   assert.ok(csv.includes(`"'=HYPERLINK`), "formulas are shown as text, never run");
 });
+
+test("a maker's website typed as www.… becomes a working link", async () => {
+  const { siteUrl } = await import("./text");
+  assert.equal(siteUrl("www.shop.co.ke"), "https://www.shop.co.ke/");
+  assert.equal(siteUrl("https://shop.co.ke/about"), "https://shop.co.ke/about");
+  assert.equal(siteUrl("javascript:alert(1)"), undefined);
+  assert.equal(siteUrl("my shop"), undefined);
+});

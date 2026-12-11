@@ -41,3 +41,19 @@ test("suggested wording drops claim sentences and adds 'helps with'", () => {
   assert.equal(out, "Whipped shea butter. Smells of peppermint. Helps with very dry skin and sensitive skin.");
   assert.equal(suggestWording("Gentle soap.", []), "Gentle soap.");
 });
+
+test("health-wording tip: catches more claims, fewer false alarms (audit)", () => {
+  for (const t of ["Treat your eczema naturally", "Treats your acne overnight", "Treats dry skin", "This oil cured my eczema",
+    "Mafuta haya yanaponyesha ngozi", "Tiba ya chunusi", "Dawa ya kuondoa chunusi", "Matibabu ya ngozi", "Cures dandruff"]) {
+    assert.ok(findHealthClaims(t).length > 0, t);
+  }
+  for (const t of ["Cold-process soap, cured for 6 weeks", "A little treat for your skin", "Sweet treats for tired feet",
+    "Treat yourself to a soak", "Treat your lips right with our beeswax balm", "A richer moisture treatment for dry skin", "Curing time: 4 weeks"]) {
+    assert.deepEqual(findHealthClaims(t), [], t);
+  }
+});
+
+test("suggested wording keeps lines without full stops", () => {
+  const out = suggestWording("Whipped shea butter\nHeals eczema fast\nSmells of peppermint", ["Very dry skin"]);
+  assert.equal(out, "Whipped shea butter. Smells of peppermint. Helps with very dry skin.");
+});

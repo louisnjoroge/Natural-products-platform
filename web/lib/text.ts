@@ -24,6 +24,14 @@ export function clip(s: string, n: number): string {
   return chars.length > n ? chars.slice(0, n).join("") : chars.join("");
 }
 
+/** A website a maker typed ("www.shop.co.ke", "shop.co.ke/") as a working link, or undefined if it isn't one. */
+export function siteUrl(u: unknown): string | undefined {
+  if (typeof u !== "string" || !u.trim()) return undefined;
+  const t = u.trim();
+  const url = webUrl(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`);
+  return url && new URL(url).hostname.includes(".") ? url : undefined;
+}
+
 /** Only ordinary web links (http/https); anything else (javascript:, data:, …) is dropped. */
 export function webUrl(u: unknown): string | undefined {
   if (typeof u !== "string") return undefined;

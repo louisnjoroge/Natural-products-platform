@@ -7,6 +7,7 @@ import { LogoMark, Pill } from "@/components/ui";
 import { getConcerns } from "@/lib/data";
 import { priceLabel, whatsappLink } from "@/lib/format";
 import { effectiveAvailability } from "@/lib/search";
+import { siteUrl } from "@/lib/text";
 
 export default function MyShopPreview() {
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function MyShopPreview() {
         </div>
         <div className="row wrap">
           {wa && <a className="chip" href={wa} rel="noopener" target="_blank">WhatsApp</a>}
-          {shop.website && <a className="chip" href={shop.website.startsWith("http") ? shop.website : `https://${shop.website}`} rel="noopener" target="_blank">Website</a>}
+          {shop.website && <a className="chip" href={siteUrl(shop.website)} rel="noopener" target="_blank">Website</a>}
         </div>
         {(shop.locations ?? []).map((l) => (
           <div key={l.name} className="card stack" style={{ gap: 2 }}>

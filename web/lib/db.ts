@@ -2,6 +2,7 @@
 // Uses only the PUBLIC (publishable) key; row-level security in the database decides what it may
 // read. The key goes in the `apikey` header only (new Supabase keys must not be sent as a Bearer token).
 import type { Availability, Maker, MakerLocation, Product, SizePrice } from "./types";
+import { siteUrl } from "./text";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -88,7 +89,7 @@ export interface MakerRow {
 export function rowToMaker(r: MakerRow): Maker {
   return {
     slug: r.slug, businessName: r.business_name, tagline: r.tagline, area: r.area, lat: r.lat, lng: r.lng,
-    whatsapp: r.whatsapp ?? undefined, instagram: r.instagram ?? undefined, websiteUrl: r.website_url ?? undefined,
+    whatsapp: r.whatsapp ?? undefined, instagram: r.instagram ?? undefined, websiteUrl: siteUrl(r.website_url),
     brandColor: r.brand_color, tillNumber: r.till_number ?? undefined, verified: r.verified, plan: r.plan,
     deliversCountrywide: r.delivers_countrywide, syncedFrom: r.synced_from ?? undefined, testListing: r.test_listing,
     dataOrigin: r.data_origin,
