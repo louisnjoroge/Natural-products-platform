@@ -83,8 +83,10 @@ export interface SearchOptions {
 }
 
 /**
- * Search by product words or by concern. Concern matches come first, then text relevance,
- * then distance. Sold-out items are left out; "ask maker" items stay in.
+ * Search by product words or by concern. Best match for what the buyer asked comes first (a
+ * product listed for their concern, then how well the words match); when matches are about as
+ * good as each other, the nearest maker comes first. Makers further away who deliver countrywide
+ * are listed after the nearby ones (their own section). Sold-out items are left out; "ask maker" stays in.
  */
 export function searchProducts(
   q: string,
@@ -113,12 +115,14 @@ export function searchProducts(
     if (far && !maker.deliversCountrywide) continue;
     results.push({ product: { ...p, availability }, maker, distanceKm: d, via, farButDelivers: far, matchedConcern, score: (matchedConcern ? 1 : 0) + text + sim });
   }
-  // Nearby makers first; makers further away who deliver countrywide follow.
+  // Matches within 15% of the best one count as equally good (steps of 15%), so distance decides.
+  const best = Math.max(0, ...results.map((r) => r.score));
+  const tier = (s: number) => (best > 0 ? Math.floor((best - s) / (best * 0.15)) : 0);
   results.sort(
     (a, b) =>
       Number(!!a.farButDelivers) - Number(!!b.farButDelivers) ||
       Number(!!b.matchedConcern) - Number(!!a.matchedConcern) ||
-      b.score - a.score ||
+      tier(a.score) - tier(b.score) ||
       a.distanceKm - b.distanceKm,
   );
   return { results: results.slice(0, opts.limit ?? 30), concerns: found };

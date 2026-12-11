@@ -66,3 +66,16 @@ test("distance uses the nearest pickup point or shop", () => {
   assert.ok(r?.via?.kind === "shop", "Westlands shop should be the nearest place");
   assert.ok(r!.distanceKm < 0.5);
 });
+
+test("best match for the buyer's words first; equally good matches go nearest first (owner decision)", () => {
+  const base = { ...PRODUCTS[0], availability: "available" as const, availabilityConfirmedAt: new Date().toISOString() };
+  const near = MAKERS[0], far = { ...MAKERS[1], lat: near.lat + 0.05, lng: near.lng, locations: [], deliversCountrywide: false };
+  const products = [
+    { ...base, id: "far-exact", makerSlug: far.slug, name: "Goat Milk Soap", concerns: [], description: "" },
+    { ...base, id: "near-partial", makerSlug: near.slug, name: "Milk Bath Bar", concerns: [], description: "" },
+    { ...base, id: "near-exact", makerSlug: near.slug, name: "Goat Milk Soap 100g", concerns: [], description: "" }, // almost the same match
+  ];
+  const ids = searchProducts("goat milk soap", products, [near, far], CONCERNS, { lat: near.lat, lng: near.lng }).results.map((r) => r.product.id);
+  assert.deepEqual(ids.slice(0, 2), ["near-exact", "far-exact"], "equal best matches: nearest first");
+  assert.ok(ids.indexOf("far-exact") < ids.indexOf("near-partial"), "a better match beats a nearer, weaker one");
+});

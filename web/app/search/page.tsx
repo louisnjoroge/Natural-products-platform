@@ -99,7 +99,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {heading && results.length > 0 && (
         <div className="row between">
           <h1 className="h2">{results.length} {results.length === 1 ? "match" : "matches"} near {area.name}</h1>
-          <span className="tiny">Nearest first</span>
+          <span className="tiny">Best match first, then nearest</span>
         </div>
       )}
 
