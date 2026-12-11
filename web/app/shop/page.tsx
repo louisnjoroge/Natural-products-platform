@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { DisclaimerFooter, Logo, SearchBox } from "@/components/ui";
-import { getArea, getAreas, getConcerns, getShownCategories } from "@/lib/data";
+import { getArea, getAreas } from "@/lib/data";
 import { km, originSuffix } from "@/lib/format";
 import { makerDistance } from "@/lib/search";
-import { getAllMakers, getFeatured } from "@/lib/catalog";
+import { getAllMakers, getFeatured, getReferenceLists } from "@/lib/catalog";
 import { FeaturedConcern } from "@/components/featured";
 
 export const metadata = { title: "Shop" };
@@ -15,7 +15,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
   const featured = await getFeatured(area);
   // Today's weather-led concern comes first in the chips.
   const chipSlugs = featured ? [featured.concern.slug, ...FEATURED_CONCERNS.filter((s) => s !== featured.concern.slug)].slice(0, 4) : FEATURED_CONCERNS;
-  const concerns = chipSlugs.map((s) => getConcerns().find((c) => c.slug === s)!).filter(Boolean);
+  const refs = await getReferenceLists();
+  const concerns = chipSlugs.map((s) => refs.concerns.find((c) => c.slug === s)).filter((c): c is NonNullable<typeof c> => !!c);
   const makers = (await getAllMakers())
     .map((m) => ({ m, d: makerDistance(m, area.lat, area.lng).km })) // nearest of their area, pickup points and shops
     .sort((a, b) => a.d - b.d);
@@ -56,7 +57,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
       <div className="stack">
         <h2 className="h2">Browse by category</h2>
         <div className="grid2">
-          {getShownCategories().map((c) => (
+          {refs.categories.filter((c) => c.shown !== false).map((c) => (
             <Link key={c.slug} href={`/search?category=${c.slug}&near=${encodeURIComponent(area.name)}`} className="card"><strong className="small">{c.name}</strong></Link>
           ))}
         </div>

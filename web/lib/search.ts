@@ -140,12 +140,13 @@ export function circleCover(
     circles.filter((c) => c.includes(product.makerSlug)).flat().filter((s) => s !== product.makerSlug),
   );
   const bySlug = new Map(makers.map((m) => [m.slug, m]));
+  if (!bySlug.has(product.makerSlug)) return []; // the out-of-stock maker isn't in a usable Circle
   return products
-    .filter((p) => partners.has(p.makerSlug) && p.category === product.category)
+    .filter((p) => partners.has(p.makerSlug) && bySlug.has(p.makerSlug) && p.category === product.category)
     .map((p) => ({ p, availability: effectiveAvailability(p, now) }))
     .filter(({ availability }) => availability === "available" || availability === "low")
     .map(({ p, availability }) => {
-      const maker = bySlug.get(p.makerSlug)!;
+      const maker = bySlug.get(p.makerSlug) as Maker; // checked above
       const { km: d, via } = makerDistance(maker, at.lat, at.lng);
       return { product: { ...p, availability }, maker, distanceKm: d, via, score: 0 };
     })

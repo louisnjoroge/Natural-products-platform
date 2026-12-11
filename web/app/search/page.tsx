@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ResultsMap, type MapPin } from "@/components/results-map";
 import { ResultRow, SearchBox } from "@/components/ui";
-import { getAllMakers, getCategoryProducts, search } from "@/lib/catalog";
-import { getArea, getShownCategories } from "@/lib/data";
+import { getAllMakers, getCategoryProducts, search, getLiveShownCategories } from "@/lib/catalog";
+import { getArea } from "@/lib/data";
 import { km, priceLabel, originSuffix } from "@/lib/format";
 import { makerDistance } from "@/lib/search";
 import type { SearchResult } from "@/lib/types";
@@ -13,7 +13,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const { q = "", near, category, view } = await searchParams;
   const isMap = view === "map";
   const area = getArea(near);
-  const cat = getShownCategories().find((c) => c.slug === category);
+  const cat = (await getLiveShownCategories()).find((c) => c.slug === category);
 
   let results: SearchResult[] = [];
   let concerns: { name: string; seeDoctorNote: boolean }[] = [];

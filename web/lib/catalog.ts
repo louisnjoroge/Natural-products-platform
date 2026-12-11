@@ -7,12 +7,12 @@
 // a live read of the makers' websites, as before.
 import { after } from "next/server";
 import { CONNECTED_MAKERS } from "./connected-makers";
-import { getMakers, isShownCategory } from "./data";
+import { getMakers } from "./data";
 import { dbConfigured, dbRpc, dbSelect, rowToMaker, rowToProduct, type CatalogRow, type MakerRow, type SyncItem } from "./db";
 import { importFromWebsite } from "./importers/fetch";
-import { CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
+import { CATEGORIES, CIRCLES, CONCERNS, PRODUCTS } from "./sample-data";
 import { circleCover, effectiveAvailability, searchProducts } from "./search";
-import type { Area, Maker, Product } from "./types";
+import type { Area, Category, Concern, Maker, Product } from "./types";
 import { nairobiDayIndex, pickFeatured } from "./featured";
 import { featuredConcernOrder, getWeather } from "./weather";
 
@@ -165,9 +165,47 @@ export async function getAllProducts(): Promise<Product[]> {
   return getAllProductsWithoutDb();
 }
 
+// ---------------------------------------------------------------------------------------------
+// Reference lists (categories, concerns): from the database when connected, so switching a
+// category on, or adding a concern, is one change in one place. Built-in lists otherwise.
+
+let refCache: { at: number; categories: Category[]; concerns: Concern[] } | null = null;
+const REF_CACHE_MS = 10 * 60 * 1000;
+
+export async function getReferenceLists(): Promise<{ categories: Category[]; concerns: Concern[] }> {
+  if (refCache && Date.now() - refCache.at < REF_CACHE_MS) return refCache;
+  if (dbConfigured()) {
+    try {
+      const [cats, cons] = await Promise.all([
+        dbSelect<{ slug: string; name: string; shown: boolean }[]>("categories?select=slug,name,shown&order=id"),
+        dbSelect<{ slug: string; name: string; synonyms: string[] | null; see_doctor_note: boolean }[]>(
+          "concerns?select=slug,name,synonyms,see_doctor_note&order=id"),
+      ]);
+      if (cats.length && cons.length) {
+        refCache = {
+          at: Date.now(),
+          categories: cats.map((c) => ({ slug: c.slug, name: c.name, shown: c.shown })),
+          concerns: cons.map((c) => ({ slug: c.slug, name: c.name, synonyms: c.synonyms ?? [], seeDoctorNote: c.see_doctor_note })),
+        };
+        return refCache;
+      }
+    } catch (e) {
+      console.error("database unavailable for categories/concerns, using built-in lists:", (e as Error).message);
+    }
+  }
+  return { categories: CATEGORIES, concerns: CONCERNS };
+}
+export async function getLiveConcerns(): Promise<Concern[]> {
+  return (await getReferenceLists()).concerns;
+}
+export async function getLiveShownCategories(): Promise<Category[]> {
+  return (await getReferenceLists()).categories.filter((c) => c.shown !== false);
+}
+
 /** Everything listed, minus categories not shown to buyers yet. All buyer pages use this. */
 async function getShownProducts(): Promise<Product[]> {
-  return (await getAllProducts()).filter((p) => isShownCategory(p.category));
+  const shown = new Set((await getLiveShownCategories()).map((c) => c.slug));
+  return (await getAllProducts()).filter((p) => shown.has(p.category));
 }
 
 const live = (p: Product): Product => ({ ...p, availability: effectiveAvailability(p) });
@@ -183,14 +221,20 @@ export async function getCategoryProducts(category: string) {
   return (await getShownProducts()).filter((p) => p.category === category).map(live);
 }
 export async function search(q: string, area: Area) {
-  return searchProducts(q, await getShownProducts(), await getAllMakers(), CONCERNS, { lat: area.lat, lng: area.lng });
+  return searchProducts(q, await getShownProducts(), await getAllMakers(), await getLiveConcerns(), { lat: area.lat, lng: area.lng });
 }
 export async function searchInMaker(q: string, makerSlug: string, area: Area) {
   const products = (await getShownProducts()).filter((p) => p.makerSlug === makerSlug);
-  return searchProducts(q, products, await getAllMakers(), CONCERNS, { lat: area.lat, lng: area.lng, radiusKm: 100_000 });
+  return searchProducts(q, products, await getAllMakers(), await getLiveConcerns(), { lat: area.lat, lng: area.lng, radiusKm: 100_000 });
 }
+/**
+ * Circle cover. Real Circles (invites, "accepts cover" / "offers cover") aren't public yet, so the
+ * only Circle used here is the built-in example, and only between active sample makers: a real
+ * maker is never shown as covering for, or covered by, anyone they didn't agree to.
+ */
 export async function getCircleCover(product: Product, area: Area) {
-  return circleCover(product, await getShownProducts(), await getAllMakers(), CIRCLES, area);
+  const makers = (await getAllMakers()).filter((m) => m.dataOrigin === "sample");
+  return circleCover(product, await getShownProducts(), makers, CIRCLES, area);
 }
 
 /** Featured problem for the buyer's town: weather-led concern, one pick per maker, fair daily turns. */
@@ -199,7 +243,7 @@ export async function getFeatured(area: Area) {
   const now = new Date();
   return pickFeatured({
     order: featuredConcernOrder(weather, area.name, now),
-    concerns: CONCERNS,
+    concerns: await getLiveConcerns(),
     products,
     makers: await getAllMakers(),
     area,

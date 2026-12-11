@@ -1,6 +1,8 @@
 // Reference data that both the server and the browser can use: places, categories,
 // concerns and makers. Products live in lib/catalog.ts (server only).
-// When Supabase is connected, these read from the database with the same signatures.
+// These are the built-in lists. Buyer pages on the server read categories and concerns from the
+// database instead (lib/catalog.ts getReferenceLists); maker forms use these built-in lists, which
+// match the database's starting lists.
 import { CONNECTED_MAKERS } from "./connected-makers";
 import { AREAS, CATEGORIES, CIRCLES, CONCERNS, MAKERS } from "./sample-data";
 import type { Area, Maker } from "./types";
@@ -36,6 +38,7 @@ export function getMakers(): Maker[] {
 export function getMaker(slug: string): Maker | undefined {
   return getMakers().find((m) => m.slug === slug);
 }
+/** The built-in example Circle, between sample makers only (see getCircleCover). */
 export function getCirclePartners(makerSlug: string): Maker[] {
   const slugs = new Set(CIRCLES.filter((c) => c.includes(makerSlug)).flat().filter((s) => s !== makerSlug));
   return MAKERS.filter((m) => slugs.has(m.slug));
