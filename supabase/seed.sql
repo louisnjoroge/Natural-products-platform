@@ -156,7 +156,9 @@ from (values
   ('double-c-products', 'Double C Products', 'Trusted skin & hair care products.', 'Nairobi CBD', -1.2838, 36.8275, '254743379362', 'double_c_products', 'https://doublecproducts.co.ke', null, 'doublecproducts.co.ke'),
   ('julez-naturals', 'Julez Naturals', 'Organic solutions for radiant hair & skin.', 'Nairobi CBD', -1.2840, 36.8250, '254716628279', null, 'https://www.juleznaturals.co.ke', null, 'juleznaturals.co.ke'),
   -- town not published; delivers countrywide (their site)
-  ('organic-cravings', 'Organic Cravings', 'Natural oils, herbs & wellness products.', 'Nairobi CBD', -1.2864, 36.8235, '254726216436', 'organiccravingske', 'https://organiccravings.net', null, 'organiccravings.net')
+  ('organic-cravings', 'Organic Cravings', 'Natural oils, herbs & wellness products.', 'Nairobi CBD', -1.2864, 36.8235, '254726216436', 'organiccravingske', 'https://organiccravings.net', null, 'organiccravings.net'),
+  -- town not published yet
+  ('mahogany-organics', 'Mahogany Organics', 'Chebe and natural hair care.', 'Nairobi CBD', -1.2864, 36.8235, '254757689302', null, 'https://mahoganyorganicsafrica.com', null, 'mahoganyorganicsafrica.com')
 ) as v(slug, name, tagline, area, lat, lng, wa, ig, web, color, site)
 join areas a on a.name = v.area;
 
@@ -179,11 +181,11 @@ join makers m on m.slug = v.slug
 join areas a on a.name = 'Nairobi CBD';
 
 -- Double C and Julez have shops in the CBD; they don't say they deliver countrywide.
-update makers set delivers_countrywide = false where slug in ('double-c-products', 'julez-naturals');
+update makers set delivers_countrywide = false where slug in ('double-c-products', 'julez-naturals', 'mahogany-organics');
 
 -- Labels: the made-up demo makers are "sample"; Mugzie's and Liafro are "test" (real, testing with us).
 update makers set data_origin = 'sample' where synced_from is null and owner_id is null;
 update makers set data_origin = 'test' where synced_from is not null;
 -- Bahari Coconut was added for testing with nobody to tap "Show on Asili", so its website products
 -- publish automatically (the maker can switch this off once they claim the shop).
-update makers set auto_publish_website = true where slug in ('bahari-coconut', 'double-c-products', 'julez-naturals', 'organic-cravings');
+update makers set auto_publish_website = true where slug in ('bahari-coconut', 'double-c-products', 'julez-naturals', 'organic-cravings', 'mahogany-organics');

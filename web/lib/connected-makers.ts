@@ -80,4 +80,11 @@ export const CONNECTED_MAKERS: Maker[] = [
     websiteUrl: "https://organiccravings.net", brandColor: "#1E5B3F", verified: false, plan: "listing",
     deliversCountrywide: true, syncedFrom: "organiccravings.net", testListing: true,
   },
+  {
+    slug: "mahogany-organics", businessName: "Mahogany Organics", tagline: "Chebe and natural hair care.",
+    area: "Nairobi CBD", // town not published yet
+    lat: -1.2864, lng: 36.8235, whatsapp: "254757689302",
+    websiteUrl: "https://mahoganyorganicsafrica.com", brandColor: "#1E5B3F", verified: false, plan: "listing",
+    deliversCountrywide: false, syncedFrom: "mahoganyorganicsafrica.com", testListing: true,
+  },
 ];

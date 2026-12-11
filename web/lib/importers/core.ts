@@ -77,13 +77,15 @@ const CATEGORY_RULES: [RegExp, string][] = [
   [/^(?!.*(butter|cream|lotion|balm|soap|shampoo|conditioner)).*essential oil/i, "essential-oils"],
   [/lip/i, "lips"],
   [/beard/i, "beard"],
+  // Shampoos and conditioners are hair care even when named after soap or tea ("Black Soap shampoo").
+  [/shampoo|conditioner|leave[- ]in|hair custard|\bchebe\b/i, "hair-care"],
   [/soap/i, "soaps"],
   [/bath|salt|deodorant|shower gel|body wash/i, "bath"],
   [/face|facial|mask|toner|rose water|serum/i, "face"],
   [/hair|scalp|edges|curl|afro/i, "hair-care"],
   [/butter|cream|lotion|balm/i, "butters-creams"],
   [/oil/i, "oils"],
-  [/tea|infusion/i, "herbal-teas"],
+  [/\btea\b(?! tree)|infusion/i, "herbal-teas"], // tea tree oil is not a tea
   [/snack|honey|granola|\bnuts?\b|peanut/i, "snacks"],
 ];
 

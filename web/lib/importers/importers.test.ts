@@ -213,3 +213,14 @@ test("supplements go to their own hidden shelf; face and hair powders stay body 
   assert.equal(suggestCategory("Jojoba Oil – Skin Hydration & Hair Care", ["Organic Oils"]), "hair-care");
   assert.equal(suggestCategory("Castor Oil & Pokeroot Blend", ["Organic Oils"]), "oils");
 });
+
+test("shampoos and conditioners are hair care, even when named after soap or tea", () => {
+  assert.equal(suggestCategory("Africa Black Soap & Tea Tree shampoo", []), "hair-care");
+  assert.equal(suggestCategory("Hibiscus Tea Conditioner", []), "hair-care");
+  assert.equal(suggestCategory("Chebe Leave-In Conditioner", []), "hair-care");
+  assert.equal(suggestCategory("Chebe Infused Oil", []), "hair-care");
+  assert.equal(suggestCategory("Chebe Hair Powder – 100g", []), "hair-care");
+  assert.equal(suggestCategory("Tea Tree Essential Oil", []), "essential-oils");
+  assert.equal(suggestCategory("Hibiscus Herbal Tea", []), "herbal-teas");
+  assert.equal(suggestCategory("Black Soap", []), "soaps");
+});
