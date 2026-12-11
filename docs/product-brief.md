@@ -1,6 +1,6 @@
 # Product Brief — Natural Products Marketplace (working name "Asili")
 
-_Last updated: 10 Dec 2026_
+_Last updated: 11 Dec 2026_
 
 ## Guiding principle
 **Asili is an aggregator.** It helps buyers find artisans and their products. It never holds stock, never takes goods on consignment, never runs premises, and never holds money for maker sales. It doesn't own or distribute any product; its responsibility is the efficiency of the connection. Every feature is checked against this.
@@ -14,10 +14,10 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 3. **Maker profiles.** Makers claim and verify their page. Unverified listings show "Not yet verified" and no stars until real reviews exist.
 4. **Circles (co-op cover).** Makers who know each other opt in to cover each other's sold-out items: "Vera is out today; her partner Wendy has it 2 km away." The fulfilling maker packs and delivers herself.
 5. **Payments go straight to makers.** Buyers pay the maker's M-Pesa Till or number. The buyer pastes the M-Pesa code; the maker taps "Received" after checking their own M-Pesa. The maker's confirmation is what counts (fake SMS screenshots are common). Later, makers with a Buy Goods Till can connect it for automatic confirmation — money still goes direct to them.
-6. **"Get it for me" (premium buyer service). Built, but switched off until the platform has earned trust;** turned on with a single setting, no rebuild. Buyer builds one basket from several makers. Each maker confirms stock; the buyer pays each maker directly (code match as above); a courier partner collects and delivers one package. The buyer pays Asili one premium fee that covers coordination and the courier. Asili never handles the goods or the makers' money.
+6. **"Get it for me" (premium buyer service). Planned, switched off until the platform has earned trust.** Only a placeholder exists in the app today; it must be built before it can be switched on. Buyer builds one basket from several makers. Each maker confirms stock; the buyer pays each maker directly (code match as above); a courier partner collects and delivers one package. The buyer pays Asili one premium fee that covers coordination and the courier. Asili never handles the goods or the makers' money.
 7. **Every maker belongs, including those with websites.** Makers can connect their website or online shop; with their permission Asili reads products, photos, prices and stock. The maker approves before anything goes live and can disconnect anytime. Buyers can order on Asili or buy on the maker's site.
-8. **Personal storefront.** Each maker gets a shop page and link (asili.co.ke/<name>) with Follow, plus a QR sticker for packaging. Custom look (cover, colour, featured products) is Pro.
-9. **Recommend a maker.** Buyers who can't find a maker can recommend them (name, where to find them, what they make). Asili invites the maker; joining is their choice. The buyer is told when the maker joins so they can follow them.
+8. **Personal storefront.** Each maker gets a shop page and link (asili.co.ke/<name>) with Follow (once buyers can have accounts; hidden until then), plus a QR sticker for packaging (planned). Custom look (cover, colour, featured products) is Pro.
+9. **Recommend a maker.** Buyers who can't find a maker can recommend them (name, where to find them, what they make). Asili saves the business's details (nothing about the buyer) and invites the maker; joining is their choice. If they join, the buyer finds them in search.
 10. **Problem-first search ("intelligence").** Buyers can search by concern ("dry, itchy scalp", "thinning edges") as well as by product, across Asili and inside a maker's own shop. Asili matches concerns to makers' listings, ingredients and tags. It learns from Asili's own searches, public search trends in Kenya/East Africa, and makers' listings (with consent).
 11. **Listing helper for makers.** A maker describes a product in a few words (English, Swahili or Sheng); Asili suggests name, description, how to use, concerns it helps with and free-from tags. The maker edits and approves.
 12. **Website import.** Makers with a website or online shop bring in all products at once, with permission. Works today with the two most common online-shop builders makers use in Kenya (their public product lists); others add by hand or with the listing helper.
@@ -29,7 +29,7 @@ A marketplace for Kenyan natural-product makers (soaps, shampoos, creams, gels, 
 ## Business model
 **Buyer promise (shown on the buyer page):** Asili isn't a shop; you buy from the maker, who sets the price and gets paid directly; follow your favourites; every maker is checked and reviews come only from real buyers.
 
-**Maker promise (shown on the artisan page):** your money stays yours (no commission, only the flat fee); your page, your way (only you change it); no website needed; know your numbers; free to leave (download products and sales records anytime).
+**Maker promise (shown on the artisan page):** your money stays yours (no commission, only the flat fee); your page, your way (only you change it); no website needed; know your numbers; free to leave ("Download my products" anytime; sales records once orders are on Asili).
 
 - **Makers:** flat subscription to list products. Paid extra tier adds the micro-ERP: KRA eTIMS invoices, stock tracking, low-stock alerts, sales summary.
 - **Buyers:** free to browse and buy direct. Pay a premium fee for "Get it for me".
