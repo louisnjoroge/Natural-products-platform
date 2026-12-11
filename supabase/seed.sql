@@ -16,7 +16,8 @@ insert into areas (name, city, lat, lng) values
   ('Eldoret',     'Uasin Gishu', 0.5143, 35.2698),
   ('Kisumu',      'Kisumu',  -0.0917, 34.7680),
   ('Mombasa',     'Mombasa', -4.0435, 39.6682),
-  ('Machakos',    'Machakos', -1.5177, 37.2634);
+  ('Machakos',    'Machakos', -1.5177, 37.2634),
+  ('Nairobi CBD', 'Nairobi',  -1.2864, 36.8235);
 
 insert into categories (slug, name) values
   ('soaps', 'Soaps'),
@@ -148,7 +149,9 @@ insert into makers (slug, business_name, tagline, area_id, approx_lat, approx_ln
 select v.slug, v.name, v.tagline, a.id, v.lat, v.lng, v.wa, v.ig, v.web, v.color, 'active', 'listing', true, now(), v.site, true
 from (values
   ('mugzies-naturals', 'Mugzie''s Naturals', 'Rooted in ancestral wisdom, made for you.', 'Nakuru', -0.3, 36.075, '254722283289', 'mugziesnaturals', 'https://mugziesnaturals.co.ke', '#7A4E2D', 'mugziesnaturals.co.ke'),
-  ('liafro', 'Liafro', 'Handcrafted in small batches in Nairobi.', 'Kilimani', -1.2925, 36.7875, '254727412877', 'liafroproducts', 'https://liafro.com', '#A4652A', 'liafro.com')
+  ('liafro', 'Liafro', 'Handcrafted in small batches in Nairobi.', 'Kilimani', -1.2925, 36.7875, '254727412877', 'liafroproducts', 'https://liafro.com', '#A4652A', 'liafro.com'),
+  -- Nairobi (no neighbourhood published yet, so the city centre); delivers across Kenya (shipping policy)
+  ('bahari-coconut', 'Bahari Coconut', 'Cold-pressed coconut oil, shea butter, soaps and baby care.', 'Nairobi CBD', -1.2864, 36.8235, '254733265139', 'baharicoconut', 'https://baharicoconut.co.ke', null, 'baharicoconut.co.ke')
 ) as v(slug, name, tagline, area, lat, lng, wa, ig, web, color, site)
 join areas a on a.name = v.area;
 
@@ -164,3 +167,6 @@ join areas a on a.name = v.area;
 -- Labels: the made-up demo makers are "sample"; Mugzie's and Liafro are "test" (real, testing with us).
 update makers set data_origin = 'sample' where synced_from is null and owner_id is null;
 update makers set data_origin = 'test' where synced_from is not null;
+-- Bahari Coconut was added for testing with nobody to tap "Show on Asili", so its website products
+-- publish automatically (the maker can switch this off once they claim the shop).
+update makers set auto_publish_website = true where slug = 'bahari-coconut';

@@ -41,7 +41,7 @@ test("review items get category, concerns and an optional wording tip", () => {
   assert.ok(oil.concerns.includes("thinning-edges"));
   assert.deepEqual(oil.claims, ["heal"]);
   assert.ok(oil.suggestedDescription && !/heal/i.test(oil.suggestedDescription));
-  assert.equal(soap.category, "bath");
+  assert.equal(soap.category, "soaps");
   assert.equal(soap.suggestedDescription, undefined);
 });
 
@@ -183,4 +183,14 @@ test("one odd product never stops a whole shop from syncing", async () => {
   const label = "Big jar " + "🌿".repeat(40);
   const shop = mapShopifyProducts({ products: [{ id: 9, title: "Jar", variants: [{ title: label, price: "500" }, { title: "Small", price: "300" }] }] }, "https://x.example");
   assert.ok(shop[0].sizePrices!.every((s) => !/[\uD800-\uDBFF]$/.test(s.label)));
+});
+
+test("categories: soaps are Soaps, a butter with an essential oil is a butter, food isn't body care (Bahari Coconut)", () => {
+  assert.equal(suggestCategory("100Grams BAHARI TUMERIC SOAP", ["Soaps"]), "soaps");
+  assert.equal(suggestCategory("Bahari Goat milk +Lavender liquid soap 500ml", ["Soaps"]), "soaps");
+  assert.equal(suggestCategory("Bahari Shea Butter with TeaTree essential oil 250gm", ["Shea Butters"]), "butters-creams");
+  assert.equal(suggestCategory("Lavender Essential Oil 10ml", ["Essential oils"]), "essential-oils");
+  assert.equal(suggestCategory("1KG...mmmMnazi Coconut Flour", ["Coconut Flours"]), "snacks");
+  assert.equal(suggestCategory("Bath Salts with Eucalyptus", []), "bath");
+  assert.equal(suggestCategory("Mystery item", []), "bath", "unknown goes to the general shelf, not Soaps");
 });

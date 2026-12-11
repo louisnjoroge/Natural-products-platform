@@ -18,6 +18,7 @@ export const AREAS: Area[] = [
   { name: "Kisumu", city: "Kisumu", lat: -0.0917, lng: 34.768 },
   { name: "Mombasa", city: "Mombasa", lat: -4.0435, lng: 39.6682 },
   { name: "Machakos", city: "Machakos", lat: -1.5177, lng: 37.2634 },
+  { name: "Nairobi CBD", city: "Nairobi", lat: -1.2864, lng: 36.8235 },
 ];
 
 export const CATEGORIES: Category[] = [

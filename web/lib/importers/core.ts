@@ -1,6 +1,6 @@
 // Turns products read from a maker's own website into Asili products.
 // Nothing here changes the maker's website; the maker reviews everything before it goes live.
-import { CATEGORIES, CONCERNS } from "../sample-data";
+import { CONCERNS } from "../sample-data";
 import { detectConcerns } from "../search";
 import { findHealthClaims, suggestWording } from "../rules";
 import { cleanText, clip, webUrl } from "../text";
@@ -68,10 +68,13 @@ const CATEGORY_RULES: [RegExp, string][] = [
   [/hamper|gift|bundle|\bset\b/i, "gift-sets"],
   [/candle|diffuser|wax melt|incense|room spray/i, "candles"],
   [/foot soak|\bsoak\b|scrub/i, "bath"],
-  [/essential oil/i, "essential-oils"],
+  [/flour|cooking|baking|coffee|cocoa|jam\b|spice|seasoning/i, "snacks"], // food: listed, not shown yet
+  // An essential oil on its own; a butter or soap that only contains one is filed as the butter or soap.
+  [/^(?!.*(butter|cream|lotion|balm|soap|shampoo|conditioner)).*essential oil/i, "essential-oils"],
   [/lip/i, "lips"],
   [/beard/i, "beard"],
-  [/soap|bath|salt|deodorant/i, "bath"],
+  [/soap/i, "soaps"],
+  [/bath|salt|deodorant|shower gel|body wash/i, "bath"],
   [/face|facial|mask|toner|rose water|serum/i, "face"],
   [/hair|scalp|edges|curl|afro/i, "hair-care"],
   [/butter|cream|lotion|balm/i, "butters-creams"],
@@ -86,7 +89,8 @@ export function suggestCategory(name: string, siteCategories: string[]): string 
   for (const text of [name, siteCategories.join(" ")]) {
     for (const [re, slug] of CATEGORY_RULES) if (re.test(text)) return slug;
   }
-  return CATEGORIES[0].slug;
+  // Nothing recognised: the general body-care shelf, never a specific one like Soaps.
+  return "bath";
 }
 
 
