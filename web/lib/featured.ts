@@ -20,9 +20,10 @@ export function hash(s: string): number {
 }
 
 /**
- * Fair turns: makers stand in a fixed queue (order from a stable hash of their name, so a new
- * maker just joins it). Each day the window moves on by `k`, so a maker who was just shown waits
- * until everyone else has had a turn, and every maker is shown within ceil(n / k) days.
+ * Fair turns: makers stand in one fixed queue (order from a stable hash of their name, so a new
+ * maker just joins it, and the queue is the same whatever today's concern is). Each day the window
+ * of k picks moves on by k, so no maker is shown twice in a day, every maker is shown within
+ * ceil(n / k) days, and over n days every maker gets exactly k turns.
  */
 export function rotateWindow<T>(items: T[], dayIndex: number, k: number): T[] {
   const n = items.length;
@@ -72,7 +73,7 @@ export function pickFeatured(opts: {
     // Fixed queue per group (nearby makers first, then countrywide), window moves daily.
     const queue = (far: boolean) => entries
       .filter((e) => !!e.r.farButDelivers === far)
-      .sort((a, b) => hash(`${fc.slug}|${a.slug}`) - hash(`${fc.slug}|${b.slug}`) || a.slug.localeCompare(b.slug));
+      .sort((a, b) => hash(a.slug) - hash(b.slug) || a.slug.localeCompare(b.slug)); // same queue for every concern
     const nearby = rotateWindow(queue(false), dayIndex, max);
     const countrywide = rotateWindow(queue(true), dayIndex, Math.max(0, max - nearby.length));
     const picks = [...nearby, ...countrywide].slice(0, max).map((e) => e.r);

@@ -3,7 +3,7 @@ import { ResultsMap, type MapPin } from "@/components/results-map";
 import { ResultRow, SearchBox } from "@/components/ui";
 import { getAllMakers, getCategoryProducts, search } from "@/lib/catalog";
 import { getArea, getShownCategories } from "@/lib/data";
-import { km, priceLabel } from "@/lib/format";
+import { km, priceLabel, originSuffix } from "@/lib/format";
 import { makerDistance } from "@/lib/search";
 import type { SearchResult } from "@/lib/types";
 
@@ -83,7 +83,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <p className="tiny">Pins show each maker&apos;s area, not their address.{!heading ? ` ${makersNearby.length} makers within 15 km.` : ""}</p>
           {!heading && makersNearby.map(({ m, d }) => (
             <Link key={m.slug} href={`/m/${m.slug}`} className="card row between">
-              <strong className="small">{m.businessName}</strong>
+              <strong className="small">{m.businessName}{originSuffix(m)}</strong>
               <span className="tiny">{m.area} · {km(d)}</span>
             </Link>
           ))}

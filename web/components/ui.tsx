@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AVAILABILITY_LABEL, km, priceLabel } from "@/lib/format";
+import { AVAILABILITY_LABEL, km, priceLabel, originSuffix } from "@/lib/format";
 import type { Availability, SearchResult } from "@/lib/types";
 
 export function LogoMark({ size = 28, drop = "#E8A33D", leaf = "#1E5B3F", vein = "#F7F6F1" }: { size?: number; drop?: string; leaf?: string; vein?: string }) {
@@ -42,7 +42,7 @@ export function ResultRow({ r, showMaker = true }: { r: SearchResult; showMaker?
         </div>
         {showMaker && (
           <span className="tiny">
-            {r.maker.businessName} ·{" "}
+            {r.maker.businessName}{originSuffix(r.maker)} ·{" "}
             {r.farButDelivers
               ? `${r.maker.area} · Delivers countrywide`
               : r.via

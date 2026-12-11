@@ -2,7 +2,7 @@
 // (season calendar). Becomes "Popular now" only once real Asili search data feeds it.
 import Link from "next/link";
 import type { Featured } from "@/lib/featured";
-import { km, priceLabel } from "@/lib/format";
+import { km, priceLabel, originSuffix } from "@/lib/format";
 
 export function FeaturedConcern({ f, areaName }: { f: Featured; areaName: string }) {
   const href = `/search?q=${encodeURIComponent(f.concern.name)}&near=${encodeURIComponent(areaName)}`;
@@ -23,7 +23,7 @@ export function FeaturedConcern({ f, areaName }: { f: Featured; areaName: string
               ? <img src={r.product.imageUrl} alt="" loading="lazy" width={140} height={120} style={{ width: "100%", height: 120, objectFit: "cover", borderRadius: 12 }} />
               : <div className="thumb" style={{ height: 120, width: "100%", background: `${r.maker.brandColor}22` }} aria-hidden="true" />}
             <strong className="small" style={{ lineHeight: 1.25 }}>{r.product.name}</strong>
-            <span className="tiny">{r.maker.businessName} · {r.farButDelivers ? "Delivers" : km(r.distanceKm)}</span>
+            <span className="tiny">{r.maker.businessName}{originSuffix(r.maker)} · {r.farButDelivers ? "Delivers" : km(r.distanceKm)}</span>
             <strong className="small">{priceLabel(r.product)}</strong>
           </Link>
         ))}

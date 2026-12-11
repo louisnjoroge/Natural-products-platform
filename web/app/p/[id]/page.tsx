@@ -4,7 +4,7 @@ import { AddToBasket } from "@/components/basket";
 import { Pill, ResultRow } from "@/components/ui";
 import { getCircleCover, getMakerBySlug, getProduct } from "@/lib/catalog";
 import { DEFAULT_AREA, getConcerns } from "@/lib/data";
-import { kes, priceLabel } from "@/lib/format";
+import { kes, priceLabel, originSuffix } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,7 +24,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="page">
-      <Link href={`/m/${m.slug}`} className="tiny">← {m.businessName} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}</Link>
+      <Link href={`/m/${m.slug}`} className="tiny">← {m.businessName}{originSuffix(m)} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}</Link>
       {p.imageUrl
         ? <img src={p.imageUrl} alt={p.name} style={{ width: "100%", height: 260, objectFit: "cover", borderRadius: 16 }} />
         : <div className="thumb" style={{ height: 200, width: "100%", background: `${m.brandColor}22` }} aria-hidden="true" />}

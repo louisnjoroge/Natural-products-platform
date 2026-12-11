@@ -14,6 +14,13 @@ export const AVAILABILITY_LABEL: Record<Availability, string> = {
   ask: "Ask maker",
 };
 
+/** " · Sample maker" / " · Test listing" after a maker's name, so test data is never mistaken for real. */
+export function originSuffix(m: { dataOrigin?: string; testListing?: boolean }): string {
+  if (m.dataOrigin === "sample") return " · Sample maker";
+  if (m.testListing || m.dataOrigin === "test") return " · Test listing";
+  return "";
+}
+
 /** wa.me link with a friendly first message. */
 export function whatsappLink(number: string | undefined, text: string): string | undefined {
   if (!number) return undefined;

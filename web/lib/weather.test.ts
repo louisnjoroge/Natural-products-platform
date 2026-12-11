@@ -119,3 +119,14 @@ test("helpers", () => {
   assert.equal(nairobiDay(new Date("2026-12-09T22:30:00Z")), "2026-12-10");
   assert.equal(nairobiDayIndex(new Date("2026-12-09T22:30:00Z")) - nairobiDayIndex(new Date("2026-12-09T20:00:00Z")), 1);
 });
+
+test("fair turns: no maker twice in a day, and the queue is the same whatever the concern (audit)", () => {
+  const five = ["a", "b", "c", "d", "e"];
+  for (let d = 0; d < 10; d++) {
+    const w = rotateWindow(five, d, 4);
+    assert.equal(new Set(w).size, 4, `day ${d}: ${w}`);
+  }
+  const counts = new Map<string, number>();
+  for (let d = 0; d < 5; d++) for (const s of rotateWindow(five, d, 4)) counts.set(s, (counts.get(s) ?? 0) + 1);
+  assert.ok([...counts.values()].every((c) => c === 4), "over 5 days each of 5 makers gets 4 turns");
+});

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { DisclaimerFooter, Logo, SearchBox } from "@/components/ui";
 import { getArea, getAreas, getConcerns, getShownCategories } from "@/lib/data";
-import { km } from "@/lib/format";
-import { distanceKm } from "@/lib/search";
+import { km, originSuffix } from "@/lib/format";
+import { makerDistance } from "@/lib/search";
 import { getAllMakers, getFeatured } from "@/lib/catalog";
 import { FeaturedConcern } from "@/components/featured";
 
@@ -17,7 +17,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
   const chipSlugs = featured ? [featured.concern.slug, ...FEATURED_CONCERNS.filter((s) => s !== featured.concern.slug)].slice(0, 4) : FEATURED_CONCERNS;
   const concerns = chipSlugs.map((s) => getConcerns().find((c) => c.slug === s)!).filter(Boolean);
   const makers = (await getAllMakers())
-    .map((m) => ({ m, d: distanceKm(area.lat, area.lng, m.lat, m.lng) }))
+    .map((m) => ({ m, d: makerDistance(m, area.lat, area.lng).km })) // nearest of their area, pickup points and shops
     .sort((a, b) => a.d - b.d);
   const nearMakers = makers.filter(({ d }) => d <= 15).slice(0, 6);
   const countrywide = makers.filter(({ m, d }) => d > 15 && m.deliversCountrywide).map(({ m }) => m);
@@ -71,7 +71,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
           <Link key={m.slug} href={`/m/${m.slug}`} className="card row">
             <span style={{ width: 40, height: 40, borderRadius: 12, background: m.brandColor, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700 }}>{m.businessName[0]}</span>
             <span className="stack" style={{ gap: 2 }}>
-              <strong className="small">{m.businessName}</strong>
+              <strong className="small">{m.businessName}{originSuffix(m)}</strong>
               <span className="tiny">{m.area} · {km(d)}{m.deliversCountrywide ? " · Delivers countrywide" : ""}</span>
             </span>
           </Link>
@@ -85,7 +85,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ n
             <Link key={m.slug} href={`/m/${m.slug}`} className="card row">
               <span style={{ width: 40, height: 40, borderRadius: 12, background: m.brandColor, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700 }}>{m.businessName[0]}</span>
               <span className="stack" style={{ gap: 2 }}>
-                <strong className="small">{m.businessName}{m.testListing ? " · Test listing" : ""}</strong>
+                <strong className="small">{m.businessName}{originSuffix(m)}</strong>
                 <span className="tiny">{m.area} · Delivers countrywide</span>
               </span>
             </Link>
