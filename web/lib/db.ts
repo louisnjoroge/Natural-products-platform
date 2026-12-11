@@ -79,7 +79,7 @@ export function rowToProduct(r: CatalogRow): Product {
 /** One row of the catalog_makers view. */
 export interface MakerRow {
   slug: string; business_name: string; tagline: string; area: string; lat: number; lng: number;
-  whatsapp: string | null; instagram: string | null; website_url: string | null; brand_color: string;
+  whatsapp: string | null; instagram: string | null; website_url: string | null; brand_color: string | null;
   till_number: string | null; verified: boolean; plan: "listing" | "pro"; delivers_countrywide: boolean;
   synced_from: string | null; test_listing: boolean; data_origin: "sample" | "test" | "live";
   locations: (Omit<MakerLocation, "hours"> & { hours: string | null })[] | null;
@@ -89,7 +89,7 @@ export function rowToMaker(r: MakerRow): Maker {
   return {
     slug: r.slug, businessName: r.business_name, tagline: r.tagline, area: r.area, lat: r.lat, lng: r.lng,
     whatsapp: r.whatsapp ?? undefined, instagram: r.instagram ?? undefined, websiteUrl: siteUrl(r.website_url),
-    brandColor: r.brand_color, tillNumber: r.till_number ?? undefined, verified: r.verified, plan: r.plan,
+    brandColor: r.brand_color ?? "#1E5B3F" /* Asili green when the maker has no colour */, tillNumber: r.till_number ?? undefined, verified: r.verified, plan: r.plan,
     deliversCountrywide: r.delivers_countrywide, syncedFrom: r.synced_from ?? undefined, testListing: r.test_listing,
     dataOrigin: r.data_origin,
     locations: (r.locations ?? []).map((l) => ({ ...l, hours: l.hours ?? undefined })),

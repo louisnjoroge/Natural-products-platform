@@ -52,6 +52,7 @@ export const CONNECTED_MAKERS: Maker[] = [
     whatsapp: "254733265139",
     instagram: "baharicoconut",
     websiteUrl: "https://baharicoconut.co.ke",
+    brandColor: "#1E5B3F", // no brand colour published: Asili green
     verified: false,
     plan: "listing",
     deliversCountrywide: true, // "across Kenya", fee set by their customer care (shipping policy)
