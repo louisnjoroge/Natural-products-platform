@@ -1,5 +1,6 @@
 // "Download my products": a spreadsheet file (CSV) a maker can open in any spreadsheet app.
 import type { DemoProduct } from "./demo-store";
+import { sizeChoices } from "./pricing";
 
 const COLUMNS = ["Name", "Category", "Price (KES)", "Sizes and prices", "Availability", "Helps with", "Description", "Ingredients", "Free from", "Link on my website"];
 
@@ -13,7 +14,7 @@ function cell(v: unknown): string {
 export function productsCsv(products: DemoProduct[]): string {
   const rows = products.map((p) => [
     p.name, p.category, p.priceKes,
-    (p.sizePrices ?? []).map((s) => `${s.label} ${s.priceKes}${s.inStock === false ? " (sold out)" : ""}`).join("; ") || (p.sizes ?? []).join("; "),
+    sizeChoices(p).map((c) => `${c.label}${c.priceKes !== undefined ? ` ${c.priceKes}` : ""}${c.inStock ? "" : " (sold out)"}`).join("; "),
     p.availability, p.concerns.join("; "), p.description, p.ingredients, p.freeFrom.join("; "), p.sourceUrl ?? "",
   ]);
   // The first character tells spreadsheet apps the file is UTF-8 (names with é, emoji, Swahili).

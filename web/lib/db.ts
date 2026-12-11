@@ -3,6 +3,7 @@
 // read. The key goes in the `apikey` header only (new Supabase keys must not be sent as a Bearer token).
 import type { Availability, Maker, MakerLocation, Product, SizePrice } from "./types";
 import { siteUrl } from "./text";
+import { pricingFromColumns } from "./pricing";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -52,7 +53,7 @@ export interface CatalogRow {
 }
 
 export function rowToProduct(r: CatalogRow): Product {
-  const max = r.price_max_kes == null ? undefined : Number(r.price_max_kes);
+  const pricing = pricingFromColumns(r);
   return {
     id: r.id,
     makerSlug: r.maker_slug,
@@ -62,12 +63,10 @@ export function rowToProduct(r: CatalogRow): Product {
     howToUse: r.how_to_use ?? "",
     ingredients: r.ingredients ?? "",
     freeFrom: r.free_from ?? [],
-    priceKes: Number(r.price_kes),
-    priceMaxKes: max,
-    sizes: r.sizes && r.sizes.length ? r.sizes : undefined,
-    sizePrices: r.size_prices && r.size_prices.length
-      ? r.size_prices.map((s) => ({ label: s.label, priceKes: Number(s.price_kes), inStock: s.in_stock !== false }))
-      : undefined,
+    priceKes: pricing.priceKes,
+    priceMaxKes: pricing.priceMaxKes,
+    sizes: pricing.sizes,
+    sizePrices: pricing.sizePrices,
     imageUrl: r.image_url ?? undefined,
     sourceUrl: r.source_url ?? undefined,
     availability: r.availability,

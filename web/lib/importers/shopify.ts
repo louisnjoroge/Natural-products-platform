@@ -1,6 +1,7 @@
 // Shopify shops publish their catalogue at /products.json (public, read-only).
 import { clip } from "../text";
 import { extractIngredients, shorten, stripHtml, tidyName, type ImportedProduct } from "./core";
+import { cleanSizePrices } from "../pricing";
 
 interface ShopifyProduct {
   id: number | string;
@@ -24,8 +25,8 @@ export function mapShopifyProducts(data: unknown, origin: string): ImportedProdu
     const tags = (Array.isArray(p.tags) ? p.tags : typeof p.tags === "string" ? p.tags.split(",") : []).map((t) => String(t).trim()).filter(Boolean);
     const sizeVariants = (p.variants ?? []).filter((v) => typeof v.title === "string" && v.title && v.title !== "Default Title" && Number.isFinite(Number(v.price)));
     const sizes = sizeVariants.map((v) => clip(v.title!, 40));
-    const sizePrices = sizeVariants.length > 1
-      ? sizeVariants.map((v) => ({ label: clip(v.title!, 40), priceKes: Math.round(Number(v.price)), inStock: v.available !== false }))
+    const sizePrices = sizeVariants.length
+      ? cleanSizePrices(sizeVariants.map((v) => ({ label: v.title, priceKes: Number(v.price), inStock: v.available !== false })))
       : undefined;
     return {
       externalId: String(p.id),

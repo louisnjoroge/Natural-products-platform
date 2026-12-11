@@ -10,6 +10,7 @@ import {
 } from "@/lib/basket";
 import { kes, whatsappLink } from "@/lib/format";
 import type { SizePrice } from "@/lib/types";
+import { firstChoice, priceForSize, sizeChoices, type Pricing } from "@/lib/pricing";
 
 export function useBasket() {
   const [lines, setLines] = useState<BasketLine[]>([]);
@@ -45,37 +46,31 @@ export function Stepper({ value, onChange, label, min = 1 }: { value: number; on
 
 /** On a product page: size, quantity, add to basket, or order just this on WhatsApp. */
 export function AddToBasket(props: Omit<BasketLine, "qty" | "size"> & { sizes?: string[]; sizePrices?: SizePrice[] }) {
-  const { sizes: sizeNames, sizePrices, ...product } = props;
-  // With each size's own price, the chosen size sets the exact price (no "from").
-  const priced = sizePrices && sizePrices.length > 0;
-  const sizes = priced ? sizePrices.map((s) => s.label) : sizeNames;
-  const firstInStock = priced ? (sizePrices.find((s) => s.inStock !== false) ?? sizePrices[0]).label : sizes?.[0];
+  const { sizes, sizePrices, ...product } = props;
+  const pricing: Pricing = { priceKes: product.priceKes, priceMaxKes: product.priceMaxKes, sizes, sizePrices };
+  const choices = sizeChoices(pricing);
   const { lines, save } = useBasket();
   const [qty, setQ] = useState(1);
-  const [size, setSize] = useState<string | undefined>(firstInStock);
+  const [size, setSize] = useState<string | undefined>(firstChoice(pricing));
   const [added, setAdded] = useState(false);
 
-  const chosen = priced ? sizePrices.find((s) => s.label === size) : undefined;
-  const line: BasketLine = chosen
-    ? { ...product, priceKes: chosen.priceKes, priceMaxKes: undefined, size, qty }
-    : { ...product, size, qty };
+  // With each size's own price, the chosen size sets the exact price (no "from").
+  const line: BasketLine = { ...product, ...priceForSize(pricing, size), size, qty };
   const t: Totals = totals([line]);
   const inBasket = lines.filter((l) => l.makerSlug === product.makerSlug);
   const now = whatsappLink(product.whatsapp, orderMessage(product.makerName, [line]));
 
   return (
     <div className="stack" style={{ gap: 12 }}>
-      {sizes && sizes.length > 1 && (
+      {choices.length > 1 && (
         <label className="field">
           Size
           <select value={size} onChange={(e) => setSize(e.target.value)}>
-            {priced
-              ? sizePrices.map((s) => (
-                  <option key={s.label} value={s.label} disabled={s.inStock === false}>
-                    {s.label} · {kes(s.priceKes)}{s.inStock === false ? " (sold out)" : ""}
-                  </option>
-                ))
-              : sizes.map((s) => <option key={s} value={s}>{s}</option>)}
+            {choices.map((c) => (
+              <option key={c.label} value={c.label} disabled={!c.inStock}>
+                {c.label}{c.priceKes !== undefined ? ` · ${kes(c.priceKes)}` : ""}{c.inStock ? "" : " (sold out)"}
+              </option>
+            ))}
           </select>
         </label>
       )}

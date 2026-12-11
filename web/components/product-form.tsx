@@ -8,6 +8,7 @@ import { findHealthClaims, suggestWording } from "@/lib/rules";
 import { parseKes } from "@/lib/price";
 import { buildSizePrices, MAX_SIZES, type SizeRow } from "@/lib/sizes";
 import type { Availability } from "@/lib/types";
+import { withSinglePrice, type Pricing } from "@/lib/pricing";
 
 const FREE_FROM = ["paraben-free", "sulphate-free", "fragrance-free", "vegan", "palm-oil free"];
 const STATES: Availability[] = ["available", "low", "out"];
@@ -55,7 +56,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
         onSubmit={async (e) => {
           e.preventDefault();
           if (name.trim().length < 2) return setError("Add the product name.");
-          let pricing: { priceKes: number; priceMaxKes?: number; sizes?: string[]; sizePrices?: { label: string; priceKes: number; inStock?: boolean }[] };
+          let pricing: Pricing;
           if (hasSizes) {
             const r = buildSizePrices(sizeRows);
             if (!r.ok) return setError(r.error);
@@ -63,15 +64,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
           } else {
             const p = parseKes(price);
             if (!p.ok) return setError(p.error);
-            const kes = p.kes;
-            const one = initial?.sizePrices?.length === 1 ? initial.sizePrices[0] : undefined;
-            // Sizes read from a website without their own prices stay as they were.
-            const keep = initial && !initial.sizePrices?.length && initial.sizes?.length;
-            pricing = one
-              ? { priceKes: kes, sizes: [one.label], sizePrices: [{ ...one, priceKes: kes }] } // a single named size keeps its name and stock
-              : keep
-                ? { priceKes: kes, priceMaxKes: initial!.priceMaxKes && initial!.priceMaxKes > kes ? initial!.priceMaxKes : undefined, sizes: initial!.sizes }
-                : { priceKes: kes };
+            pricing = withSinglePrice(initial, p.kes); // keeps a single named size, or a website's size names
           }
           const now = new Date().toISOString();
           setBusy(true);

@@ -14,6 +14,7 @@ import { DEMO_CODE } from "./rules";
 import type { Availability, MakerLocation } from "./types";
 import { safeNext } from "./safe-next";
 import { clip, siteUrl } from "./text";
+import { pricingFromColumns, pricingToColumns } from "./pricing";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -233,9 +234,7 @@ interface ProductRow {
 
 function productFromRow(r: ProductRow): DemoProduct {
   return {
-    id: r.id, name: r.name, category: r.categories?.slug ?? "", priceKes: Number(r.price_kes),
-    priceMaxKes: r.price_max_kes == null ? undefined : Number(r.price_max_kes), sizes: r.sizes?.length ? r.sizes : undefined,
-    sizePrices: r.size_prices?.length ? r.size_prices.map((x) => ({ label: x.label, priceKes: Number(x.price_kes), inStock: x.in_stock !== false })) : undefined,
+    id: r.id, name: r.name, category: r.categories?.slug ?? "", ...pricingFromColumns(r),
     description: r.description ?? "", ingredients: r.ingredients ?? "", freeFrom: r.free_from ?? [],
     concerns: r.product_concerns.map((c) => c.concerns.slug), availability: r.availability,
     availabilityConfirmedAt: r.availability_confirmed_at, source: r.source === "website" ? "website" : "manual",
@@ -393,9 +392,7 @@ const dbStore = {
       method: "POST", prefer: "return=representation",
       body: ps.map((p) => ({
         maker_id: id, category_id: r.categories.get(p.category) ?? null, name: p.name, description: p.description || null,
-        ingredients: p.ingredients || null, free_from: p.freeFrom, price_kes: p.priceKes, price_max_kes: p.priceMaxKes ?? null,
-        sizes: p.sizes ?? [],
-        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: clip(x.label, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
+        ingredients: p.ingredients || null, free_from: p.freeFrom, ...pricingToColumns(p),
         image_url: p.imageUrl ?? null, source_url: p.sourceUrl ?? null, availability: p.availability,
         is_published: true,
       })),
@@ -415,9 +412,7 @@ const dbStore = {
       method: "PATCH",
       body: {
         category_id: r.categories.get(p.category) ?? null, name: p.name, description: p.description || null,
-        ingredients: p.ingredients || null, free_from: p.freeFrom, price_kes: p.priceKes, price_max_kes: p.priceMaxKes ?? null,
-        sizes: p.sizes ?? [],
-        size_prices: (p.sizePrices ?? []).slice(0, 30).map((x) => ({ label: clip(x.label, 40), price_kes: Math.max(0, Math.round(x.priceKes)), in_stock: x.inStock !== false })),
+        ingredients: p.ingredients || null, free_from: p.freeFrom, ...pricingToColumns(p),
         availability: p.availability, availability_confirmed_at: new Date().toISOString(),
         concerns_by_maker: true, // from now on the "helps with" is the maker's, and the sync leaves it alone
       },

@@ -4,7 +4,8 @@ import { AddToBasket } from "@/components/basket";
 import { Pill, ResultRow } from "@/components/ui";
 import { getCircleCover, getLiveConcerns, getMakerBySlug, getProduct } from "@/lib/catalog";
 import { DEFAULT_AREA } from "@/lib/data";
-import { kes, priceLabel, originSuffix } from "@/lib/format";
+import { priceLabel, originSuffix } from "@/lib/format";
+import { sizesText } from "@/lib/pricing";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -70,9 +71,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <p className="small">{p.description}</p>
         <p className="small"><strong>Ingredients:</strong> {p.ingredients}</p>
         {p.freeFrom.length > 0 && <div className="row wrap">{p.freeFrom.map((f) => <span key={f} className="chip">{f}</span>)}</div>}
-        {p.sizePrices && p.sizePrices.length > 0
-          ? <p className="small"><strong>Sizes:</strong> {p.sizePrices.map((s) => `${s.label} ${kes(s.priceKes)}${s.inStock === false ? " (sold out)" : ""}`).join(" · ")}</p>
-          : p.sizes && p.sizes.length > 0 && <p className="small"><strong>Sizes:</strong> {p.sizes.join(", ")}</p>}
+        {sizesText(p) && <p className="small"><strong>Sizes:</strong> {sizesText(p)}</p>}
         <p className="small"><strong>How to use:</strong> {p.howToUse}</p>
         {concerns.length > 0 && (p.concernsFromMaker === false
           ? <p className="small"><strong>May suit:</strong> {concerns.map((c) => c.name.toLowerCase()).join(", ")}. <span className="muted">(Asili&rsquo;s suggestion from the description on the maker&rsquo;s website.)</span></p>

@@ -7,8 +7,9 @@ import { Pill } from "@/components/ui";
 import { getCategories, getConcerns } from "@/lib/data";
 import { newId } from "@/lib/demo-store";
 import { importAuthHeaders, store } from "@/lib/maker-store";
-import { kes, priceLabel } from "@/lib/format";
+import { priceLabel } from "@/lib/format";
 import type { ImportReviewItem } from "@/lib/importers/core";
+import { sizesText } from "@/lib/pricing";
 
 type Item = ImportReviewItem & { include: boolean; useSuggestion: boolean };
 const on = { background: "var(--forest)", color: "#fff", borderColor: "var(--forest)" };
@@ -137,7 +138,7 @@ export default function ImportFromWebsite() {
                 <input type="checkbox" checked={p.include} onChange={(e) => update(i, { include: e.target.checked })} style={{ marginTop: 3 }} aria-label={`Include ${p.name}`} />
                 <span className="stack" style={{ gap: 2, flex: 1 }}>
                   <strong className="small">{p.name}</strong>
-                  <span className="tiny">{p.sizePrices?.length ? p.sizePrices.map((s) => `${s.label} ${kes(s.priceKes)}`).join(" · ") : `${priceLabel(p)}${p.sizes.length ? ` · ${p.sizes.join(", ")}` : ""}`}</span>
+                  <span className="tiny">{p.sizePrices?.length ? sizesText(p) : `${priceLabel(p)}${p.sizes.length ? ` · ${sizesText(p)}` : ""}`}</span>
                 </span>
                 <Pill a={p.inStock ? "available" : "out"} />
               </label>

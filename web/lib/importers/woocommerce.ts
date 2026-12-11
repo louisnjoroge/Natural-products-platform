@@ -4,6 +4,7 @@
 import { extractIngredients, shorten, stripHtml, tidyName, type ImportedProduct } from "./core";
 import type { SizePrice } from "../types";
 import { clip } from "../text";
+import { normalizePricing } from "../pricing";
 
 interface WooPrice { price?: string; regular_price?: string; currency_minor_unit?: number; price_range?: { min_amount?: string; max_amount?: string } | null }
 interface WooProduct {
@@ -82,12 +83,11 @@ export function mapWooProducts(data: unknown, variations: Map<string, (SizePrice
       if (found?.length) {
         const order = (p.variations ?? []).map((v) => String(v.id));
         const rank = (id: string) => (order.indexOf(id) === -1 ? order.length : order.indexOf(id));
-        sizePrices = [...found].sort((a, b) => rank(a.id) - rank(b.id) || a.priceKes - b.priceKes)
-          .map(({ label, priceKes, inStock }) => ({ label, priceKes, inStock }));
-        sizes = sizePrices.map((s) => s.label);
-        const prices = sizePrices.map((s) => s.priceKes);
-        min = Math.min(...prices);
-        max = Math.max(...prices);
+        const n = normalizePricing({ priceKes: 0, sizePrices: [...found].sort((a, b) => rank(a.id) - rank(b.id) || a.priceKes - b.priceKes) });
+        sizePrices = n.sizePrices;
+        sizes = n.sizes ?? [];
+        min = n.priceKes;
+        max = n.priceMaxKes ?? n.priceKes;
       }
 
       return {

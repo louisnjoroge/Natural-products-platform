@@ -1,6 +1,7 @@
 // A maker typing their own sizes and prices ("15ml KES 1,000", "30ml KES 1,800").
 import { parseKes } from "./price";
 import type { SizePrice } from "./types";
+import { normalizePricing } from "./pricing";
 
 /** inStock: kept from before when editing, so a sold-out size stays sold out. */
 export interface SizeRow { label: string; price: string; inStock?: boolean }
@@ -28,7 +29,6 @@ export function buildSizePrices(rows: SizeRow[]): SizeResult {
     seen.add(label.toLowerCase());
     sizePrices.push({ label, priceKes: price, inStock: r.inStock ?? true });
   }
-  const prices = sizePrices.map((s) => s.priceKes);
-  const min = Math.min(...prices), max = Math.max(...prices);
-  return { ok: true, sizePrices, sizes: sizePrices.map((s) => s.label), priceKes: min, priceMaxKes: max > min ? max : undefined };
+  const n = normalizePricing({ priceKes: 0, sizePrices });
+  return { ok: true, sizePrices: n.sizePrices!, sizes: n.sizes!, priceKes: n.priceKes, priceMaxKes: n.priceMaxKes };
 }
