@@ -1,6 +1,6 @@
-# Admin dashboard: plan (no code yet)
+# Admin dashboard: plan
 
-_Drafted 14 Dec 2026. Owner's decisions recorded at the end; building steps 1–4._
+_Drafted 14 Dec 2026. Steps 1–4 built and live on 14 Dec (see "As built" at the end); steps 5–7 next._
 
 ## Is an admin dashboard best practice?
 
@@ -167,3 +167,17 @@ and unslop (new). All three were read before use:
 3. **Start counting** searches, order taps and maker page visits now (anonymous daily counts, rare words hidden,
    privacy notice updated first), so the reports have history by the time they're built.
 4. **Build steps 1–4 first** (admin login and log, makers, products, queues). Settings and reports come next.
+
+## As built (steps 1–4, 14 Dec 2026)
+
+Live at `/admin`. Where the build differs from the plan above:
+
+- **Archive a test shop** is the same as locking it (with a reason); no separate action.
+- **One counts table** (`daily_counts`: day, kind, word or maker, count) instead of three. Nobody reads it directly,
+  admins included; only report functions that hide words searched fewer than 5 times.
+- **Admin lists** read the tables through admin-only read rules rather than separate views.
+- **Buyer reports** go through one checked function (`report_problem`); visitors can't write the table directly.
+- **Second login step**: not yet (owner decision); on the go-live checklist.
+- Checked: database checks prove makers and visitors are refused every admin action and the log can't be changed;
+  the live database functions were compared with the tested ones and match exactly; the security scan shows only
+  expected items.
