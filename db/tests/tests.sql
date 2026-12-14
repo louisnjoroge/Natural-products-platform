@@ -305,7 +305,7 @@ begin
   values ('Test Soap Co', (select id from areas where name = 'Kilimani'), 0, 0, '254712345678', now(),
           'suspended', now(), 'live', false, 'pro', 'hacked-slug', '22222222-2222-2222-2222-222222222222')
   returning * into m;
-  if m.status <> 'active' or m.verified_at is not null or m.data_origin <> 'test' or not m.test_listing
+  if m.status <> 'pending' or m.verified_at is not null or m.data_origin <> 'test' or not m.test_listing
      or m.plan <> 'listing' or m.slug <> 'test-soap-co' or m.owner_id <> '11111111-1111-1111-1111-111111111111' then
     raise exception 'protected fields must be set by the database (got %)', row_to_json(m);
   end if;
@@ -322,14 +322,17 @@ begin
   values (m.id, (select id from categories where slug = 'soaps'), 'Oat Soap', 400, 'available', true, 'hack', 'website')
   returning public_id into pid;
   if pid not like 'test-soap-co-%' then raise exception 'product link id should be set by the database, got %', pid; end if;
+  -- A new shop waits for an admin's approval (owner decision, 14 Dec): buyers don't see it yet.
   select count(*) into n from catalog_products where id = pid;
-  if n <> 1 then raise exception 'new maker product should be visible to buyers'; end if;
-  select count(*) into n from catalog_makers where slug = 'test-soap-co' and data_origin = 'test' and test_listing;
-  if n <> 1 then raise exception 'new maker should appear, labelled test'; end if;
+  if n <> 0 then raise exception 'a waiting shop''s products must not be visible to buyers'; end if;
+  select count(*) into n from catalog_makers where slug = 'test-soap-co';
+  if n <> 0 then raise exception 'a waiting shop must not appear to buyers'; end if;
+  select count(*) into n from makers where slug = 'test-soap-co';
+  if n <> 1 then raise exception 'the maker must still see their own waiting shop'; end if;
 
   update makers set status = 'suspended', verified_at = now(), tagline = 'Gentle oat soaps' where id = m.id;
   select * into m from makers where id = m.id;
-  if m.status <> 'active' or m.verified_at is not null or m.tagline <> 'Gentle oat soaps' then
+  if m.status <> 'pending' or m.verified_at is not null or m.tagline <> 'Gentle oat soaps' then
     raise exception 'maker may edit their tagline but not protected fields';
   end if;
 
@@ -530,5 +533,241 @@ begin
   select count(*) into n from recommendations where maker_name = 'Kanga Soaps' and not credit_me;
   if n <> 1 then raise exception 'recommendation should be saved'; end if;
 end $$;
+
+
+-- 27. Admin dashboard (docs/admin-dashboard-plan.md). Setup: one admin, one maker with a new shop.
+insert into auth.users (id, phone) values
+  ('aaaaaaaa-0000-0000-0000-00000000000a', '254700000901'),
+  ('bbbbbbbb-0000-0000-0000-00000000000b', '254700000902');
+update profiles set role = 'admin' where id = 'aaaaaaaa-0000-0000-0000-00000000000a';
+
+-- 27a. A maker's new shop waits; the maker can't approve or unlock it themselves.
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', false);
+do $$
+declare mid uuid; st maker_status;
+begin
+  insert into makers (business_name, area_id, approx_lat, approx_lng, terms_accepted_at)
+  values ('Shamba Soaps', (select id from areas where name = 'Kilimani'), 0, 0, now()) returning id into mid;
+  insert into products (maker_id, category_id, name, price_kes, availability, is_published)
+  values (mid, (select id from categories where slug = 'soaps'), 'Shamba Bar', 350, 'available', true);
+  update makers set status = 'active' where id = mid;
+  select status into st from makers where id = mid;
+  if st <> 'pending' then raise exception 'a maker must not approve their own shop'; end if;
+  if public.is_admin() then raise exception 'a maker is not an admin'; end if;
+end $$;
+
+-- 27b. Every admin action, view and report refuses a maker; the log and counts are unreadable to them.
+do $$
+declare mid uuid := (select id from makers where slug = 'shamba-soaps');
+  pid uuid := (select id from products where name = 'Shamba Bar');
+  calls text[] := array[
+    format('select admin_set_maker_status(%L, ''active'')', mid),
+    format('select admin_update_maker(%L, ''{"delivers_countrywide": true}'')', mid),
+    format('select admin_verify_maker(%L, true, ''{"phone_confirmed": true, "business_seen": true}'')', mid),
+    format('select admin_set_product_hidden(%L, true, ''test reason'')', pid),
+    format('select admin_set_product_category(%L, ''oils'')', pid),
+    'select admin_set_recommendation(gen_random_uuid(), ''invited'')',
+    'select admin_set_report(gen_random_uuid(), ''dismissed'')',
+    'select * from admin_top_searches()',
+    'select * from admin_maker_counts()',
+    'insert into admin_log (action) values (''fake'')'];
+  c text; refused boolean; n int;
+begin
+  foreach c in array calls loop
+    refused := false;
+    begin execute c; exception when insufficient_privilege then refused := true; end;
+    if not refused then raise exception 'a maker must be refused: %', c; end if;
+  end loop;
+  select count(*) into n from admin_log;
+  if n <> 0 then raise exception 'a maker must not read the admin log'; end if;
+  select count(*) into n from recommendations;
+  if n <> 0 then raise exception 'a maker must not read recommendations'; end if;
+  perform count_event('search', 'shea butter');
+  select count(*) into n from daily_counts;
+  if n <> 0 then raise exception 'a maker must not read the raw counts'; end if;
+end $$;
+
+-- 27c. Visitors (not logged in) can't even call the admin functions.
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+set role anon;
+do $$
+declare refused boolean := false;
+begin
+  begin perform admin_set_maker_status((select id from makers limit 1), 'suspended', 'nope');
+  exception when insufficient_privilege then refused := true; end;
+  if not refused then raise exception 'visitors must not call admin functions'; end if;
+end $$;
+reset role;
+
+-- 27d. The admin approves, locks (reason required), unlocks; buyers see exactly the right thing.
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+do $$
+declare mid uuid := (select id from makers where slug = 'shamba-soaps'); n int; ok boolean := false; note text;
+begin
+  if not public.is_admin() then raise exception 'admin should be recognised'; end if;
+  select count(*) into n from makers where slug = 'shamba-soaps';
+  if n <> 1 then raise exception 'admin should see a waiting shop'; end if;
+  perform admin_set_maker_status(mid, 'active');
+  select count(*) into n from catalog_products where name = 'Shamba Bar';
+  if n <> 1 then raise exception 'approved shop should be visible to buyers'; end if;
+
+  begin perform admin_set_maker_status(mid, 'suspended', ' ');
+  exception when raise_exception then ok := true; end;
+  if not ok then raise exception 'locking needs a reason'; end if;
+
+  perform admin_set_maker_status(mid, 'suspended', 'Health claims on several products');
+  select count(*) into n from catalog_products where name = 'Shamba Bar';
+  if n <> 0 then raise exception 'locked shop must disappear for buyers'; end if;
+  select status_note into note from makers where id = mid;
+  if note <> 'Health claims on several products' then raise exception 'maker should see why, got %', note; end if;
+
+  perform admin_set_maker_status(mid, 'active');
+  select count(*) into n from catalog_products where name = 'Shamba Bar';
+  if n <> 1 then raise exception 'unlocked shop should come back unchanged'; end if;
+
+  select count(*) into n from admin_log where maker_id = mid and action in ('approve', 'lock', 'unlock');
+  if n <> 3 then raise exception 'each action writes exactly one log line, got %', n; end if;
+  if exists (select 1 from admin_log where admin_id is distinct from 'aaaaaaaa-0000-0000-0000-00000000000a') then
+    raise exception 'log must record which admin acted';
+  end if;
+end $$;
+
+-- 27e. Hiding and moving a product: the maker can't undo it, and neither can the website sync.
+do $$
+declare pid uuid := (select id from products where name = 'Shamba Bar'); n int; ok boolean := false;
+begin
+  begin perform admin_set_product_hidden(pid, true, '');
+  exception when raise_exception then ok := true; end;
+  if not ok then raise exception 'hiding needs a reason'; end if;
+  perform admin_set_product_hidden(pid, true, 'Says it cures eczema');
+  perform admin_set_product_category(pid, 'bath', 'Bath bar, not a soap shelf item');
+end $$;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', false);
+do $$
+declare p products;
+begin
+  update products set is_published = true, hidden_reason = null,
+                      category_id = (select id from categories where slug = 'soaps'), name = 'Shamba Bar'
+   where name = 'Shamba Bar';
+  select * into p from products where name = 'Shamba Bar';
+  if p.is_published or p.hidden_reason <> 'admin_hidden' then raise exception 'maker must not show a product Asili hid'; end if;
+  if p.category_id <> (select id from categories where slug = 'bath') then raise exception 'maker must not undo Asili''s category'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+do $$
+declare n int;
+begin
+  perform admin_set_product_hidden((select id from products where name = 'Shamba Bar'), false);
+  select count(*) into n from catalog_products where name = 'Shamba Bar';
+  if n <> 1 then raise exception 'admin should be able to show the product again'; end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+do $$
+declare cat text; pub boolean;
+begin
+  -- An admin moves a synced product; the next sync keeps Asili's category.
+  update products set category_by_admin = true, category_id = (select id from categories where slug = 'oils')
+   where maker_id = (select id from makers where slug = 'liafro') and external_id = '1';
+  perform sync_maker_products('test-token', 'liafro',
+    '[{"externalId":"1","name":"Shea Butter","category":"butters-creams","priceKes":950}]'::jsonb);
+  select c.slug into cat from products p join categories c on c.id = p.category_id
+   where p.maker_id = (select id from makers where slug = 'liafro') and p.external_id = '1';
+  if cat <> 'oils' then raise exception 'sync must keep a category Asili set, got %', cat; end if;
+end $$;
+
+-- 27f. The log can't be changed or deleted, not even by the database owner.
+do $$
+declare ok1 boolean := false; ok2 boolean := false;
+begin
+  begin update admin_log set reason = 'changed'; exception when raise_exception then ok1 := true; end;
+  begin delete from admin_log; exception when raise_exception then ok2 := true; end;
+  if not ok1 or not ok2 then raise exception 'the admin log must be append-only'; end if;
+end $$;
+
+-- 27g. Verification needs the checks, never for made-up makers; only allowed fields can be edited.
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+do $$
+declare ok1 boolean := false; ok2 boolean := false; ok3 boolean := false; m makers;
+begin
+  begin perform admin_verify_maker((select id from makers where slug = 'veras-botanicals'), true,
+                                   '{"phone_confirmed": true, "business_seen": true}');
+  exception when raise_exception then ok1 := true; end;
+  begin perform admin_verify_maker((select id from makers where slug = 'shamba-soaps'), true, '{}');
+  exception when raise_exception then ok2 := true; end;
+  begin perform admin_update_maker((select id from makers where slug = 'shamba-soaps'), '{"owner_id": null}');
+  exception when raise_exception then ok3 := true; end;
+  if not (ok1 and ok2 and ok3) then raise exception 'verify/edit rules not enforced (%, %, %)', ok1, ok2, ok3; end if;
+  perform admin_update_maker((select id from makers where slug = 'shamba-soaps'),
+    ('{"area_id": ' || (select id from areas where name = 'Nairobi CBD') || ', "delivers_countrywide": true, "data_origin": "live"}')::jsonb, 'Moved to CBD');
+  select * into m from makers where slug = 'shamba-soaps';
+  if m.area_id <> (select id from areas where name = 'Nairobi CBD') or not m.delivers_countrywide
+     or m.data_origin <> 'live' or m.test_listing then
+    raise exception 'admin edit not applied: %', row_to_json(m);
+  end if;
+end $$;
+reset role;
+
+-- 27h. Counting: words only, never phone numbers or emails; rare words hidden from the report.
+set role anon;
+select count_event('search', ' Dry   SCALP ') from generate_series(1, 5);
+select count_event('search', 'eczema') from generate_series(1, 4);
+select count_event('search', '0712 345678');
+select count_event('search', 'me@example.com');
+select count_event('order_tap', 'liafro');
+select count_event('order_tap', 'not-a-maker');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+do $$
+declare n int;
+begin
+  select searches into n from admin_top_searches(30) where word = 'dry scalp';
+  if n is distinct from 5 then raise exception 'dry scalp should count 5, got %', n; end if;
+  if exists (select 1 from admin_top_searches(30) where word = 'eczema') then
+    raise exception 'words searched fewer than 5 times must be hidden';
+  end if;
+  select order_taps into n from admin_maker_counts(30) where maker_slug = 'liafro';
+  if n is distinct from 1 then raise exception 'order tap should count once, got %', n; end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if exists (select 1 from daily_counts where key ~ '[0-9]{5,}' or key like '%@%' or key = 'not-a-maker') then
+    raise exception 'phone numbers, emails and unknown makers must never be counted';
+  end if;
+end $$;
+
+-- 27i. Buyers report a problem through the checked function only; admins see and close it.
+set role anon;
+do $$
+declare refused boolean := false;
+begin
+  perform report_problem('liafro', null, 'The WhatsApp number doesn''t answer');
+  begin insert into reports (maker_id, reason) values ((select id from makers where slug = 'liafro'), 'direct write');
+  exception when insufficient_privilege then refused := true; end;
+  if not refused then raise exception 'visitors must not write reports directly'; end if;
+  refused := false;
+  begin perform report_problem('liafro', null, 'x'); exception when raise_exception then refused := true; end;
+  if not refused then raise exception 'a too-short report must be refused'; end if;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+do $$
+declare rid uuid; st report_status;
+begin
+  select id into rid from reports where reason like 'The WhatsApp number%';
+  if rid is null then raise exception 'admin should see the report'; end if;
+  perform admin_set_report(rid, 'actioned', 'Asked the maker to update their number');
+  select status into st from reports where id = rid;
+  if st <> 'actioned' then raise exception 'report status should update'; end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
 
 \echo 'All database tests passed.'

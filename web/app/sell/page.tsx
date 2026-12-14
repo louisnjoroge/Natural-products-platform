@@ -11,6 +11,8 @@ import { AVAILABILITY_LABEL, priceLabel } from "@/lib/format";
 import { effectiveAvailability } from "@/lib/search";
 import type { Availability } from "@/lib/types";
 import { productsCsv } from "@/lib/export";
+import { PRIVACY_CONTACT } from "@/lib/privacy";
+import type { DemoShop } from "@/lib/demo-store";
 
 const STATES: Availability[] = ["available", "low", "out"];
 const COLORS: Record<string, string> = { available: "var(--forest)", low: "var(--low)", out: "var(--out)" };
@@ -34,6 +36,7 @@ export default function MyShop() {
         <h1 className="h1" style={{ fontSize: 26 }}>{shop.businessName}</h1>
       </div>
       <DemoBanner />
+      <ShopStatus status={shop.status} note={shop.statusNote} />
       {error && <p className="small" style={{ color: "var(--out)" }} role="alert">{error}</p>}
 
       <div className="card stack" style={{ border: "1.5px solid var(--forest)" }}>
@@ -117,4 +120,25 @@ export default function MyShop() {
       </button>
     </main>
   );
+}
+
+/** Why buyers can't see the shop right now (set by Asili), in a calm tone. */
+function ShopStatus({ status, note }: { status: DemoShop["status"]; note?: string }) {
+  const reach = PRIVACY_CONTACT ? ` You can reach Asili at ${PRIVACY_CONTACT}.` : " Asili will get in touch on WhatsApp.";
+  if (status === "pending") {
+    return (
+      <p className="note sand" role="status">
+        Your shop is waiting for a quick check by Asili. Buyers will see it once it&apos;s approved, usually within a day.
+        You can add products in the meantime.
+      </p>
+    );
+  }
+  if (status === "suspended" || status === "paused") {
+    return (
+      <p className="note sand" role="status">
+        Asili has paused your shop, so buyers can&apos;t see it for now.{note ? ` Reason: ${note.replace(/\.+$/, "")}.` : ""}{reach}
+      </p>
+    );
+  }
+  return null;
 }

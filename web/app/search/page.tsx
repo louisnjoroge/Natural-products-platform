@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { after } from "next/server";
+import { countEvent } from "@/lib/counts";
 import { ResultsMap, type MapPin } from "@/components/results-map";
 import { ResultRow, SearchBox } from "@/components/ui";
 import { getAllMakers, getCategoryProducts, search, getLiveShownCategories } from "@/lib/catalog";
@@ -32,6 +34,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     const out = await search(q, area);
     results = out.results;
     concerns = out.concerns;
+    const found = results.length > 0;
+    after(async () => {
+      await countEvent("search", q);
+      if (!found) await countEvent("search_empty", q);
+    });
   }
   const heading = cat && !q ? cat.name : q;
 

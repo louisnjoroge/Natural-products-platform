@@ -56,6 +56,11 @@ export default function Privacy() {
         </ul>
         <p className="small"><strong>Everyone</strong></p>
         <ul className="small muted" style={list}>
+          <li>To learn what buyers look for, Asili counts per day how often each word is searched, how often each
+            maker&apos;s page is visited and how often &ldquo;Order on WhatsApp&rdquo; is tapped for each maker. Only the
+            word or the maker and the date are kept, never who, from where or on which phone. Searches that look like a
+            phone number or email are not counted, and words searched fewer than 5 times are never shown, even to Asili&apos;s
+            team.</li>
           <li>Our hosting keeps short technical records (internet address, page visited) to run the site safely. These
             are kept for about an hour on our current plan.</li>
           <li>Your login and basket are stored on your phone so you stay logged in. We don&apos;t use advertising or

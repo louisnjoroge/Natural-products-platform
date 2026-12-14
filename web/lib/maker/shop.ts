@@ -4,30 +4,8 @@ import type { DemoProduct, DemoShop } from "../demo-store";
 import { pricingFromColumns, pricingToColumns } from "../pricing";
 import { siteUrl } from "../text";
 import type { Availability, MakerLocation } from "../types";
-import { accessToken, currentUserId, forgetLogin, onLoginChange } from "./auth";
-
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-async function rest<T>(path: string, init: { method?: string; body?: unknown; prefer?: string } = {}): Promise<T> {
-  const token = await accessToken();
-  const res = await fetch(`${URL_}/rest/v1/${path}`, {
-    method: init.method ?? "GET",
-    headers: {
-      apikey: KEY!,
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      ...(init.prefer ? { Prefer: init.prefer } : {}),
-    },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
-  });
-  if (!res.ok) {
-    const j = await res.json().catch(() => ({}));
-    throw Object.assign(new Error(String(j.message ?? `Couldn't save (${res.status}).`)), { code: String(j.code ?? res.status) });
-  }
-  const text = await res.text();
-  return (text ? JSON.parse(text) : null) as T;
-}
+import { currentUserId, forgetLogin, onLoginChange } from "./auth";
+import { rest } from "./rest";
 
 let refCache: { areas: Map<string, number>; categories: Map<string, number>; concerns: Map<string, number> } | null = null;
 async function refs() {
@@ -48,6 +26,7 @@ async function refs() {
 interface ShopRow {
   id: string; slug: string; business_name: string; tagline: string | null; whatsapp: string | null; makes: string[];
   website_url: string | null; delivers_countrywide: boolean; terms_accepted_at: string; created_at: string;
+  status: DemoShop["status"]; status_note: string | null;
   areas: { name: string };
   maker_locations: { kind: "pickup" | "shop"; name: string; address: string | null; lat: number; lng: number; hours: string | null; areas: { name: string } | null }[];
 }
@@ -61,6 +40,7 @@ function shopFromRow(r: ShopRow): DemoShop {
     slug: r.slug, businessName: r.business_name, tagline: r.tagline ?? "", area: r.areas.name, whatsapp: r.whatsapp ?? "",
     makes: r.makes ?? [], website: r.website_url ?? undefined, deliversCountrywide: r.delivers_countrywide,
     termsAcceptedAt: r.terms_accepted_at, createdAt: r.created_at,
+    status: r.status, statusNote: r.status_note ?? undefined,
     locations: r.maker_locations.map((l) => ({
       kind: l.kind, name: l.name, address: l.address ?? "", area: l.areas?.name ?? r.areas.name, lat: l.lat, lng: l.lng,
       hours: l.hours ?? undefined,
@@ -110,7 +90,7 @@ export const dbShop = {
     const userId = currentUserId();
     if (!userId) return null;
     const rows = await rest<ShopRow[]>(
-      `makers?owner_id=eq.${userId}&select=id,slug,business_name,tagline,whatsapp,makes,website_url,delivers_countrywide,terms_accepted_at,created_at,areas(name),maker_locations(kind,name,address,lat,lng,hours,areas(name))`,
+      `makers?owner_id=eq.${userId}&select=id,slug,business_name,tagline,whatsapp,makes,website_url,delivers_countrywide,terms_accepted_at,created_at,status,status_note,areas(name),maker_locations(kind,name,address,lat,lng,hours,areas(name))`,
     );
     return rows[0] ? shopFromRow(rows[0]) : null;
   },

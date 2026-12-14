@@ -82,6 +82,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         Descriptions are the maker&apos;s own. Asili doesn&apos;t claim this product cures or treats anything. Check the ingredients and try a little first.{" "}
         <Link href="/about-our-products" style={{ color: "var(--forest)", fontWeight: 600 }}>More</Link>
       </p>
+      <Link className="tiny" style={{ color: "var(--muted)", textDecoration: "underline" }}
+        href={`/report?maker=${encodeURIComponent(m.slug)}&product=${encodeURIComponent(p.id)}&name=${encodeURIComponent(`${p.name} by ${m.businessName}`)}`}>
+        Report a problem with this product
+      </Link>
     </main>
   );
 }

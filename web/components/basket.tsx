@@ -9,6 +9,7 @@ import {
   type BasketLine, type Totals,
 } from "@/lib/basket";
 import { kes, whatsappLink } from "@/lib/format";
+import { countEvent } from "@/lib/counts";
 import type { SizePrice } from "@/lib/types";
 import { firstChoice, priceForSize, sizeChoices, type Pricing } from "@/lib/pricing";
 
@@ -87,7 +88,7 @@ export function AddToBasket(props: Omit<BasketLine, "qty" | "size"> & { sizes?: 
         </p>
       )}
       {now && inBasket.length === 0 && (
-        <a className="btn secondary block" href={now} rel="noopener" target="_blank">Order just this on WhatsApp</a>
+        <a className="btn secondary block" href={now} rel="noopener" target="_blank" onClick={() => void countEvent("order_tap", product.makerSlug)}>Order just this on WhatsApp</a>
       )}
     </div>
   );
@@ -156,7 +157,7 @@ export function BasketView() {
             </div>
             {t.from && <p className="tiny">Some prices depend on size: the maker confirms the final total.</p>}
             {wa && (
-              <a className="btn primary block" href={wa} rel="noopener" target="_blank" onClick={() => setSent((s) => [...s, g.makerSlug])}>
+              <a className="btn primary block" href={wa} rel="noopener" target="_blank" onClick={() => { setSent((s) => [...s, g.makerSlug]); void countEvent("order_tap", g.makerSlug); }}>
                 Send order to {g.makerName} on WhatsApp
               </a>
             )}

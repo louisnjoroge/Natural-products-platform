@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { countEvent } from "@/lib/counts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DisclaimerFooter, LogoMark, Pill, ResultRow } from "@/components/ui";
@@ -18,6 +20,7 @@ export default async function Storefront({ params, searchParams }: { params: Pro
   const buyerArea = near ? getArea(near) : DEFAULT_AREA;
   const m = await getMakerBySlug(slug);
   if (!m) notFound();
+  if (!q.trim()) after(() => countEvent("maker_view", m.slug));
   const brand = readableOnWhite(m.brandColor); // white text on the maker's colour must stay readable
   const products = await getMakerProducts(m.slug);
   const partners = getCirclePartners(m.slug);
@@ -90,6 +93,10 @@ export default async function Storefront({ params, searchParams }: { params: Pro
             ))}
           </div>
         )}
+        <Link className="tiny" style={{ color: "var(--muted)", textDecoration: "underline" }}
+          href={`/report?maker=${encodeURIComponent(m.slug)}&name=${encodeURIComponent(m.businessName)}`}>
+          Report a problem with this maker
+        </Link>
         <DisclaimerFooter />
       </div>
     </main>

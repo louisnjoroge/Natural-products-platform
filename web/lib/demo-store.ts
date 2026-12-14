@@ -23,6 +23,10 @@ export interface DemoShop {
   /** "I'm responsible for my products and what my page says." */
   termsAcceptedAt: string;
   createdAt: string;
+  /** Set by Asili: a new shop waits for a check ("pending"); a locked shop is "suspended". */
+  status?: "unclaimed" | "pending" | "active" | "paused" | "suspended";
+  /** Asili's reason, shown to the maker when the shop is locked. */
+  statusNote?: string;
 }
 
 export interface DemoProduct {
