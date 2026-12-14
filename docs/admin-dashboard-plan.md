@@ -1,6 +1,6 @@
 # Admin dashboard: plan (no code yet)
 
-_Drafted 14 Dec 2026. Status: waiting for the owner's answers on the open decisions at the end._
+_Drafted 14 Dec 2026. Owner's decisions recorded at the end; building steps 1–4._
 
 ## Is an admin dashboard best practice?
 
@@ -157,9 +157,13 @@ and unslop (new). All three were read before use:
 6. Supply reports.
 7. Demand counting + reports (after the privacy notice line).
 
-## Open decisions for the owner
+## Owner's decisions (14 Dec 2026)
 
-1. New shops made by makers: go live at once (today) or wait for an admin's approval?
-2. Second login step: authenticator app on your phone (recommended, free) or skip for the beta?
-3. Start counting searches, order taps and page visits (anonymous counts, privacy notice updated)?
-4. Build all seven steps, or stop after a first part for the beta?
+1. **New shops wait for approval.** A shop a maker creates stays off the buyer side until an admin approves it in the
+   dashboard. The maker sees "Your shop is waiting for a quick check by Asili". Existing makers stay live.
+2. **No second login step for the beta.** Admin login is phone or Google only, and `is_admin()` checks the role alone.
+   Before launch the authenticator-app step is switched on (added to the go-live checklist). Until then the admin
+   account's phone and Google login are the only protection, so keep them private.
+3. **Start counting** searches, order taps and maker page visits now (anonymous daily counts, rare words hidden,
+   privacy notice updated first), so the reports have history by the time they're built.
+4. **Build steps 1–4 first** (admin login and log, makers, products, queues). Settings and reports come next.

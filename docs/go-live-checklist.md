@@ -21,6 +21,7 @@ _Agreed 10 Dec 2026: **label now, separate at launch.**_
 - [ ] Google login: publish the consent screen (needs privacy policy page + domain); Facebook login: Meta app review and switch the app to Live.
 - [ ] Real codes: point the "send code" step (`asili_send_code`) at WhatsApp (verified Asili number) with SMS backup; remove all test numbers; make sure anonymous sign-ins are off.
 - [ ] Point Vercel's production settings at the production database (new address and publishable key).
+- [ ] Admin login: switch on the second step (authenticator app) and make `is_admin()` require it.
 - [ ] Make a new website-sync token for production (`ASILI_SYNC_TOKEN`); never reuse the test one.
 - [ ] Keep the test database for test versions of the app (Vercel preview deployments).
 
