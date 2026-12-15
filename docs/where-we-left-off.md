@@ -17,7 +17,8 @@ Six made-up sample makers are still visible.
 
 **Next (code), in order:**
 1. Check the photo tool on the live site (copies appear within minutes of visits; search page should drop from ~2.5 MB
-   to under 0.5 MB). Then the other design fixes from docs/design-audit-2026-12-15.md (owner to choose which).
+   to under 0.5 MB). Then **photo upload from the phone** (docs/photo-upload-plan.md, waiting for go-ahead): most
+   makers Asili will approach have no website, and today a hand-added product can't have a photo. Then the other design fixes from docs/design-audit-2026-12-15.md (owner to choose which).
 2. Real login codes by WhatsApp (SMS backup) together with the invisible bot check.
 3. Later: in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing.
 
