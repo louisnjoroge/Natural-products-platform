@@ -770,4 +770,49 @@ end $$;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
 
+-- 28. Admin settings: shelves, concerns, areas. Makers are refused; each change writes one log line.
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', false);
+do $$
+declare calls text[] := array[
+    'select admin_set_category_shown(''candles'', true)',
+    'select admin_save_concern(null, ''Sunburn'', array[''sunburn''], false)',
+    'select admin_save_area(null, ''Thika Town'', ''Thika'', -1.03, 37.07)'];
+  c text; refused boolean;
+begin
+  foreach c in array calls loop
+    refused := false;
+    begin execute c; exception when insufficient_privilege then refused := true; end;
+    if not refused then raise exception 'a maker must be refused: %', c; end if;
+  end loop;
+end $$;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+do $$
+declare n int; new_slug text; cn concerns; aid int; ok1 boolean := false; ok2 boolean := false; ok3 boolean := false;
+begin
+  select count(*) into n from admin_log;
+  perform admin_set_category_shown('candles', true);
+  if not (select shown from categories c where c.slug = 'candles') then raise exception 'shelf should be shown'; end if;
+  perform admin_set_category_shown('candles', false);
+
+  new_slug := admin_save_concern(null, 'Sun burn', array[' Sunburn ', 'sunburn', 'ngozi kuungua', ''], true);
+  select * into cn from concerns where concerns.slug = 'sun-burn';
+  if cn.id is null or cn.synonyms <> array['ngozi kuungua', 'sunburn'] or not cn.see_doctor_note then
+    raise exception 'new concern not saved cleanly: %', row_to_json(cn);
+  end if;
+  perform admin_save_concern('sun-burn', 'Sunburn', array['sunburn'], false);
+  if (select name from concerns where concerns.slug = 'sun-burn') <> 'Sunburn' then raise exception 'concern edit not saved'; end if;
+  begin perform admin_save_concern(null, 'Sunburn', '{}', false); exception when raise_exception then ok1 := true; end;
+
+  aid := admin_save_area(null, 'Thika Town', 'Thika', -1.033, 37.069);
+  if not exists (select 1 from areas where id = aid and city = 'Thika') then raise exception 'area not added'; end if;
+  begin perform admin_save_area(null, 'Faraway', 'Abroad', 51.5, -0.1); exception when raise_exception then ok2 := true; end;
+  begin perform admin_save_area(null, 'thika town', 'Thika', -1.03, 37.07); exception when raise_exception then ok3 := true; end;
+  if not (ok1 and ok2 and ok3) then raise exception 'duplicates or points outside Kenya must be refused (%, %, %)', ok1, ok2, ok3; end if;
+
+  if (select count(*) from admin_log) - n <> 5 then raise exception 'each settings change writes one log line'; end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+
 \echo 'All database tests passed.'

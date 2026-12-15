@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { like, syncProblem } from "./admin";
+import { like, splitWords, syncProblem } from "./admin";
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
@@ -40,4 +40,9 @@ test("no database master key or its name anywhere in the app's code", () => {
   };
   walk(root);
   assert.deepEqual(hits, []);
+});
+
+test("concern words: one per comma or line, trimmed, lower case, blanks dropped", () => {
+  assert.deepEqual(splitWords(" Dry scalp, MBA,,\n kichwa   kuwasha \n"), ["dry scalp", "mba", "kichwa kuwasha"]);
+  assert.deepEqual(splitWords(""), []);
 });

@@ -98,6 +98,16 @@ export const admin = {
   setReport: (id: string, status: Report["status"], note?: string) =>
     rpc<void>("admin_set_report", { p_id: id, p_status: status, p_note: note ?? null }),
 
+  // Settings (buyer pages pick changes up within about 10 minutes)
+  concerns: () => rest<{ slug: string; name: string; synonyms: string[] | null; see_doctor_note: boolean }[]>(
+    "concerns?select=slug,name,synonyms,see_doctor_note&order=name"),
+  flags: () => rest<{ key: string; enabled: boolean; note: string | null }[]>("feature_flags?select=key,enabled,note&order=key"),
+  setShelfShown: (slug: string, shown: boolean) => rpc<void>("admin_set_category_shown", { p_slug: slug, p_shown: shown }),
+  saveConcern: (slug: string | null, name: string, words: string[], seeDoctor: boolean) =>
+    rpc<string>("admin_save_concern", { p_slug: slug, p_name: name, p_words: words, p_see_doctor: seeDoctor }),
+  saveArea: (id: number | null, name: string, city: string, lat: number, lng: number) =>
+    rpc<number>("admin_save_area", { p_id: id, p_name: name, p_city: city, p_lat: lat, p_lng: lng }),
+
   // Log
   log: (makerId?: string) =>
     rest<LogLine[]>(`admin_log?select=id,at,action,target,reason,before,after,maker_id,product_id&order=at.desc&limit=200${makerId ? `&maker_id=eq.${encodeURIComponent(makerId)}` : ""}`),
@@ -116,4 +126,9 @@ export const HIDDEN_LABEL: Record<string, string> = {
 export function shortDate(iso: string | null): string {
   if (!iso) return "Never";
   return new Date(iso).toLocaleString("en-KE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" });
+}
+
+/** "dry scalp, mba,  kichwa kuwasha" → ["dry scalp", "mba", "kichwa kuwasha"]. One word or phrase per comma or line. */
+export function splitWords(text: string): string[] {
+  return text.split(/[,\n]/).map((w) => w.trim().replace(/\s+/g, " ").toLowerCase()).filter(Boolean);
 }

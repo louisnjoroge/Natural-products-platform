@@ -1,6 +1,6 @@
 # Where we left off
 
-_Updated 15 Dec 2026. Keep to half a page; history goes in thinking-log-archive.md._
+_Updated 15 Dec 2026 (admin settings live). Keep to half a page; history goes in thinking-log-archive.md._
 
 **Live (test):** https://natural-products-platform.vercel.app · admin at /admin · database: Supabase `asili`
 (Frankfurt, free plan) · code: GitHub `louisnjoroge/Natural-products-platform`.
@@ -8,7 +8,7 @@ _Updated 15 Dec 2026. Keep to half a page; history goes in thinking-log-archive.
 **What works:** buyer search (product or concern), maker pages, product pages with sizes and exact prices, basket
 with one WhatsApp order per maker, map and directions, "Report a problem". Makers: login (invited test numbers or
 Google), shop, products, pickup points, website import. Admin: approve or lock shops, fix maker details, verify,
-hide or move products, buyer reports, recommendations, websites not read, log. Checks: about 100 app checks and
+hide or move products, buyer reports, recommendations, websites not read, settings (shelves, concerns, areas), log. Checks: about 100 app checks and
 all database checks on every change.
 
 **Test makers (7, synced from their websites):** Mugzie's Naturals (Nakuru), Liafro (Nairobi pop-ups), Bahari Coconut,
@@ -16,10 +16,9 @@ Double C Products (Starmall, CBD), Julez Naturals (Mithoo Biashara Centre, CBD),
 Six made-up sample makers are still visible.
 
 **Next (code), in order:**
-1. Admin step 5: settings (show/hide shelves, concerns, areas, feature switches).
-2. Admin steps 6–7: reports (supply; searches, searches with no results, order taps per maker).
-3. Real login codes by WhatsApp (SMS backup) together with the invisible bot check.
-4. Later: in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing.
+1. Admin steps 6–7: reports (supply; searches, searches with no results, order taps per maker).
+2. Real login codes by WhatsApp (SMS backup) together with the invisible bot check.
+3. Later: in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing.
 
 **Before inviting beta testers:** lock or hide the six sample makers (their numbers may belong to strangers);
 set the privacy contact; accept the data processing agreements; try the site on a budget Android phone.

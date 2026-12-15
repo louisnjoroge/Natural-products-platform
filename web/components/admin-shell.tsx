@@ -20,6 +20,7 @@ const NAV = [
   { href: "/admin/queues", label: "To do", count: (c: Counts) => c.pending + c.reports + c.recommendations + c.sync },
   { href: "/admin/makers", label: "Makers" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/settings", label: "Settings" },
   { href: "/admin/log", label: "Log" },
 ];
 

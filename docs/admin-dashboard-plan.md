@@ -1,6 +1,6 @@
 # Admin dashboard: plan
 
-_Drafted 14 Dec 2026. Steps 1–4 built and live on 14 Dec (see "As built" at the end); steps 5–7 next._
+_Drafted 14 Dec 2026. Steps 1–4 live 14 Dec, step 5 (settings) live 15 Dec (see "As built" at the end); steps 6–7 next._
 
 ## Is an admin dashboard best practice?
 
@@ -181,3 +181,10 @@ Live at `/admin`. Where the build differs from the plan above:
 - Checked: database checks prove makers and visitors are refused every admin action and the log can't be changed;
   the live database functions were compared with the tested ones and match exactly; the security scan shows only
   expected items.
+
+## As built (step 5, 15 Dec 2026)
+
+Live at `/admin/settings`: shelves shown or hidden, concerns (name, buyers' words, "see a doctor" note), areas (add or
+correct, with the number of makers in each). Feature switches are listed but "Get it for me" is locked off: it is only
+a placeholder, and its on/off lives in the app's settings, not the database. Buyer pages refresh these lists within
+about 10 minutes. Duplicate names and map points outside Kenya are refused.
