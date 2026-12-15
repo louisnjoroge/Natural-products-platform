@@ -1,32 +1,13 @@
-# Asili — Thinking Log & Where We Left Off
+# Asili: thinking log archive
 
-This file tracks how the idea has evolved. When a new concept comes in, it gets logged here, checked against the guiding principle, and the "Where we left off" section is updated.
+Every idea and change, newest first, with what came of it. Read this only when a question needs the backstory.
+The current rules are in rules-and-decisions.md and the current state in where-we-left-off.md.
 
-## Standing rules
-- No other brands are named in the product, screens or docs. Brands mentioned in conversation are for ideas and context only.
-
-## Guiding principle (the filter for every new idea)
-**Asili is an aggregator.** It helps buyers find artisans and their products. No stock, no consignment, no premises, no holding makers' money. Asili doesn't own or distribute any product; its responsibility is the efficiency of the connection.
-
-## Where we left off
-_Updated 14 Dec 2026_
-
-- **App online (test):** https://natural-products-platform.vercel.app
-- **Done (code):** buyer side (search by product or concern, best match first then nearest; storefronts; product pages with sizes and exact prices; basket and one WhatsApp order per maker); maker side on the real database (phone login with invited test numbers, Google login, start a shop, add/edit/remove products, sizes with their own prices, stock, pickup points, website import, "Show on Asili" for website products, "Download my products", delete account); privacy notice and terms (drafts for the lawyer).
-- **Code audit:** all 20 items fixed and live; architecture review #1–#5 done (one home each for prices/sizes, login, website sync, reference lists, search). 99 app checks + 26 database checks run on every change.
-- **Test makers live (synced from their sites):** Mugzie's Naturals (Nakuru, countrywide), Liafro (Nairobi pop-ups), Bahari Coconut (Nairobi, delivers across Kenya), Double C Products (Starmall, CBD), Julez Naturals (Mithoo Biashara Centre, CBD), Organic Cravings (town unknown, delivers countrywide) and Mahogany Organics (town unknown). New products on Mugzie's and Liafro's sites wait for an OK; the others publish automatically while nobody can tap OK for them.
-- **Shown to buyers (for now):** body, face and hair care only; candles, teas, food, wellness & supplements (taken by mouth), gift sets and accessories are listed but hidden.
-- **Database:** Supabase project live (Frankfurt, free plan); see docs/database.md.
-- **Rule:** free test options that mirror the commercial version (docs/free-test-stack.md).
-- **Next (code):** admin dashboard steps 5–7 (settings, reports); codes by WhatsApp (SMS backup); in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing (needed when a website maker like Liafro claims their shop); "Get it for me" is only a placeholder.
-- **Waiting on you:** change the admin number's fixed test code in Supabase to a private one; Organic Cravings and Mahogany: which town / pickup point; Double C: exact shop pin, delivery area; Bahari: neighbourhood or pickup point; create the Meta developer app (free test number) and start Meta business verification; set a privacy contact (`NEXT_PUBLIC_PRIVACY_CONTACT` in Vercel); accept the Supabase and Vercel data processing agreements; Liafro: WhatsApp number, shop hours.
-- **Next (business):** interview 5–10 makers; grow the concern list (~30); "Get it for me" fees + courier partner (later).
-- **Parked / waiting on you:** subscription prices, Circle reward, final app name (check "Asili" trademark/business name), accounts (database, hosting upgrade) when going live.
-
-## Idea log (newest first)
+## Log (newest first)
 
 | Date | Idea / input | Outcome |
 |---|---|---|
+| 15 Dec | Split the thinking log to save tokens | **Done** — rules and decisions on one short page (rules-and-decisions.md), current state on half a page (where-we-left-off.md), full history here. New chats read the two short pages; this archive only when the backstory is needed |
 | 14 Dec | Google login louisnjoroge@gmail.com as admin too; remove any shop on it | **Done** — that Google login (from 10 Dec) is now the second admin; its test shop "Huru" (1 product, no pickup points or orders) deleted with its product. Two admin logins, no shops on either. Google login opens /admin straight away (no fixed test code involved) |
 | 14 Dec | 254720847545 is the admin; delete any test maker on it | **Done** — that login (phone confirmed 10 Dec) is now the only admin; its test shop "Guru" (no products, pickup points or orders) deleted. Admin logs in at /login?next=/admin. Advice: it's an invited test number with a fixed code in Supabase, so that code now protects the admin; change it to a private code nobody else knows |
 | 14 Dec | Build admin dashboard steps 1–4 | **Built and live** (/admin, laptop and phone). Admin check, append-only log, makers (approve new shops, lock with a reason the maker sees, unlock, label, area and map point, countrywide, automatic publishing, verify after two checks, read website again), products (hide with a reason, move shelf, health-wording filter; neither the maker nor their website can undo it), to do (shops waiting, buyer reports, recommendations, websites not read for a day), log. Buyers: "Report a problem" on product and maker pages; anonymous daily counts of searches, page visits and WhatsApp order taps (privacy notice updated; rare words hidden). New shops now wait for approval. Checked: 102 app checks; database checks prove makers and visitors are refused every admin action and the log can't be changed (both checks caught deliberately planted faults); master-key tripwire in every build; live functions match the tested ones exactly; security scan clean apart from expected items. Waiting on you: which login becomes the first admin. Next: settings (step 5), reports (steps 6–7) |
