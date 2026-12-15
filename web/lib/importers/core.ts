@@ -64,23 +64,30 @@ export function extractIngredients(text: string): string | undefined {
 }
 
 const CATEGORY_RULES: [RegExp, string][] = [
-  [/soap deck|soap dish|soap holder|dispenser|\bcomb\b|brush|applicator bottle|spray bottle|bonnet|\bcap\b|scarf|headband|satin|durag/i, "accessories"],
+  [/soap deck|soap dish|soap holder|dispenser|\bcomb\b|brush|applicator bottle|spray bottle|bonnet|\bcap\b|scarf|headband|satin|durag|hair clip|shears|\btowel\b|humidifier/i, "accessories"],
   [/hamper|gift|bundle|\bset\b/i, "gift-sets"],
-  [/candle|diffuser|wax melt|\bincense|room spray/i, "candles"], // not "frankincense"
-  [/lip/i, "lips"], // before scrubs: a lip scrub is for the lips
+  [/candle|diffuser|wax melt|\bincense|room spray|pillow mist/i, "candles"], // not "frankincense"
+  // Only as a word (not "Slippery" or "Clip"); before scrubs: a lip scrub is for the lips.
+  [/\blip(s|stick|gloss|balm)?\b/i, "lips"],
   [/foot soak|\bsoak\b|scrub/i, "bath"],
-  [/flour|cooking|baking|coffee|cocoa|jam\b|spice|seasoning|celtic sea salt|table salt|cayenne/i, "snacks"], // food: listed, not shown yet
+  // Food: listed, not shown yet. Cocoa, coffee or seeds in a butter, soap or oil are body care.
+  [/^(?!.*(oil|soap)).*\bpeanuts?\b/i, "snacks"],
+  [/^(?!.*(butter|cream|lotion|balm|soap|shampoo|conditioner|mask|serum|body)).*(flour|cooking|baking|coffee|cocoa|jam\b|spice|seasoning|celtic sea salt|table salt|cayenne)/i, "snacks"],
+  [/^(?!.*(oil|butter|cream|lotion|balm|soap|shampoo|conditioner|mask|serum|body)).*(\bseeds\b|flower buds)/i, "snacks"],
   // Taken by mouth (powders, extracts, collagen…): listed, not shown. Face/hair powders such as
-  // qasil, chebe, henna and clays stay body care.
-  [/^(?!.*(qasil|chebe|henna|clay|bentonite|face|facial|hair|scrub|mask|soap)).*(powder|extract|collagen|capsule|tablet|supplement|\bmaca\b|ashwagandha|shilajit|horny goat|gummies|milk thistle|sea moss)/i, "supplements"],
+  // qasil, chebe, henna, shikakai and clays stay body care. Powders sold for both (amla, neem,
+  // hibiscus...) stay here, hidden, until someone moves them.
+  [/^(?!.*(qasil|chebe|henna|shikakai|aritha|reetha|indigo|bhringraj|ayurvedic|sandalwood|charcoal|clay|bentonite|face|facial|hair|scrub|mask|soap)).*(powder|extract|collagen|capsule|tablet|supplement|\bmaca\b|ashwagandha|shilajit|horny goat|gummies|milk thistle|sea moss|\bjuice\b)/i, "supplements"],
   // An essential oil on its own; a butter or soap that only contains one is filed as the butter or soap.
-  [/^(?!.*(butter|cream|lotion|balm|soap|shampoo|conditioner)).*essential oil/i, "essential-oils"],
-  [/lip/i, "lips"],
+  [/^(?!.*(butter|cream|lotion|balm|soap|shampoo|conditioner)).*\bessen[ct][a-z]*l oil/i, "essential-oils"], // also "Essentail"
   [/beard/i, "beard"],
   // Shampoos and conditioners are hair care even when named after soap or tea ("Black Soap shampoo").
   [/shampoo|conditioner|leave[- ]in|hair custard|\bchebe\b/i, "hair-care"],
   [/soap/i, "soaps"],
   [/bath|salt|deodorant|shower gel|body wash/i, "bath"],
+  [/hair.*\b(mask|masque)\b/i, "hair-care"],
+  [/(shikakai|aritha|reetha|indigo|bhringraj|henna|ayurvedic).*powder/i, "hair-care"],
+  [/\bclays?\b|qasil|charcoal|sandalwood powder|aloe vera gel|\beye\b.*(cream|gel|serum)/i, "face"],
   [/face|facial|mask|toner|rose water|serum|cleanser/i, "face"],
   [/hair|scalp|edges|curl|afro/i, "hair-care"],
   [/butter|cream|lotion|balm/i, "butters-creams"],
@@ -89,8 +96,12 @@ const CATEGORY_RULES: [RegExp, string][] = [
   [/snack|honey|granola|\bnuts?\b|peanut/i, "snacks"],
 ];
 
+/** Several products sold together. Product names only: a website's "Summer Collection" holds single products. */
+const BUNDLE_NAME = /\b(collection|duo|full range|advent calendar)\b/i;
+
 /** Best Asili category from the site's categories and the product name. */
 export function suggestCategory(name: string, siteCategories: string[]): string {
+  if (BUNDLE_NAME.test(name)) return "gift-sets";
   // Product name first (more specific), then the site's own categories.
   for (const text of [name, siteCategories.join(" ")]) {
     for (const [re, slug] of CATEGORY_RULES) if (re.test(text)) return slug;

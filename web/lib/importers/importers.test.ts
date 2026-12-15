@@ -234,3 +234,27 @@ test("frankincense is not a candle; foods and herbs taken by mouth stay off the 
   assert.equal(suggestCategory("Dead Sea Bath Salt", []), "bath");
   assert.equal(suggestCategory("Incense Sticks", []), "candles");
 });
+
+test("categories: shelf mistakes found with Mara Organics and Jani Beauty", () => {
+  const cases: [string, string[]][] = [
+    // Cocoa in a butter or soap is body care; cocoa, flour and seeds on their own are food.
+    ["butters-creams", ["Cocoa Butter", "Vanilla Cocoa & Shea Whipped Body Butter", "Coffee Body Butter"]],
+    ["soaps", ["Cocoa & Oat Soap"]],
+    ["snacks", ["Cocoa Powder", "Chia Seeds", "Pumpkin Seeds", "Rose Flower Buds", "Peanut Butter"]],
+    ["oils", ["Flax Seed Oil", "Bhringraj Oil Infusion"]],
+    // Common misspellings.
+    ["essential-oils", ["Cinnamon Bark Essentail Oil", "Eucalyptus Essentail Oil", "Frankinscence Essential Oil"]],
+    // "lip" only as a word: not "Slippery" or "Clip".
+    ["supplements", ["Slippery Elm Powder", "Aloe Vera Juice", "Moringa Powder", "Amla Powder"]],
+    ["accessories", ["Crocodile Hair Clip", "Professional Hair Shears", "Microfiber Towel", "Ultrasonic Aroma Air Humidifier"]],
+    ["lips", ["Lip Balm", "Tinted Lipstick", "Always Kiss Lip Scrub"]],
+    ["face", ["Kaolin Clay", "Bentonite Clay", "Rhassoul Clay Morrocan", "Qasil Powder", "Activated Charcoal", "Sandalwood Powder", "Restore Eye Cream", "Pure Aloe Vera Gel"]],
+    ["hair-care", ["Hairplenish Conditioning Hair Mask", "Shikakai Powder", "Aritha Powder", "Indigo Powder", "Henna Powder", "Bhringraj Powder", "Popular Ayurvedic Powders"]],
+    ["candles", ["Lala Salama Range Pillow Mist"]],
+    ["gift-sets", ["Mint To Be Collection", "Mood magic Relax & Reset Duo", "Beauty Advent Calendar", "Zest For Life Full Range", "Jani Beauty Gift Card"]],
+  ];
+  for (const [shelf, names] of cases) for (const n of names) assert.equal(suggestCategory(n, []), shelf, n);
+  // "Collection" in a website's own category says nothing about the product.
+  assert.equal(suggestCategory("Mint To Be Body Lotion", ["Mint To Be Collection"]), "butters-creams");
+  assert.equal(suggestCategory("Glow Drops", ["Summer Collection", "Face"]), "face");
+});
