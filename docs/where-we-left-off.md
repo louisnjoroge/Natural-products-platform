@@ -16,8 +16,9 @@ Double C Products (Starmall, CBD), Julez Naturals (Mithoo Biashara Centre, CBD),
 Six made-up sample makers are still visible.
 
 **Next (code), in order:**
-1. Real login codes by WhatsApp (SMS backup) together with the invisible bot check.
-2. Later: in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing.
+1. Design fixes from docs/design-audit-2026-12-15.md, starting with small photos for lists (owner to choose which).
+2. Real login codes by WhatsApp (SMS backup) together with the invisible bot check.
+3. Later: in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing.
 
 **Before inviting beta testers:** lock or hide the six sample makers (their numbers may belong to strangers);
 set the privacy contact; accept the data processing agreements; try the site on a budget Android phone.
