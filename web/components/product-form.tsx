@@ -9,6 +9,8 @@ import { buildSizePrices, MAX_SIZES, type SizeRow } from "@/lib/sizes";
 import type { Availability } from "@/lib/types";
 import { withSinglePrice, type Pricing } from "@/lib/pricing";
 import { useReferenceLists } from "@/components/reference-lists";
+import { storeMode } from "@/lib/maker-store";
+import { uploadPhoto } from "@/lib/photo-shrink";
 
 const FREE_FROM = ["paraben-free", "sulphate-free", "fragrance-free", "vegan", "palm-oil free"];
 const STATES: Availability[] = ["available", "low", "out"];
@@ -44,6 +46,21 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<string | undefined>(initial?.imageUrl);
+  const [photoState, setPhotoState] = useState<{ sending: boolean; error: string }>({ sending: false, error: "" });
+  const fromWebsite = initial?.source === "website";
+  const canUpload = storeMode === "db" && !fromWebsite;
+
+  async function pickPhoto(file: File | undefined) {
+    if (!file) return;
+    setPhotoState({ sending: true, error: "" });
+    try {
+      setPhoto((await uploadPhoto(file)).large);
+      setPhotoState({ sending: false, error: "" });
+    } catch (err) {
+      setPhotoState({ sending: false, error: (err as Error).message });
+    }
+  }
 
   const claims = findHealthClaims(description);
   const concernNames = lists.concerns.filter((c) => concerns.includes(c.slug)).map((c) => c.name);
@@ -56,6 +73,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
         style={{ gap: 14 }}
         onSubmit={async (e) => {
           e.preventDefault();
+          if (photoState.sending) return setError("Wait a moment: the photo is still sending.");
           if (name.trim().length < 2) return setError("Add the product name.");
           let pricing: Pricing;
           if (hasSizes) {
@@ -77,6 +95,7 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
               sizes: pricing.sizes, sizePrices: pricing.sizePrices,
               description: description.trim(), ingredients: ingredients.trim(), freeFrom, concerns, availability,
               availabilityConfirmedAt: now,
+              imageUrl: fromWebsite ? initial?.imageUrl : photo,
             });
           } catch (err) {
             setError(friendlySaveError(err));
@@ -85,6 +104,30 @@ export function ProductForm({ initial, defaultCategory, saveLabel, onSave }: {
         }}
       >
         <label className="field">Product name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rosemary & Clove Hair Oil" required /></label>
+        <fieldset className="stack" style={{ border: "none", margin: 0, padding: 0, gap: 8 }}>
+          <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Photo</legend>
+          {photo
+            ? <img src={photo} alt="" width={160} height={160} style={{ width: 160, height: 160, objectFit: "cover", borderRadius: 12, background: "#ece6da" }} />
+            : <div className="tiny" style={{ width: 160, height: 120, borderRadius: 12, background: "#ece6da", display: "grid", placeItems: "center", textAlign: "center", padding: 8 }}>No photo yet</div>}
+          {fromWebsite && <span className="tiny">This photo comes from your website. Change it there and Asili updates within the hour.</span>}
+          {canUpload && (
+            <>
+              <div className="row wrap" style={{ gap: 8 }}>
+                <label className="btn secondary" style={{ minHeight: 44, cursor: "pointer", position: "relative", overflow: "hidden" }}>
+                  {photoState.sending ? "Sending photo…" : photo ? "Change photo" : "Add a photo"}
+                  <input type="file" accept="image/*" disabled={photoState.sending}
+                    style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
+                    onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+                </label>
+                {photo && !photoState.sending && (
+                  <button type="button" className="btn secondary" style={{ minHeight: 44 }} onClick={() => setPhoto(undefined)}>Remove photo</button>
+                )}
+              </div>
+              <span className="tiny">Take a photo or choose one from your gallery. Tip: good light and a plain background help buyers see the product.</span>
+            </>
+          )}
+          {photoState.error && <p className="small" style={{ color: "var(--out)", margin: 0 }} role="alert">{photoState.error}</p>}
+        </fieldset>
         <label className="field">
           Category
           <select className="select" style={{ height: 46 }} value={category} onChange={(e) => setCategory(e.target.value)}>

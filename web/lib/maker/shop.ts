@@ -164,6 +164,8 @@ export const dbShop = {
         category_id: r.categories.get(p.category) ?? null, name: p.name, description: p.description || null,
         ingredients: p.ingredients || null, free_from: p.freeFrom, ...pricingToColumns(p),
         availability: p.availability, availability_confirmed_at: new Date().toISOString(),
+        // the photo is the maker's own only for products they added themselves (a website's comes from the site)
+        ...(p.source === "manual" ? { image_url: p.imageUrl ?? null } : {}),
         concerns_by_maker: true, // from now on the "helps with" is the maker's, and the sync leaves it alone
       },
     });

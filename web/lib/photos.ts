@@ -8,17 +8,22 @@ import { cleanUpPhotos, copyPhotos, type PhotoDeps, type StoredPhoto } from "./p
 
 const EVERY_MS = 3 * 60 * 1000;
 
+/** Saves one copy in the photo storage and returns its public address. */
+export async function storePhoto(name: string, data: Uint8Array): Promise<string> {
+  const blob = await import("@vercel/blob");
+  return (await blob.put(name, Buffer.from(data), {
+    access: "public", contentType: "image/webp", addRandomSuffix: false, allowOverwrite: true,
+    cacheControlMaxAge: 60 * 60 * 24 * 365,
+  })).url;
+}
+
 async function realDeps(): Promise<PhotoDeps> {
   const blob = await import("@vercel/blob");
   return {
     rpc: dbRpc,
     download: (url) => downloadImage(url),
     resize: resizePhoto,
-    store: async (name, data) =>
-      (await blob.put(name, Buffer.from(data), {
-        access: "public", contentType: "image/webp", addRandomSuffix: false, allowOverwrite: true,
-        cacheControlMaxAge: 60 * 60 * 24 * 365,
-      })).url,
+    store: storePhoto,
     list: async () => {
       const all: StoredPhoto[] = [];
       let cursor: string | undefined;

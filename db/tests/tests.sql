@@ -917,4 +917,59 @@ begin
   end if;
 end $$;
 
+-- 31. Photo upload: saving a product with an uploaded photo fills in both copies; only people with a
+-- shop may upload, at most 60 a day; other addresses don't count as uploaded copies.
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', false);
+update products set image_url = 'https://abc123.public.blob.vercel-storage.com/photos/up-0b9f1c2e-1111-4222-8333-944455556666-l.webp'
+ where name = 'Shamba Bar';
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+do $$
+declare r products;
+begin
+  select * into r from products where name = 'Shamba Bar';
+  if r.photo_large is distinct from r.image_url
+     or r.photo_small is distinct from 'https://abc123.public.blob.vercel-storage.com/photos/up-0b9f1c2e-1111-4222-8333-944455556666-s.webp'
+     or r.photo_of is distinct from r.image_url then
+    raise exception 'an uploaded photo should fill in both copies, got % / %', r.photo_small, r.photo_large;
+  end if;
+end $$;
+-- A photo address elsewhere (even one that looks similar) is not an uploaded copy.
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', false);
+update products set image_url = 'https://evil.example.com/photos/up-0b9f1c2e-1111-4222-8333-944455556666-l.webp'
+ where name = 'Shamba Bar';
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+do $$
+begin
+  if (select photo_of = image_url from products where name = 'Shamba Bar') then
+    raise exception 'a photo outside Asili''s storage must not count as an uploaded copy';
+  end if;
+end $$;
+set role anon;
+do $$
+declare i int; ok boolean;
+begin
+  if photo_upload_claim('wrong', 'bbbbbbbb-0000-0000-0000-00000000000b') then raise exception 'wrong token'; end if;
+exception when insufficient_privilege then null;
+end $$;
+do $$
+declare i int; ok boolean;
+begin
+  if photo_upload_claim('test-token', 'aaaaaaaa-0000-0000-0000-00000000000a') then
+    raise exception 'someone without a shop must not upload';
+  end if;
+  for i in 1..60 loop
+    if not photo_upload_claim('test-token', 'bbbbbbbb-0000-0000-0000-00000000000b') then
+      raise exception 'photo % of 60 should be allowed', i;
+    end if;
+  end loop;
+  if photo_upload_claim('test-token', 'bbbbbbbb-0000-0000-0000-00000000000b') then
+    raise exception 'the 61st photo of the day must be refused';
+  end if;
+end $$;
+reset role;
+
 \echo 'All database tests passed.'
