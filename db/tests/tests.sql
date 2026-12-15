@@ -815,4 +815,43 @@ end $$;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
 
+-- 29. Reports: makers refused; daily totals add up; concerns under 5 searches hidden.
+set role anon;
+select count_event('search', 'itchy scalp') from generate_series(1, 4);
+select count_event('search', 'mba') from generate_series(1, 2);
+select count_event('search', 'stretch marks oil') from generate_series(1, 2);
+select count_event('search_empty', 'stretch marks oil') from generate_series(1, 2);
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', false);
+do $$
+declare refused boolean;
+  c text;
+begin
+  foreach c in array array['select * from admin_search_totals()', 'select * from admin_concern_searches()'] loop
+    refused := false;
+    begin execute c; exception when insufficient_privilege then refused := true; end;
+    if not refused then raise exception 'a maker must be refused: %', c; end if;
+  end loop;
+end $$;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+do $$
+declare s bigint; e bigint; got bigint;
+begin
+  select sum(searches), sum(found_nothing) into s, e from admin_search_totals(30);
+  if s <> (select sum(dc.n) from daily_counts dc where dc.kind = 'search') or e <> 2 then
+    raise exception 'daily totals wrong: % searches, % found nothing', s, e;
+  end if;
+  -- "dry scalp" (5, test 27h) + "itchy scalp" (4) + "mba" (2) all count towards Dry, itchy scalp,
+  -- each search once even when it matches several of the concern's words: 11, shown.
+  select searches into got from admin_concern_searches(30) where concern = 'Dry, itchy scalp';
+  if got is distinct from 11 then raise exception 'dry scalp concern should count 11, got %', got; end if;
+  -- Stretch marks has only 2 searches: hidden.
+  if exists (select 1 from admin_concern_searches(30) where concern ilike 'stretch%') then
+    raise exception 'concerns searched fewer than 5 times must be hidden';
+  end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+
 \echo 'All database tests passed.'

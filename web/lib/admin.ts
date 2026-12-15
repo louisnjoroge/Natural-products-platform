@@ -108,6 +108,15 @@ export const admin = {
   saveArea: (id: number | null, name: string, city: string, lat: number, lng: number) =>
     rpc<number>("admin_save_area", { p_id: id, p_name: name, p_city: city, p_lat: lat, p_lng: lng }),
 
+  // Reports (counts only; words and concerns under 5 searches are never returned)
+  reportProducts: () => rest<import("./reports").ReportProduct[]>(
+    "products?select=maker_id,is_published,hidden_reason,image_url,categories(slug,name,shown)&limit=20000"),
+  searchTotals: (days: number) => rpc<{ day: string; searches: number; found_nothing: number }[]>("admin_search_totals", { p_days: days }),
+  topSearches: (days: number, kind: "search" | "search_empty") =>
+    rpc<{ word: string; searches: number }[]>("admin_top_searches", { p_days: days, p_kind: kind }),
+  concernSearches: (days: number) => rpc<{ concern: string; searches: number }[]>("admin_concern_searches", { p_days: days }),
+  makerCounts: (days: number) => rpc<{ maker_slug: string; order_taps: number; page_visits: number }[]>("admin_maker_counts", { p_days: days }),
+
   // Log
   log: (makerId?: string) =>
     rest<LogLine[]>(`admin_log?select=id,at,action,target,reason,before,after,maker_id,product_id&order=at.desc&limit=200${makerId ? `&maker_id=eq.${encodeURIComponent(makerId)}` : ""}`),

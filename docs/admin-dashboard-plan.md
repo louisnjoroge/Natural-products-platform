@@ -1,6 +1,6 @@
 # Admin dashboard: plan
 
-_Drafted 14 Dec 2026. Steps 1–4 live 14 Dec, step 5 (settings) live 15 Dec (see "As built" at the end); steps 6–7 next._
+_Drafted 14 Dec 2026. All seven steps live: 1–4 on 14 Dec, 5–7 on 15 Dec (see "As built" at the end)._
 
 ## Is an admin dashboard best practice?
 
@@ -188,3 +188,11 @@ Live at `/admin/settings`: shelves shown or hidden, concerns (name, buyers' word
 correct, with the number of makers in each). Feature switches are listed but "Get it for me" is locked off: it is only
 a placeholder, and its on/off lives in the app's settings, not the database. Buyer pages refresh these lists within
 about 10 minutes. Duplicate names and map points outside Kenya are refused.
+
+## As built (steps 6–7, 15 Dec 2026)
+
+Live at `/admin/reports`, for the last 7, 30 or 90 days. Demand: searches per day (one chart), top words, words that
+found nothing, concerns searched, orders sent and page visits per maker, recommendations joined. Supply: shelves
+(listed, seen by buyers, hidden by reason), makers with few photos, new makers per week, websites not read.
+Words and concerns searched fewer than 5 times are never returned by the database, so admins can't see them either.
+Not counted yet: order taps per product (only per maker), concerns' seasonality (needs months of data).
