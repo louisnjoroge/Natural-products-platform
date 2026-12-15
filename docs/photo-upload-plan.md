@@ -1,4 +1,11 @@
-# Photo upload from the phone: plan (no code yet)
+# Photo upload from the phone
+
+**Built 15 Dec 2026** as planned below. Code: web/components/product-form.tsx (photo section), lib/photo-shrink.ts
+(phone side), app/api/photo/route.ts + lib/photo-upload.ts (server), database: supabase/migrations/20261218010000_photo_upload.sql.
+Products from a maker's website keep their website photo (the form says so). Not built: "Product saved; photo didn't
+send" fallback is simpler: the form waits for the photo, and a failed photo shows a message without losing the form.
+
+## Original plan
 
 _15 Dec 2026. Most makers Asili will approach have no website. Today a maker adding a product by hand can't add a
 photo at all (the form has no photo field), and products without a photo can't be featured._
