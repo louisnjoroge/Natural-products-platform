@@ -45,6 +45,8 @@ export interface CatalogRow {
   sizes: string[] | null;
   size_prices?: { label: string; price_kes: number | string; in_stock?: boolean }[] | null;
   image_url: string | null;
+  photo_small?: string | null;
+  photo_large?: string | null;
   source_url: string | null;
   availability: Availability;
   availability_confirmed_at: string;
@@ -68,6 +70,8 @@ export function rowToProduct(r: CatalogRow): Product {
     sizes: pricing.sizes,
     sizePrices: pricing.sizePrices,
     imageUrl: r.image_url ?? undefined,
+    photoSmall: r.photo_small ?? undefined,
+    photoLarge: r.photo_large ?? undefined,
     sourceUrl: r.source_url ?? undefined,
     availability: r.availability,
     availabilityConfirmedAt: r.availability_confirmed_at,

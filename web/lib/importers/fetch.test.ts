@@ -2,7 +2,7 @@
 // must say when it only read part of a shop, so the sync never hides the rest.
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { checkPublicUrl, fetchDeps, importFromWebsite, isPublicAddress } from "./fetch";
+import { checkPublicUrl, downloadImage, fetchDeps, importFromWebsite, isPublicAddress } from "./fetch";
 
 const realFetch = globalThis.fetch;
 const realLookup = fetchDeps.lookup;
@@ -71,4 +71,31 @@ test("a shop read to the end is complete", async () => {
   }) as typeof fetch;
   const r = await importFromWebsite("https://shop.example.com");
   assert.ok(r.ok && r.complete && r.products.length === 101);
+});
+
+// Photo copies: photos are downloaded with the same guards, and only ordinary photo files.
+test("photo download: follows a public redirect, refuses internal ones, SVG, non-photos and huge files", async () => {
+  fetchDeps.lookup = async (host) => [{ address: host === "evil.example.com" ? "10.0.0.5" : "41.90.64.10" }];
+  const asked: string[] = [];
+  globalThis.fetch = (async (u: URL | string) => {
+    const url = new URL(String(u));
+    asked.push(url.href);
+    const photo = (type: string, bytes = 10) => new Response(new Uint8Array(bytes), { headers: { "content-type": type } });
+    switch (url.pathname) {
+      case "/moved.jpg": return new Response(null, { status: 301, headers: { location: "/real.jpg" } });
+      case "/real.jpg": return photo("image/jpeg");
+      case "/sneaky.jpg": return new Response(null, { status: 302, headers: { location: "https://evil.example.com/x.jpg" } });
+      case "/logo.svg": return photo("image/svg+xml");
+      case "/page.jpg": return photo("text/html");
+      case "/huge.jpg": return photo("image/jpeg", 2000);
+      default: return new Response("no", { status: 404 });
+    }
+  }) as typeof fetch;
+  assert.equal((await downloadImage("https://shop.example.com/moved.jpg"))?.byteLength, 10);
+  assert.equal(await downloadImage("https://shop.example.com/sneaky.jpg"), null);
+  assert.ok(asked.every((u) => !u.includes("evil.example.com")), "must never request the internal address");
+  assert.equal(await downloadImage("https://shop.example.com/logo.svg"), null);
+  assert.equal(await downloadImage("https://shop.example.com/page.jpg"), null);
+  assert.equal(await downloadImage("https://shop.example.com/huge.jpg", { maxBytes: 1000 }), null);
+  assert.equal(await downloadImage("http://localhost/real.jpg"), null);
 });

@@ -84,6 +84,9 @@ export interface Product {
   /** Each size's own price, when the maker or their website gives it (e.g. 15ml KES 1,000, 30ml KES 1,800). */
   sizePrices?: SizePrice[];
   imageUrl?: string;
+  /** Asili's own small (lists) and large (product page) copies of the photo, when made (photos.ts). */
+  photoSmall?: string;
+  photoLarge?: string;
   /** Product page on the maker's own website. */
   sourceUrl?: string;
   availability: Availability;

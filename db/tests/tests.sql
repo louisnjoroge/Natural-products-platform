@@ -854,4 +854,67 @@ end $$;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
 
+-- 30. Photo copies: only the website's server (sync token) hands out and saves copies; copies must
+-- be in Asili's photo storage; a copy counts only while the product still shows that photo.
+update products set image_url = 'https://shop.example.com/shea.jpg', photo_small = null, photo_large = null,
+       photo_of = null, photo_tries = 0, photo_tried_at = null where public_id = 'liafro-1';
+-- (Who may call these is checked on the live database: this test database grants every function to everyone.)
+set role anon;
+do $$
+declare refused boolean := false; pid uuid; src text; got text; urls text[];
+  ok_small constant text := 'https://abc123.public.blob.vercel-storage.com/photos/x-s.webp';
+  ok_large constant text := 'https://abc123.public.blob.vercel-storage.com/photos/x-l.webp';
+begin
+  begin perform * from photo_queue('wrong'); exception when insufficient_privilege then refused := true; end;
+  if not refused then raise exception 'photo queue must refuse a wrong token'; end if;
+
+  select q.product_id, q.image_url into pid, src from photo_queue('test-token', 50) q
+   where q.image_url = 'https://shop.example.com/shea.jpg';
+  if pid is null then raise exception 'the photo should be handed out'; end if;
+  if exists (select 1 from photo_queue('test-token', 50) q where q.product_id = pid) then
+    raise exception 'a photo being worked on must not be handed out twice';
+  end if;
+
+  refused := false;
+  begin perform photo_saved('test-token', pid, src, 'https://evil.example.com/photos/x-s.webp', ok_large);
+  exception when others then refused := true; end;
+  if not refused then raise exception 'copies outside Asili''s photo storage must be refused'; end if;
+
+  if not photo_saved('test-token', pid, src, ok_small, ok_large) then raise exception 'copies should save'; end if;
+  select photo_small into got from catalog_products where id = 'liafro-1';
+  if got is distinct from ok_small then raise exception 'buyers should get the small copy, got %', got; end if;
+  if photo_saved('test-token', pid, 'https://shop.example.com/old.jpg', ok_small, ok_large) then
+    raise exception 'copies of a photo the product no longer shows must not save';
+  end if;
+
+  urls := photo_cleanup_claim('test-token');
+  if not (ok_small = any(urls) and ok_large = any(urls)) then raise exception 'clean-up must keep copies in use'; end if;
+  if photo_cleanup_claim('test-token') is not null then raise exception 'clean-up runs once a day'; end if;
+end $$;
+reset role;
+-- The maker changes the photo: the old copies stop counting. A maker can't set copies themselves.
+update products set image_url = 'https://shop.example.com/new.jpg' where public_id = 'liafro-1';
+do $$
+begin
+  if (select photo_small from catalog_products where id = 'liafro-1') is not null then
+    raise exception 'copies of an old photo must not be shown';
+  end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', false);
+update products set image_url = 'https://shop.example.com/bar.jpg',
+       photo_small = 'https://abc123.public.blob.vercel-storage.com/photos/fake-s.webp',
+       photo_of = 'https://shop.example.com/bar.jpg' where name = 'Shamba Bar';
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+do $$
+begin
+  if (select photo_small from products where name = 'Shamba Bar') is not null then
+    raise exception 'a maker must not set photo copies';
+  end if;
+  if (select image_url from products where name = 'Shamba Bar') is distinct from 'https://shop.example.com/bar.jpg' then
+    raise exception 'the maker''s own photo change should still save';
+  end if;
+end $$;
+
 \echo 'All database tests passed.'

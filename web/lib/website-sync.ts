@@ -12,6 +12,7 @@ import { importFromWebsite } from "./importers/fetch";
 import { fromWebsite, websiteProduct } from "./importers/to-asili";
 import type { Product } from "./types";
 import { loadReferenceLists } from "./reference-lists";
+import { schedulePhotoCopies } from "./photos";
 
 const HOUR = 60 * 60 * 1000;
 const RETRY_MS = 15 * 60 * 1000; // a site that failed is tried again at most every 15 minutes
@@ -72,6 +73,7 @@ async function syncedMakers(): Promise<SyncedMakerRow[]> {
  * buyers never wait for a maker's website (a new maker's products appear from the next visit).
  */
 export async function refreshDueMakers(): Promise<void> {
+  schedulePhotoCopies(); // small copies of makers' photos (photos.ts)
   const makers = await syncedMakers();
   const due = makers.filter((m) => !m.last_synced_at || Date.now() - Date.parse(m.last_synced_at) > HOUR);
   if (!due.length) return;

@@ -1,4 +1,13 @@
-# Photo tool: plan (no code yet)
+# Photo tool
+
+**Built 15 Dec 2026.** As planned below, with these details: copies are stored in the hosting's photo storage
+("asili-photos", Frankfurt; its key is only in the hosting's settings). Small copy 320 px wide (sharp on phones with
+fine screens), large 900 px. The tool runs in the background after a page is sent, at most every 3 minutes per
+server, 20 photos a run, 4 at a time; covers website and hand-added products alike. Clean-up runs once a day and
+never removes a copy made in the last hour. Code: web/lib/photos-core.ts (steps), photos.ts (wiring),
+photo-resize.ts, importers/fetch.ts (downloadImage); database: supabase/migrations/20261218000000_photo_copies.sql.
+
+## Original plan
 
 _15 Dec 2026. From design audit fix 1: a search page downloads ~2.5 MB of full-size photos for small thumbnails._
 

@@ -1,6 +1,6 @@
 # Where we left off
 
-_Updated 15 Dec 2026 (admin dashboard complete). Keep to half a page; history goes in thinking-log-archive.md._
+_Updated 15 Dec 2026 (photo tool built). Keep to half a page; history goes in thinking-log-archive.md._
 
 **Live (test):** https://natural-products-platform.vercel.app · admin at /admin · database: Supabase `asili`
 (Frankfurt, free plan) · code: GitHub `louisnjoroge/Natural-products-platform`.
@@ -16,7 +16,8 @@ Double C Products (Starmall, CBD), Julez Naturals (Mithoo Biashara Centre, CBD),
 Six made-up sample makers are still visible.
 
 **Next (code), in order:**
-1. Design fixes from docs/design-audit-2026-12-15.md, starting with small photos for lists (owner to choose which).
+1. Check the photo tool on the live site (copies appear within minutes of visits; search page should drop from ~2.5 MB
+   to under 0.5 MB). Then the other design fixes from docs/design-audit-2026-12-15.md (owner to choose which).
 2. Real login codes by WhatsApp (SMS backup) together with the invisible bot check.
 3. Later: in-app orders with M-Pesa code confirmation; a screen for website makers to choose automatic publishing.
 
@@ -28,6 +29,7 @@ set the privacy contact; accept the data processing agreements; try the site on 
 - Towns or pickup points: Organic Cravings, Mahogany, Bahari. Double C: exact shop pin and delivery area. Liafro:
   WhatsApp number and shop hours.
 - Privacy contact (`NEXT_PUBLIC_PRIVACY_CONTACT` in Vercel); Supabase and Vercel data processing agreements.
+- For your lawyer: maker terms to say Asili keeps resized copies of product photos and deletes them when a maker leaves.
 - Meta developer app (free test number) and Meta business verification.
 
 **Parked:** subscription prices, Circle reward, final app name (check "Asili" trademark), paid accounts at launch,

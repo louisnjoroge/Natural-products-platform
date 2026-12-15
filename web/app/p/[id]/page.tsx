@@ -4,7 +4,7 @@ import { AddToBasket } from "@/components/basket";
 import { Pill, ResultRow } from "@/components/ui";
 import { getCircleCover, getLiveConcerns, getMakerBySlug, getProduct } from "@/lib/catalog";
 import { DEFAULT_AREA } from "@/lib/data";
-import { priceLabel, originSuffix } from "@/lib/format";
+import { photoUrl, priceLabel, originSuffix } from "@/lib/format";
 import { sizesText } from "@/lib/pricing";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -27,7 +27,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     <main className="page">
       <Link href={`/m/${m.slug}`} className="tiny">← {m.businessName}{originSuffix(m)} · {m.area}{m.deliversCountrywide ? " · Delivers countrywide" : ""}</Link>
       {p.imageUrl
-        ? <img src={p.imageUrl} alt={p.name} style={{ width: "100%", height: 260, objectFit: "cover", borderRadius: 16 }} />
+        ? <img src={photoUrl(p, "large")} alt={p.name} decoding="async" width={480} height={260} style={{ background: "#ece6da", width: "100%", height: 260, objectFit: "cover", borderRadius: 16 }} />
         : <div className="thumb" style={{ height: 200, width: "100%", background: `${m.brandColor}22` }} aria-hidden="true" />}
       <div className="stack" style={{ gap: 6 }}>
         <h1 className="h1" style={{ fontSize: 24 }}>{p.name}</h1>

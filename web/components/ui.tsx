@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AVAILABILITY_LABEL, km, priceLabel, originSuffix } from "@/lib/format";
+import { AVAILABILITY_LABEL, km, photoUrl, priceLabel, originSuffix } from "@/lib/format";
 import type { Availability, SearchResult } from "@/lib/types";
 
 export function LogoMark({ size = 28, drop = "#E8A33D", leaf = "#1E5B3F", vein = "#F7F6F1" }: { size?: number; drop?: string; leaf?: string; vein?: string }) {
@@ -33,7 +33,7 @@ export function ResultRow({ r, showMaker = true }: { r: SearchResult; showMaker?
   return (
     <Link href={`/p/${r.product.id}`} className="card result">
       {r.product.imageUrl
-        ? <img src={r.product.imageUrl} alt="" loading="lazy" width={64} height={64} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 12, flex: "0 0 64px" }} />
+        ? <img src={photoUrl(r.product, "small")} alt="" loading="lazy" decoding="async" width={64} height={64} style={{ background: "#ece6da", width: 64, height: 64, objectFit: "cover", borderRadius: 12, flex: "0 0 64px" }} />
         : <Thumb color={`${r.maker.brandColor}22`} />}
       <div className="stack" style={{ gap: 3, flex: 1, minWidth: 0 }}>
         <div className="row between" style={{ alignItems: "flex-start" }}>

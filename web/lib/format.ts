@@ -1,5 +1,5 @@
 import { cleanText } from "./text";
-import type { Availability } from "./types";
+import type { Availability, Product } from "./types";
 
 export const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 /** "KES 1,500" or "from KES 1,500" when sizes have different prices. */
@@ -46,4 +46,9 @@ export function readableOnWhite(color: string | undefined, fallback = "#1e5b3f")
     c = "#" + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.92).toString(16).padStart(2, "0")).join("");
   }
   return c;
+}
+
+/** Photo address for a list (small copy) or the product page (large copy); the maker's original until a copy exists. */
+export function photoUrl(p: Pick<Product, "imageUrl" | "photoSmall" | "photoLarge">, size: "small" | "large"): string | undefined {
+  return (size === "small" ? p.photoSmall : p.photoLarge) ?? p.imageUrl;
 }

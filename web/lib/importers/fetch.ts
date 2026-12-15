@@ -104,6 +104,44 @@ async function getJson(url: URL, hops = 0, timeoutMs = TIMEOUT_MS): Promise<unkn
   }
 }
 
+/**
+ * Downloads one product photo with the same guards as above (public address only, every redirect
+ * checked). Only ordinary photo types (no SVG, which can carry code), at most maxBytes. null = refused.
+ */
+export async function downloadImage(
+  input: string, { timeoutMs = 15_000, maxBytes = 8_000_000 }: { timeoutMs?: number; maxBytes?: number } = {}, hops = 0,
+): Promise<Uint8Array | null> {
+  if (hops > 3 || !checkPublicUrl(input)) return null;
+  const url = new URL(input);
+  if (!(await resolvesToPublic(url.hostname))) return null;
+  const res = await fetch(url, {
+    redirect: "manual",
+    headers: { accept: "image/*", "user-agent": "AsiliImporter/0.1 (+https://natural-products-platform.vercel.app/makers)" },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (res.status >= 300 && res.status < 400) {
+    const loc = res.headers.get("location");
+    return loc ? downloadImage(new URL(loc, url).href, { timeoutMs, maxBytes }, hops + 1) : null;
+  }
+  const type = (res.headers.get("content-type") ?? "").toLowerCase();
+  if (!res.ok || !/^image\/(jpeg|jpg|png|webp|gif|avif)\b/.test(type)) return null;
+  if (Number(res.headers.get("content-length") ?? 0) > maxBytes || !res.body) return null;
+  const reader = res.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) { await reader.cancel(); return null; }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.byteLength; }
+  return out;
+}
+
 export type ImportResult =
   | {
       ok: true; platform: "woocommerce" | "shopify"; site: string; products: ImportReviewItem[];

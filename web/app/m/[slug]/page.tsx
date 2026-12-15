@@ -6,7 +6,7 @@ import { DisclaimerFooter, LogoMark, Pill, ResultRow } from "@/components/ui";
 import { getMakerBySlug, getMakerProducts, searchInMaker } from "@/lib/catalog";
 import { DEFAULT_AREA, getArea, getCirclePartners } from "@/lib/data";
 import { DirectionsMap } from "@/components/directions-map";
-import { priceLabel, readableOnWhite, whatsappLink } from "@/lib/format";
+import { photoUrl, priceLabel, readableOnWhite, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -84,7 +84,7 @@ export default async function Storefront({ params, searchParams }: { params: Pro
             {products.map((p) => (
               <Link key={p.id} href={`/p/${p.id}`} className="card stack" style={{ gap: 4 }}>
                 {p.imageUrl
-                  ? <img src={p.imageUrl} alt="" loading="lazy" style={{ height: 110, width: "100%", objectFit: "cover", borderRadius: 10 }} />
+                  ? <img src={photoUrl(p, "small")} alt="" loading="lazy" decoding="async" width={170} height={110} style={{ background: "#ece6da", height: 110, width: "100%", objectFit: "cover", borderRadius: 10 }} />
                   : <div className="thumb" style={{ height: 90, background: `${brand}22` }} />}
                 <strong className="small">{p.name}</strong>
                 <span><Pill a={p.availability} /></span>

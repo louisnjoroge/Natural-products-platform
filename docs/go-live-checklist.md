@@ -28,7 +28,7 @@ _Agreed 10 Dec 2026: **label now, separate at launch.**_
 **Paid services**
 - [ ] Weather: Open-Meteo paid plan (the free plan is non-commercial only).
 - [ ] Directions: paid or self-run routing instead of the free public server.
-- [ ] Vercel: paid plan if usage needs it.
+- [ ] Vercel: paid plan (the free plan is for non-commercial use only). Production needs its own photo storage connected (copies are made again automatically).
 
 **Legal and trust**
 - [ ] Data protection: finish `docs/data-protection.md` (privacy notice, rights requests, processor terms, breach plan, ODPC registration check).
